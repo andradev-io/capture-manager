@@ -1,0 +1,158 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-04T00:00:00Z",
+  "title": "Design System: Capture Manager",
+  "extensions": {
+    "colorMeta": {
+      "accent": { "role": "primary", "displayName": "Capture Green", "canonical": "#8dc63f", "tonalRamp": ["#1c2a0a", "#35540b", "#47700f", "#6fa82e", "#8dc63f", "#a9d66c", "#c8e5a0", "#e9f5d8"] },
+      "accent-pressed": { "role": "primary", "displayName": "Pressed Green", "canonical": "#6fa82e", "tonalRamp": ["#1c2a0a", "#35540b", "#47700f", "#5b8c1f", "#6fa82e", "#8dc63f", "#c8e5a0", "#e9f5d8"] },
+      "accent-ink": { "role": "primary", "displayName": "Deep Leaf", "canonical": "#47700f", "tonalRamp": ["#141f05", "#243a08", "#35540b", "#47700f", "#5b8c1f", "#8dc63f", "#c8e5a0", "#e9f5d8"] },
+      "accent-ink-pressed": { "role": "primary", "displayName": "Deep Leaf Pressed", "canonical": "#35540b", "tonalRamp": ["#141f05", "#243a08", "#35540b", "#47700f", "#6fa82e", "#8dc63f", "#c8e5a0", "#e9f5d8"] },
+      "ground": { "role": "neutral", "displayName": "Ground", "canonical": "#121212", "tonalRamp": ["#121212", "#222222", "#3a3a3a", "#5f5f5f", "#8a8a8a", "#b5b5b5", "#dcdcdc", "#f5f5f5"] },
+      "paper": { "role": "neutral", "displayName": "Paper", "canonical": "#222222", "tonalRamp": ["#121212", "#222222", "#3a3a3a", "#5f5f5f", "#8a8a8a", "#b5b5b5", "#dcdcdc", "#f5f5f5"] },
+      "ink": { "role": "neutral", "displayName": "Ink", "canonical": "#f5f5f5", "tonalRamp": ["#121212", "#222222", "#3a3a3a", "#5f5f5f", "#8a8a8a", "#b5b5b5", "#dcdcdc", "#f5f5f5"] },
+      "ink-muted": { "role": "neutral", "displayName": "Muted Ink", "canonical": "#a7a9a3", "tonalRamp": ["#1b1c1a", "#33342f", "#50524c", "#70726b", "#8d8f89", "#a7a9a3", "#cdcfca", "#eeefec"] },
+      "hairline": { "role": "neutral", "displayName": "Hairline", "canonical": "rgba(245,245,245,0.12)" },
+      "light-ground": { "role": "neutral", "displayName": "Light Ground", "canonical": "#ffffff" },
+      "light-ink": { "role": "neutral", "displayName": "Light Ink", "canonical": "#222222" },
+      "light-ink-muted": { "role": "neutral", "displayName": "Light Muted Ink", "canonical": "#5f6368", "tonalRamp": ["#17191b", "#2c2f32", "#45494d", "#5f6368", "#7d8287", "#a1a5a9", "#cdd0d3", "#eff0f1"] },
+      "light-hairline": { "role": "neutral", "displayName": "Light Hairline", "canonical": "rgba(34,34,34,0.14)" },
+      "frame-bg": { "role": "neutral", "displayName": "Frame Body", "canonical": "#101010" },
+      "frame-bar": { "role": "neutral", "displayName": "Frame Bar", "canonical": "#181818" },
+      "frame-border": { "role": "neutral", "displayName": "Frame Border", "canonical": "#2a2a2a" },
+      "frame-ink": { "role": "neutral", "displayName": "Frame Ink", "canonical": "#f5f5f5" },
+      "frame-muted": { "role": "neutral", "displayName": "Frame Muted", "canonical": "#9a9a9a" },
+      "state-standby": { "role": "tertiary", "displayName": "Standby Amber", "canonical": "#e5a530", "tonalRamp": ["#2b1d05", "#57390a", "#855810", "#b47a18", "#e5a530", "#eebd66", "#f5d7a1", "#fbf0dc"] },
+      "state-paused": { "role": "tertiary", "displayName": "Paused Red", "canonical": "#ff4d4d", "tonalRamp": ["#330a0a", "#661414", "#992020", "#cc3333", "#ff4d4d", "#ff8080", "#ffb3b3", "#ffe5e5"] }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Hero headline only. Uppercase; 46px at 600px, 34px on phones; second sentence in the accent." },
+      "headline": { "displayName": "Headline", "purpose": "One per section, uppercase, nothing above it. 26px on phones." },
+      "title": { "displayName": "Title", "purpose": "Uppercase sub-block heading inside a section, 18 to 22px." },
+      "statement": { "displayName": "Statement", "purpose": "Sentence-case weight-800 claim: the Never cards and state names. 20px on desktop cards." },
+      "body": { "displayName": "Body", "purpose": "Running copy in Muted Ink, about 70ch at most." },
+      "lede": { "displayName": "Lede", "purpose": "Sentence under a headline; 16px in the hero on desktop." },
+      "button": { "displayName": "Button", "purpose": "Buttons, nav links, toggles. Sentence case." },
+      "label": { "displayName": "Label", "purpose": "Uppercase tracked name of a panel in the demonstration. Never above a heading." },
+      "caption": { "displayName": "Caption", "purpose": "Version line, table heads, footnotes, frame status line. Tabular numerals for figures." }
+    },
+    "shadows": [],
+    "motion": [
+      { "name": "frame-enter", "value": "260ms cubic-bezier(0.16, 1, 0.3, 1); opacity 0 to 1, translateY(8px) scale(0.985) to none", "purpose": "Content entering the app frame's stage. Skipped under prefers-reduced-motion." },
+      { "name": "border-shift", "value": "border-color 160ms ease-out", "purpose": "Hover on a window row." },
+      { "name": "demo-autoplay", "value": "2800ms interval", "purpose": "The demonstration cycles focus until the visitor touches it; off under prefers-reduced-motion." },
+      { "name": "smooth-scroll", "value": "scroll-behavior: smooth", "purpose": "Anchor navigation; auto under prefers-reduced-motion." }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "600px" },
+      { "name": "md", "value": "900px" },
+      { "name": "container", "value": "1100px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one filled action per view: download the installer.",
+      "html": "<a class=\"ds-btn-primary\" href=\"#\"><svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M5 20h14v-2H5zM19 9h-4V3H9v6H5l7 7z\"/></svg>Download for Windows</a>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; gap: 8px; font-family: 'JetBrains Mono Variable', 'JetBrains Mono', Consolas, monospace; font-size: 14px; font-weight: 600; line-height: 1.75; padding: 6px 18px; border-radius: 999px; background: #8dc63f; color: #121212; text-decoration: none; transition: background-color 250ms; } .ds-btn-primary:hover { background: #6fa82e; } .ds-btn-primary:focus-visible { outline: 2px solid #8dc63f; outline-offset: 2px; }"
+    },
+    {
+      "name": "Outlined Button",
+      "kind": "button",
+      "refersTo": "button-outlined",
+      "description": "Secondary action beside the primary.",
+      "html": "<a class=\"ds-btn-outlined\" href=\"#\">View on GitHub</a>",
+      "css": ".ds-btn-outlined { display: inline-flex; align-items: center; font-family: 'JetBrains Mono Variable', 'JetBrains Mono', Consolas, monospace; font-size: 14px; font-weight: 600; line-height: 1.75; padding: 5px 18px; border-radius: 999px; border: 1px solid currentColor; background: transparent; color: #f5f5f5; text-decoration: none; transition: background-color 250ms; } .ds-btn-outlined:hover { background: rgba(245,245,245,0.08); } .ds-btn-outlined:focus-visible { outline: 2px solid #8dc63f; outline-offset: 2px; }"
+    },
+    {
+      "name": "Top Bar",
+      "kind": "nav",
+      "refersTo": "nav-link",
+      "description": "Sticky header: wordmark, section links with the section in view as an outlined accent pill.",
+      "html": "<header class=\"ds-topbar\"><a class=\"ds-wordmark\" href=\"#\">capture<span>.manager</span></a><nav><a class=\"ds-nav-link\" href=\"#\">How it works</a><a class=\"ds-nav-link ds-nav-link-active\" href=\"#\" aria-current=\"location\">Features</a><a class=\"ds-nav-link\" href=\"#\">Privacy</a></nav></header>",
+      "css": ".ds-topbar { display: flex; align-items: center; gap: 16px; padding: 8px 24px; background: #121212; border-bottom: 1px solid rgba(245,245,245,0.12); font-family: 'JetBrains Mono Variable', 'JetBrains Mono', Consolas, monospace; } .ds-wordmark { font-weight: 800; letter-spacing: -0.01em; color: #f5f5f5; text-decoration: none; } .ds-wordmark span { color: #8dc63f; } .ds-topbar nav { display: flex; gap: 4px; } .ds-nav-link { font-size: 13px; font-weight: 600; padding: 2px 18px; border-radius: 999px; border: 1px solid transparent; color: #f5f5f5; opacity: 0.8; text-decoration: none; } .ds-nav-link:hover { background: rgba(245,245,245,0.08); } .ds-nav-link:focus-visible { outline: 2px solid #8dc63f; outline-offset: 2px; } .ds-nav-link-active { opacity: 1; color: #8dc63f; border-color: rgba(141,198,63,0.5); }"
+    },
+    {
+      "name": "Statement Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "A self-standing guarantee; the first word takes the accent.",
+      "html": "<div class=\"ds-card\"><p class=\"ds-card-title\"><span>Never</span> captures a window you did not pick</p><p class=\"ds-card-body\">Unpicked windows are not hidden after capture: they are not captured at all.</p></div>",
+      "css": ".ds-card { background: #222222; border: 1px solid rgba(245,245,245,0.12); border-radius: 10px; padding: 24px; font-family: 'JetBrains Mono Variable', 'JetBrains Mono', Consolas, monospace; max-width: 480px; } .ds-card-title { margin: 0; font-size: 20px; font-weight: 800; line-height: 1.25; color: #f5f5f5; } .ds-card-title span { color: #8dc63f; } .ds-card-body { margin: 10px 0 0; font-size: 14.5px; line-height: 1.5; color: #a7a9a3; }"
+    },
+    {
+      "name": "Window Row",
+      "kind": "custom",
+      "refersTo": "window-row",
+      "description": "A selectable desktop window in the demonstration; shown focused and picked.",
+      "html": "<button class=\"ds-window-row ds-window-row-focused\" aria-pressed=\"true\"><span class=\"ds-window-title\">Roadmap - Slides</span><span class=\"ds-pick-pill\">picked</span><span class=\"ds-focus-mark\"><i></i>focused</span></button>",
+      "css": ".ds-window-row { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; width: 220px; padding: 12px; background: #222222; color: #f5f5f5; border: 1px solid rgba(245,245,245,0.12); border-radius: 10px; font-family: 'JetBrains Mono Variable', 'JetBrains Mono', Consolas, monospace; text-align: left; cursor: pointer; transition: border-color 160ms ease-out; } .ds-window-row:hover { border-color: #8dc63f; } .ds-window-row-focused { border-color: #8dc63f; outline: 2px solid #8dc63f; outline-offset: -1px; } .ds-window-row:focus-visible { outline: 2px solid #f5f5f5; outline-offset: 2px; } .ds-window-title { font-size: 13.5px; font-weight: 700; line-height: 1.3; } .ds-pick-pill { border: 1px solid #8dc63f; color: #8dc63f; border-radius: 999px; padding: 0 10px; font-size: 11.5px; font-weight: 600; line-height: 1.7; } .ds-focus-mark { font-size: 12px; font-weight: 700; color: #8dc63f; } .ds-focus-mark i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #8dc63f; margin-right: 6px; }"
+    },
+    {
+      "name": "App Frame",
+      "kind": "custom",
+      "refersTo": "app-frame",
+      "description": "Depiction of the app window with its status pill; dark in both schemes.",
+      "html": "<div class=\"ds-frame\"><div class=\"ds-frame-bar\"><span class=\"ds-frame-name\">Capture Manager</span><span class=\"ds-status-pill\"><i></i>Live</span></div><div class=\"ds-frame-stage\">Nothing is being shown</div><div class=\"ds-frame-foot\">Showing Roadmap - Slides</div></div>",
+      "css": ".ds-frame { background: #101010; color: #f5f5f5; border: 1px solid #2a2a2a; border-radius: 10px; overflow: hidden; font-family: 'JetBrains Mono Variable', 'JetBrains Mono', Consolas, monospace; width: 420px; } .ds-frame-bar { display: flex; align-items: center; gap: 12px; min-height: 42px; padding: 0 14px; background: #181818; border-bottom: 1px solid #2a2a2a; } .ds-frame-name { font-size: 13.5px; font-weight: 600; } .ds-status-pill { display: inline-flex; align-items: center; gap: 7px; border: 1px solid #2a2a2a; border-radius: 999px; padding: 0 10px; font-size: 12px; line-height: 1.8; } .ds-status-pill i { width: 7px; height: 7px; border-radius: 50%; background: #8dc63f; } .ds-frame-stage { display: grid; place-items: center; min-height: 140px; font-size: 13.5px; color: #9a9a9a; } .ds-frame-foot { padding: 8px 14px; font-size: 12.5px; color: #9a9a9a; border-top: 1px solid #2a2a2a; }"
+    },
+    {
+      "name": "Code Block",
+      "kind": "custom",
+      "refersTo": "code-block",
+      "description": "Commands on a paper surface with a copy button.",
+      "html": "<div class=\"ds-code\"><pre>git clone &lt;repository&gt;\ncd capture-manager</pre><button class=\"ds-code-copy\" aria-label=\"Copy\"><svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2m0 16H8V7h11z\"/></svg></button></div>",
+      "css": ".ds-code { position: relative; max-width: 480px; } .ds-code pre { margin: 0; padding: 16px 48px 16px 16px; font-family: 'JetBrains Mono Variable', 'JetBrains Mono', Consolas, monospace; font-size: 13.5px; line-height: 1.7; overflow-x: auto; background: #222222; color: #f5f5f5; border: 1px solid rgba(245,245,245,0.12); border-radius: 10px; } .ds-code-copy { position: absolute; top: 8px; right: 8px; display: grid; place-items: center; padding: 5px; border: 0; border-radius: 50%; background: transparent; color: #f5f5f5; cursor: pointer; } .ds-code-copy:hover { background: rgba(245,245,245,0.08); } .ds-code-copy:focus-visible { outline: 2px solid #8dc63f; outline-offset: 2px; }"
+    },
+    {
+      "name": "State Dot",
+      "kind": "chip",
+      "refersTo": "status-pill",
+      "description": "A dot with the written state name: Live, Standby, Paused.",
+      "html": "<span class=\"ds-state\"><i class=\"ds-state-live\"></i>Live</span> <span class=\"ds-state\"><i class=\"ds-state-standby\"></i>Standby</span> <span class=\"ds-state\"><i class=\"ds-state-paused\"></i>Paused</span>",
+      "css": ".ds-state { display: inline-flex; align-items: center; gap: 8px; margin-right: 16px; font-family: 'JetBrains Mono Variable', 'JetBrains Mono', Consolas, monospace; font-size: 18px; font-weight: 800; color: #f5f5f5; } .ds-state i { width: 9px; height: 9px; border-radius: 50%; } .ds-state-live { background: #8dc63f; } .ds-state-standby { background: #e5a530; } .ds-state-paused { background: #ff4d4d; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Terminal That Shows Its Work",
+    "overview": "The site belongs to the andradev.io tool family (arcade.nvim.andradev.io, envmgr.cli.andradev.io, andradev.io): one monospace face for everything, a near-black ground, flat surfaces separated by hairlines, loud uppercase headlines, pill-shaped controls. It reads like a well-kept terminal session, not like a marketing page. The one deliberate difference from the siblings is the accent: Capture Manager's green takes the place of the family olive.\n\nThe page explains the product by reproducing it. The first screen is a working miniature (pick a window, see what the audience sees), and everything below it is either the real app captured on screen or plain text that states what was measured. Decoration is absent: no gradients, no shadows, no illustration. The only bright, multi-coloured areas are the demo windows, because they stand for the presenter's own content.\n\nDark is the primary scheme; light is a full secondary scheme chosen with the toggle or the system setting. Frames that show the app or a recording stay dark in both.",
+    "keyCharacteristics": [
+      "JetBrains Mono for every role, served from the site itself.",
+      "Flat: depth comes from a hairline border and a one-step tone change, never a shadow.",
+      "One accent per project. Here it is green, and it means \"picked, focused, live, do this\".",
+      "Uppercase weight-800 headlines; sentence-case weight-800 statements; small quiet body text.",
+      "Pills for controls and status, 10px corners for surfaces, nothing else.",
+      "Real captures and a live demonstration instead of claims."
+    ],
+    "rules": [
+      { "name": "The One Accent Rule", "body": "A project in this family has exactly one accent. Capture Manager's is green; no second brand colour, tint or gradient is added. Amber and red are state dots, never text, fills or decoration.", "section": "colors" },
+      { "name": "The Dark Frame Rule", "body": "A frame that shows the app or a recording uses the frame set in both schemes. A light page still shows a dark app.", "section": "colors" },
+      { "name": "The Demo Content Rule", "body": "The blues, greens, pastels and violet inside demo windows are the made-up content of those windows, not palette. They never leave a demo window.", "section": "colors" },
+      { "name": "The Bare Heading Rule", "body": "No eyebrow or kicker above a heading. A section opens with its headline; an optional lede follows below.", "section": "typography" },
+      { "name": "The Case Rule", "body": "Uppercase belongs to h1 to h4 and to the panel label. Buttons, nav links, statements, terms and body stay in sentence case.", "section": "typography" },
+      { "name": "The Hairline Rule", "body": "A surface is separated by a 1px hairline, never by a shadow, glow or gradient.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do use the accent for one meaning: picked, focused, live, or the primary action. On light, use Deep Leaf for text, outlines and fills.",
+      "Do build dark first and check light second; keep app and recording frames dark in both.",
+      "Do separate surfaces with a 1px hairline and, on dark, the Ground to Paper step.",
+      "Do set headings in uppercase weight 800 or 700 and let the section start with its headline.",
+      "Do keep every string in `site/src/content/*.ts`, in both languages; components only lay text out.",
+      "Do show the product with real captures or the working demonstration, and state the conditions beside any number.",
+      "Do honour reduced motion: stills instead of loops, no autoplay, no enter animation.",
+      "Do write the state name next to every state dot."
+    ],
+    "donts": [
+      "Don't add a second accent, a gradient or a tinted background. Amber and red are state dots only.",
+      "Don't add shadows, glows or blur to any surface or to the sticky bar.",
+      "Don't put an eyebrow or kicker above a heading.",
+      "Don't introduce a second typeface, or a radius other than 10px and the pill.",
+      "Don't write copy inside a component.",
+      "Don't state anything without evidence: no testimonials, usage numbers, comparisons or performance claims beyond what PRODUCT.md lists under \"Evidence on Hand\".",
+      "Don't ship generated or stock imagery, or let demo-window colours leak into the page.",
+      "Don't apply this document to the in-app web viewer page; it is a separate surface."
+    ]
+  }
+}

@@ -1,0 +1,93 @@
+export type Language = 'en' | 'pt'
+
+export interface Step {
+  title: string
+  body: string
+}
+
+export interface FeatureRowContent {
+  id: string
+  title: string
+  body: string
+  bullets: string[]
+  /** File in docs/images (copied to public/media). Captions are part of the picture, so each language has its own. */
+  media: string
+  alt: string
+}
+
+export interface Item {
+  title: string
+  body: string
+}
+
+/** Every string on the page. One object per language, same shape (content.test.ts checks it). */
+export interface Content {
+  meta: { title: string; description: string }
+  nav: {
+    sections: string
+    how: string
+    features: string
+    viewer: string
+    privacy: string
+    install: string
+    github: string
+    toLight: string
+    toDark: string
+    language: string
+  }
+  hero: { titleA: string; titleB: string; lede: string; download: string; github: string; note: string }
+  sim: {
+    desktop: string
+    audience: string
+    picked: string
+    notPicked: string
+    focused: string
+    live: string
+    standby: string
+    paused: string
+    pause: string
+    resume: string
+    standbyTitle: string
+    standbyText: string
+    pausedTitle: string
+    pausedText: string
+    showing: string
+    nothing: string
+  }
+  how: { title: string; lede: string; steps: Step[] }
+  states: { title: string; lede: string; items: { id: 'live' | 'standby' | 'paused'; name: string; body: string; alt: string }[] }
+  features: { title: string; lede: string; rows: FeatureRowContent[]; moreTitle: string; more: Item[] }
+  /** `media` are app captures in docs/images; `alt` has one text per file. */
+  tour: { title: string; lede: string; rows: { id: string; title: string; body: string; media: string[]; alt: string[] }[] }
+  viewer: {
+    title: string
+    body: string
+    bullets: string[]
+    media: string
+    alt: string
+    measuredTitle: string
+    measuredNote: string
+    columns: [string, string]
+    rows: { label: string; value: string }[]
+  }
+  /** `never` is the word every item title continues from ("Never" + "captures a window..."). */
+  privacy: { title: string; lede: string; never: string; items: Item[] }
+  install: {
+    title: string
+    lede: string
+    download: string
+    portable: string
+    notPublished: string
+    requirementsTitle: string
+    requirements: string[]
+    shareTitle: string
+    shareSteps: string[]
+    obsTitle: string
+    obsBody: string
+    sourceTitle: string
+    sourceNote: string
+  }
+  faq: { title: string; items: { question: string; answer: string }[] }
+  footer: { by: string; source: string; releases: string; issues: string; license: string; docs: string }
+  copy: { copy: string; copied: string; enlarge: string; enlargeStill: string }
+}
