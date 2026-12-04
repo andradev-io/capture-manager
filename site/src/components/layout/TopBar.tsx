@@ -14,6 +14,7 @@ import type { Language } from '../../content'
 import { useActiveSection } from '../../hooks/useActiveSection'
 import { useLanguage } from '../../i18n'
 
+const LOGO = `${import.meta.env.BASE_URL}favicon.svg`
 const SECTION_IDS = ['how', 'features', 'viewer', 'privacy', 'install']
 
 /** Sticky header: brand, section anchors, language, GitHub and theme toggle. */
@@ -33,9 +34,13 @@ export function TopBar() {
   return (
     <Box component="header" sx={{ borderBottom: 1, borderColor: 'divider', bgcolor: 'background.default', position: 'sticky', top: 0, zIndex: 20 }}>
       <Stack direction="row" sx={{ maxWidth: 1100, mx: 'auto', px: { xs: 2, sm: 3 }, py: 1, gap: { xs: 1, sm: 2 }, alignItems: 'center' }}>
-        <Typography component="a" href="#top" sx={{ fontWeight: 800, letterSpacing: '-0.01em', color: 'text.primary', textDecoration: 'none', whiteSpace: 'nowrap' }}>
-          capture<Typography component="span" color="primary" sx={{ fontWeight: 800 }}>.manager</Typography>
-        </Typography>
+        <Stack component="a" href="#top" direction="row" sx={{ alignItems: 'center', gap: 1, color: 'text.primary', textDecoration: 'none', whiteSpace: 'nowrap' }}>
+          {/* The app's own icon; the wordmark beside it carries the name, so the picture is decorative. */}
+          <Box component="img" src={LOGO} alt="" width={26} height={26} sx={{ display: 'block', flexShrink: 0 }} />
+          <Typography component="span" sx={{ fontWeight: 800, letterSpacing: '-0.01em' }}>
+            capture<Typography component="span" color="primary" sx={{ fontWeight: 800 }}>.manager</Typography>
+          </Typography>
+        </Stack>
         <Stack component="nav" aria-label={nav.sections} direction="row" sx={{ gap: 0.5, flex: 1, display: { xs: 'none', md: 'flex' } }}>
           {links.map((link) => (
             <Button
