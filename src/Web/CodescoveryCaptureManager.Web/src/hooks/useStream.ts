@@ -16,9 +16,12 @@ const RECONNECT_DELAY_MS = 2000;
 const STATS_INTERVAL_MS = 1000;
 const EMPTY_STATS: StreamStats = { width: 0, height: 0, fps: 0, kbps: 0 };
 
-/** Served by the desktop app: same host. Anywhere else (e.g. the Vite dev server): the default app port. */
+/**
+ * Served by the desktop app: same host and port, whichever port the app could open. On the Vite dev server the
+ * page comes from elsewhere, so it connects to the app's usual port.
+ */
 function resolveBridgeUrl(): string {
-  return location.port === '47800' ? `ws://${location.host}` : DESKTOP_APP_URL;
+  return import.meta.env.DEV ? DESKTOP_APP_URL : `ws://${location.host}`;
 }
 
 interface StreamState {

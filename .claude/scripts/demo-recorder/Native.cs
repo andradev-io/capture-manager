@@ -48,12 +48,16 @@ namespace CcmDemo
         }
 
         public static IntPtr FindWindow(int processId, Func<string, string, bool> matches)
+            => FindWindow(owner => owner == processId, matches);
+
+        /// <summary>First visible top-level window whose owning process is accepted and whose title and class match.</summary>
+        public static IntPtr FindWindow(Func<int, bool> ownerAccepted, Func<string, string, bool> matches)
         {
             var found = IntPtr.Zero;
             EnumWindows((window, _) =>
             {
                 GetWindowThreadProcessId(window, out var owner);
-                if (processId != 0 && owner != processId) return true;
+                if (!ownerAccepted(owner)) return true;
                 if (!IsWindowVisible(window) || !matches(ReadText(window, GetWindowText), ReadText(window, GetClassName))) return true;
                 found = window;
                 return false;
@@ -66,6 +70,21 @@ namespace CcmDemo
             var text = new StringBuilder(256);
             read(window, text, text.Capacity);
             return text.ToString();
+        }
+
+        /// <summary>Titles of the visible top-level windows that belong to other processes.</summary>
+        public static string[] VisibleWindowTitles(int[] exceptProcessIds)
+        {
+            var titles = new System.Collections.Generic.List<string>();
+            EnumWindows((window, _) =>
+            {
+                GetWindowThreadProcessId(window, out var owner);
+                if (Array.IndexOf(exceptProcessIds, owner) >= 0 || !IsWindowVisible(window)) return true;
+                var title = ReadText(window, GetWindowText);
+                if (title.Length > 0) titles.Add(title);
+                return true;
+            }, IntPtr.Zero);
+            return titles.ToArray();
         }
 
         public static void Place(IntPtr window, Rectangle bounds)

@@ -54,7 +54,7 @@ Add a **Window Capture** source, select the Capture Manager window, and set **Ca
 
 ### Web viewer
 
-Open `http://127.0.0.1:47800/` in Chrome or Edge (use `127.0.0.1`, not `localhost`) and share that tab. **Output only** leaves just the picture in the tab. The address answers on this computer only.
+Open `http://127.0.0.1:47800/` in Chrome or Edge (use `127.0.0.1`, not `localhost`) and share that tab. If that port cannot be opened on your computer, the app uses another one and shows the address in its status bar and in Settings > Web viewer. **Output only** leaves just the picture in the tab. The address answers on this computer only.
 
 ![The web viewer page follows the focused picked window](docs/images/web.en.gif)
 
