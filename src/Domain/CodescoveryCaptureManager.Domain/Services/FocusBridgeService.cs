@@ -1,6 +1,7 @@
 using CodescoveryCaptureManager.Domain.Diagnostics;
 using System;
 using System.Collections.Concurrent;
+using System.Collections.Generic;
 using System.Linq;
 using System.Net;
 using System.Net.WebSockets;
@@ -34,8 +35,12 @@ namespace CodescoveryCaptureManager.Domain.Services
         private readonly FocusBridgeOptions _options;
         private readonly IVideoStream _videoStream;
         private readonly StaticSiteResponder _site;
-        private readonly HttpListener _listener = new HttpListener();
-        private readonly ConcurrentDictionary<Guid, ClientConnection> _clients = new ConcurrentDictionary<Guid, ClientConnection>();
+        private HttpListener _listener;
+        private int _port;
+        private readonly ConcurrentDictionary<Guid, ViewerConnection> _clients = new ConcurrentDictionary<Guid, ViewerConnection>();
+        // A viewer that keeps losing frames would otherwise turn every frame into a key frame, for every viewer.
+        private readonly RequestLimiter _lostFrameKeyFrames = new RequestLimiter(TimeSpan.FromSeconds(1));
+        private readonly System.Diagnostics.Stopwatch _clock = System.Diagnostics.Stopwatch.StartNew();
         private readonly CancellationTokenSource _cancellationTokenSource = new CancellationTokenSource();
         private IntPtr _lastPublishedHandle = IntPtr.Zero;
         private volatile string _lastMessage = BlurredMessage;
@@ -46,11 +51,16 @@ namespace CodescoveryCaptureManager.Domain.Services
             _options = options ?? throw new ArgumentNullException(nameof(options));
             _videoStream = videoStream ?? throw new ArgumentNullException(nameof(videoStream));
             _site = new StaticSiteResponder(typeof(FocusBridgeService).Assembly);
+            _port = _options.Port;
         }
 
         public bool IsRunning => _started;
 
-        public string Url => $"http://127.0.0.1:{_options.Port}/";
+        public string Url => UrlFor(_port);
+
+        public bool UsesAlternativePort => _started && _port != _options.Port;
+
+        private static string UrlFor(int port) => $"http://127.0.0.1:{port}/";
 
         public int ViewerCount => _clients.Count;
 
@@ -58,18 +68,60 @@ namespace CodescoveryCaptureManager.Domain.Services
         {
             if (_started) return;
 
+            if (!CandidatePorts().Any(TryListen))
+            {
+                AppLog.Error("Web viewer not started: no local port could be opened.");
+                return;
+            }
+
+            _started = true;
+            _videoStream.FrameEncoded += OnFrameEncoded;
+            _ = AcceptLoopAsync(_cancellationTokenSource.Token);
+            AppLog.Info($"Web viewer listening on {Url}");
+        }
+
+        // The usual port, then fixed alternates far from it, then whatever port Windows hands out.
+        private IEnumerable<int> CandidatePorts()
+        {
+            foreach (var port in BridgePorts.Candidates(_options.Port)) yield return port;
+            yield return FindFreePort();
+        }
+
+        private bool TryListen(int port)
+        {
+            var listener = new HttpListener();
             try
             {
-                _listener.Prefixes.Add(Url);
-                _listener.Start();
-                _started = true;
-                _videoStream.FrameEncoded += OnFrameEncoded;
-                _ = AcceptLoopAsync(_cancellationTokenSource.Token);
-                AppLog.Info($"Web viewer listening on {Url}");
+                listener.Prefixes.Add(UrlFor(port));
+                listener.Start();
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is HttpListenerException || ex is InvalidOperationException || ex is ArgumentException)
             {
-                AppLog.Error("Focus bridge not started.", ex);
+                listener.Abort();
+                AppLog.Warning($"Port {port} cannot be used for the web viewer. {ex.Message}");
+                return false;
+            }
+
+            _listener = listener;
+            _port = port;
+            return true;
+        }
+
+        private static int FindFreePort()
+        {
+            var probe = new System.Net.Sockets.TcpListener(IPAddress.Loopback, 0);
+            try
+            {
+                probe.Start();
+                return ((IPEndPoint)probe.LocalEndpoint).Port;
+            }
+            catch (System.Net.Sockets.SocketException)
+            {
+                return 0;
+            }
+            finally
+            {
+                probe.Stop();
             }
         }
 
@@ -238,7 +290,7 @@ namespace CodescoveryCaptureManager.Domain.Services
         private async Task ServeClientAsync(WebSocket socket, CancellationToken cancellationToken)
         {
             var clientId = Guid.NewGuid();
-            var client = new ClientConnection(socket);
+            var client = new ViewerConnection(socket, ViewerConnection.DefaultSendTimeout);
             _clients[clientId] = client;
             _videoStream.SetViewerCount(_clients.Count);
             AppLog.Info($"Viewer connected ({_clients.Count} now).");
@@ -272,19 +324,17 @@ namespace CodescoveryCaptureManager.Domain.Services
         private static bool IsKeyFrameRequest(byte[] buffer, WebSocketReceiveResult result)
             => result.MessageType == WebSocketMessageType.Text && result.Count == 3 && Encoding.ASCII.GetString(buffer, 0, 3) == "key";
 
-        private async Task BroadcastTextAsync(string message)
-        {
-            var openClients = _clients.Values.Where(client => client.IsOpen).ToList();
-            foreach (var client in openClients)
-                await client.SendTextAsync(message, _cancellationTokenSource.Token);
-        }
+        private Task BroadcastTextAsync(string message)
+            => ViewerConnection.BroadcastTextAsync(_clients.Values, message, _cancellationTokenSource.Token);
 
         private void OnFrameEncoded(EncodedFrame frame)
         {
             var payload = BuildVideoPayload(frame);
+            var lostFrames = false;
             foreach (var client in _clients.Values)
                 if (!client.TrySendVideo(payload, frame.IsKeyFrame, _cancellationTokenSource.Token))
-                    _videoStream.RequestKeyFrame();
+                    lostFrames = true;
+            if (lostFrames && _lostFrameKeyFrames.TryEnter(_clock.Elapsed.Ticks)) _videoStream.RequestKeyFrame();
         }
 
         private static byte[] BuildVideoPayload(EncodedFrame frame)
@@ -300,81 +350,9 @@ namespace CodescoveryCaptureManager.Domain.Services
         {
             _cancellationTokenSource.Cancel();
             _videoStream.FrameEncoded -= OnFrameEncoded;
-            if (_started) _listener.Close();
+            if (_started) _listener?.Close();
             foreach (var client in _clients.Values) client.Dispose();
             _cancellationTokenSource.Dispose();
-        }
-
-        /// <summary>One browser connection. Text messages are queued in order; video drops frames instead of queueing.</summary>
-        private sealed class ClientConnection : IDisposable
-        {
-            private readonly WebSocket _socket;
-            private readonly SemaphoreSlim _sendLock = new SemaphoreSlim(1, 1);
-            private volatile bool _needsKeyFrame = true;
-
-            public ClientConnection(WebSocket socket)
-            {
-                _socket = socket;
-            }
-
-            public bool IsOpen => _socket.State == WebSocketState.Open;
-
-            public async Task SendTextAsync(string message, CancellationToken cancellationToken)
-            {
-                if (message == null || !IsOpen) return;
-
-                await _sendLock.WaitAsync(cancellationToken);
-                try
-                {
-                    var payload = Encoding.UTF8.GetBytes(message);
-                    await _socket.SendAsync(new ArraySegment<byte>(payload), WebSocketMessageType.Text, true, cancellationToken);
-                }
-                catch (Exception ex)
-                {
-                    AppLog.Warning($"Focus bridge send failed. {ex.Message}");
-                }
-                finally
-                {
-                    _sendLock.Release();
-                }
-            }
-
-            /// <returns>False when this client lost frames and needs a new key frame.</returns>
-            public bool TrySendVideo(byte[] payload, bool isKeyFrame, CancellationToken cancellationToken)
-            {
-                if (!IsOpen) return true;
-                if (_needsKeyFrame && !isKeyFrame) return false;
-                if (!_sendLock.Wait(0))
-                {
-                    _needsKeyFrame = true;
-                    return false;
-                }
-
-                _needsKeyFrame = false;
-                _ = SendVideoAsync(payload, cancellationToken);
-                return true;
-            }
-
-            private async Task SendVideoAsync(byte[] payload, CancellationToken cancellationToken)
-            {
-                try
-                {
-                    await _socket.SendAsync(new ArraySegment<byte>(payload), WebSocketMessageType.Binary, true, cancellationToken);
-                }
-                catch (Exception)
-                {
-                    _needsKeyFrame = true;
-                }
-                finally
-                {
-                    _sendLock.Release();
-                }
-            }
-
-            public void Dispose()
-            {
-                _socket.Dispose();
-            }
         }
     }
 }

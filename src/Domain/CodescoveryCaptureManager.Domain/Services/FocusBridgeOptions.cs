@@ -8,7 +8,8 @@ namespace CodescoveryCaptureManager.Domain.Services
     {
         public const string AllowedOriginsVariable = "CAPTURE_MANAGER_ALLOWED_ORIGINS";
 
-        public int Port { get; set; } = 47800;
+        /// <summary>Port tried first. When it cannot be opened the service moves to <see cref="BridgePorts"/> alternates.</summary>
+        public int Port { get; set; } = BridgePorts.Preferred;
 
         public IReadOnlyList<string> AllowedOrigins { get; set; } = Array.Empty<string>();
 

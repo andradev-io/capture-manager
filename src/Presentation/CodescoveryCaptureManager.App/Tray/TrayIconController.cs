@@ -13,19 +13,19 @@ namespace CodescoveryCaptureManager.App.Tray
     /// <summary>Notification-area icon: keeps the app (capture + stream) running without its window.</summary>
     internal sealed class TrayIconController : IDisposable
     {
-        private const string WebViewerUrl = "http://127.0.0.1:47800/";
-
         private readonly CapturedWindows _window;
         private readonly IProfileService _profiles;
+        private readonly IFocusBridge _focusBridge;
         private readonly Action _exit;
         private readonly TaskbarIcon _icon;
         private readonly MenuItem _profilesMenu = new MenuItem { Header = "Profiles" };
         private readonly MenuItem _pauseItem = new MenuItem();
 
-        public TrayIconController(CapturedWindows window, IProfileService profiles, Action exit)
+        public TrayIconController(CapturedWindows window, IProfileService profiles, IFocusBridge focusBridge, Action exit)
         {
             _window = window;
             _profiles = profiles;
+            _focusBridge = focusBridge;
             _exit = exit;
             _icon = new TaskbarIcon
             {
@@ -52,7 +52,7 @@ namespace CodescoveryCaptureManager.App.Tray
         {
             var menu = new ContextMenu();
             menu.Items.Add(Item("Open Capture Manager", () => _window.ShowFromTray(), bold: true));
-            menu.Items.Add(Item("Open web viewer", () => AppInfo.OpenInBrowser(WebViewerUrl)));
+            menu.Items.Add(Item("Open web viewer", () => AppInfo.OpenInBrowser(_focusBridge.Url)));
             menu.Items.Add(new Separator());
             menu.Items.Add(_pauseItem);
             menu.Items.Add(_profilesMenu);

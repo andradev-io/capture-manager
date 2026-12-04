@@ -8,6 +8,7 @@ using CodescoveryCaptureManager.App.Helpers;
 using CodescoveryCaptureManager.App.Tray;
 using CodescoveryCaptureManager.Domain.Hotkeys;
 using CodescoveryCaptureManager.Domain.Interfaces;
+using CodescoveryCaptureManager.Domain.Services;
 using CodescoveryCaptureManager.Domain.Structs;
 
 namespace CodescoveryCaptureManager.App.Windows
@@ -223,10 +224,12 @@ namespace CodescoveryCaptureManager.App.Windows
             {
                 var viewers = _focusBridge.ViewerCount;
                 WebViewerState.Text = viewers == 1 ? "Running  ·  1 viewer connected" : $"Running  ·  {viewers} viewers connected";
+                if (_focusBridge.UsesAlternativePort)
+                    WebViewerState.Text += $"{Environment.NewLine}The usual port {BridgePorts.Preferred} was not available, so the address above uses another one.";
                 return;
             }
 
-            WebViewerState.Text = "Not available: the port is in use by another program. Close it and restart Capture Manager.";
+            WebViewerState.Text = "Not available: no local port could be opened for the web viewer. Restart Capture Manager to try again.";
             WebViewerState.Foreground = (System.Windows.Media.Brush)FindResource("WarningBrush");
             OpenViewer.IsEnabled = false;
             CopyAddress.IsEnabled = false;

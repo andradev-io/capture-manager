@@ -341,7 +341,7 @@ namespace CodescoveryCaptureManager.App.Windows
             ViewerCountText.Text = "0 viewers";
             WebViewerText.Text = "Web viewer unavailable";
             WebViewerButton.IsEnabled = false;
-            WebViewerButton.ToolTip = "The web viewer port is in use by another program.";
+            WebViewerButton.ToolTip = "No local port could be opened for the web viewer.";
             CopyWebViewerButton.Visibility = Visibility.Collapsed;
             EmptyStateWebViewerButton.Visibility = Visibility.Collapsed;
             StreamStatsText.Text = string.Empty;

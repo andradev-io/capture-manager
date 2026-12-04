@@ -8,8 +8,11 @@ namespace CodescoveryCaptureManager.Domain.Interfaces
         /// <summary>False when the port was taken: no web viewer for this run.</summary>
         bool IsRunning { get; }
 
-        /// <summary>Address of the web viewer page.</summary>
+        /// <summary>Address of the web viewer page: the one actually being served, which is not always the usual port.</summary>
         string Url { get; }
+
+        /// <summary>True when the usual port could not be opened and the page is served on another one.</summary>
+        bool UsesAlternativePort { get; }
 
         /// <summary>Browser pages connected right now.</summary>
         int ViewerCount { get; }

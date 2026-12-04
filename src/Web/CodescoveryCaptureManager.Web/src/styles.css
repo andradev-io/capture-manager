@@ -115,7 +115,7 @@ aside { background: var(--surface); border: 1px solid var(--line); border-radius
   background: var(--surface-2);
   cursor: pointer;
 }
-.source[aria-current='true'] { border-color: var(--brand); box-shadow: inset 3px 0 0 var(--brand); }
+.source[aria-current='true'] { border-color: var(--brand); }
 .thumb { width: 112px; height: 63px; border-radius: 6px; background: #000; display: block; }
 .source-body { display: grid; gap: 2px; min-width: 0; }
 .source-name { all: unset; cursor: pointer; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
