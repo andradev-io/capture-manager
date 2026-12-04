@@ -14,6 +14,7 @@ Source of truth for agents. Update when code changes.
 | [stream-testing.md](stream-testing.md) | Stream rig (`.claude/scripts/streamrig`): how latency / fps / viewers / encoders are measured, results, open points |
 | [site.md](site.md) | Product site (`site/`, GitHub Pages): stack, identity, structure, content files, publishing steps |
 | [e2e-testing.md](e2e-testing.md) | UI-Automation e2e script (`.claude/scripts/e2e-focus.ps1`) for focus/fallback behaviour, gotchas |
+| [roadmap.md](roadmap.md) | Larger planned work, one row per item with status and a link to its plan in `.claude/plans/` |
 
 ## Maintenance rule
 Each feature/change: check these docs, edit or add. New topic -> new file + row here. Keep `known-issues.md` current: remove items when fixed (note in `decisions.md` if the fix changed design).

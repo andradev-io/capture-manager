@@ -1,0 +1,18 @@
+# Roadmap
+
+Larger work that is planned or under consideration. One row per item; the detail lives in the linked plan.
+Bugs and gaps of what already exists are not here: see [known-issues.md](known-issues.md).
+
+| Item | Status | Plan | Size (estimate, not measured) |
+|------|--------|------|-------------------------------|
+| macOS and Linux support | Proposed 2026-12-04, not decided, nothing started | [plans/cross-platform.md](../plans/cross-platform.md) | 13 to 25 weeks of one person for Windows core split, shared UI, macOS and Linux X11; Wayland on top, size unknown |
+
+## macOS and Linux support, in short
+- Not a port: window list, focus events, capture, drawing, video encoding, hotkey and tray are Windows APIs and are written again per system. Profiles, the bridge, the web viewer and the site carry over.
+- Order proposed: proofs on each system (go / no-go), split a neutral core out on Windows, one UI, macOS, Linux X11, then Wayland.
+- Wayland withholds the window list and focus events from ordinary apps, so following the focus between picked windows is only partly possible there.
+- Needs from the owner before it can start: the decision to do it, a Mac and an Apple Developer account, a Linux test machine.
+- Open decisions (shared UI or one per system, supported Linux desktops, cheaper macOS-only alternative): listed at the end of the plan.
+
+## Maintenance
+When an item starts, changes status or is dropped, edit its row here and the plan's status line in the same change.
