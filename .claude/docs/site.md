@@ -1,0 +1,51 @@
+# Product site (`site/`)
+
+Public landing page for Capture Manager, published to GitHub Pages. Planned address: `https://cm.andradev.io/` (the owner also named `app.andradev.io/capture-manager` as a possibility; not decided).
+
+## Stack
+React 19 + MUI 9 + Emotion + Vite 8, TypeScript, no Tailwind. This is the "React/MUI+Emotion (Dev)" profile of the andradev.io design system, the same as the sibling sites `arcade.nvim.andradev.io` and `envmgr.cli.andradev.io`; the scaffolding (tsconfig, eslint, vite config, `main.tsx`, `CodeBlock`, `useClipboard`, the Pages workflow) was copied from the envmgr site. The owner delegated the stack choice; this one was taken because the requested visual identity is literally this theme file.
+
+It is separate from `src/Web` (the viewer page the desktop app serves): different audience, different build, nothing shared.
+
+## Identity
+- `src/theme.ts`: the family theme (JetBrains Mono everywhere, ground `#121212`, paper `#222222`, thin borders, no shadows, uppercase 800 headlines, pill buttons, radius 10) with one change: accent green `#8DC63F` instead of the family's olive `#b4b96b` (owner's choice). Light scheme uses `#47700f` for text and outlines, because the accent is too pale on white.
+- `FRAME` colours: frames that show the app or a recording stay dark in both schemes.
+- No eyebrow labels above headings. Section spacing: more above a heading than below.
+
+## Structure (one page, anchors)
+`TopBar` (wordmark, section links with a current-section pill on desktop, EN/PT, GitHub, theme; no section links below `md`) -> `Hero` (headline, download + GitHub, version line, then `Simulator`) -> `How` (three steps) -> `States` (three real captures of the installed app: Live, Standby, Paused) -> `Features` (two recorded behaviours with their GIF at full width, then a two-column list) -> `Tour` ("Inside the app": window picker, save-profile dialog, clean view, settings; real captures beside their copy, alternating sides) -> `WebViewer` (GIF, facts, measured delay table with its limits) -> `Privacy` (paper tiles, each statement led by "Never") -> `Install` (download, first call, requirements, OBS, from source) -> `Faq` -> `Footer`.
+
+`Simulator` is the page's thesis: three demo windows (two picked), clicking one changes the "what your audience sees" frame the way the app does (Live / Standby / Paused), with a pause button. It plays by itself until the visitor touches it, and not at all with `prefers-reduced-motion`. The demo windows are drawn in HTML (`DemoScreens.tsx`, sizes in container units) from `content/demo.ts`; they are the same three windows as in the recordings.
+
+## Content
+- All copy is in `src/content/`: `en.ts`, `pt.ts` (same shape, typed by `types.ts`), shared constants and links in `index.ts` (`RELEASE`, `REPO`, download links), demo data in `demo.ts`. Components take text only from `useLanguage()` (`src/i18n.tsx`).
+- Language: `?lang=en|pt`, then the stored choice, then the browser language (Portuguese browsers get Portuguese). `<html lang>`, title and description follow.
+- Media comes from `docs/images` (the READMEs use the same files); `scripts/copy-media.mjs` copies it to `public/media` before `dev` and `build`. Each language uses its own GIF (captions are in the picture). Every GIF has a PNG of the same name: `Shot` serves it instead of the loop to visitors who prefer reduced motion, and every picture links to its file at full size. `app-live.png`, `app-standby.png`, `app-paused.png` are the app window alone; `picker.png`, `profile-save.png`, `app-clean-view.png`, `settings-general.png`, `settings-focus.png` come from the recorder's `tour` scene.
+- JetBrains Mono is self-hosted (`@fontsource-variable/jetbrains-mono`): the page makes no request to a font host.
+- **Update `RELEASE` in `src/content/index.ts` with each release.** Download buttons use `releases/latest/download/<asset>`, so they follow the newest release by themselves.
+- Claims on the page must stay true to `PRODUCT.md` "Evidence on Hand": no testimonials, counts or comparisons; the latency numbers carry their one-machine caveat.
+
+## Commands (run in `site/`)
+```bash
+npm install
+npm run dev        # Vite dev server
+npm run lint && npm run typecheck && npm test
+npm run build      # dist/
+npm run preview
+```
+`content.test.ts`: both languages have the same structure, no empty string, every recording and its still exist in `docs/images` in their own language, the three app captures exist, links are https and under the repository.
+
+## Publishing
+`.github/workflows/pages.yml`: on a push to `main` touching `site/**`, `docs/images/**` or the workflow, it lints, type-checks, tests, builds and deploys `site/dist` to GitHub Pages. Vite `base: './'` keeps asset URLs relative, so the build works under a custom domain or under `/capture-manager/`.
+
+One-time steps only the owner can do:
+1. Repository Settings > Pages > Source = **GitHub Actions**.
+2. For `cm.andradev.io`: a DNS `CNAME` record `cm` -> `codescovery.github.io` (or the new owner's `<org>.github.io` after a repository move), then set the custom domain in Settings > Pages. `site/public/CNAME` already carries `cm.andradev.io`; delete that file to use the default `github.io` address instead.
+3. If the address ends up different, update `og:url`, `og:image` and the canonical link in `site/index.html`.
+
+## Not verified
+- Recordings and captures were made on a machine where port 47800 was reserved, so the app was on its fallback port; any web viewer address visible in them is that one, not the usual 47800.
+- The build was reviewed by an independent finish reviewer; see decisions.md for the outcome.
+- The Pages workflow has never run, and nothing is published yet.
+- Real phones and Safari / Firefox (checked in an embedded Chromium at 1440 and 390 px wide).
+- The download links against a future release (they resolve to the assets of v2.0.0 today by name).

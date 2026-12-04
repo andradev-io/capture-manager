@@ -54,7 +54,7 @@ Adicione uma fonte **Captura de Janela**, selecione a janela do Capture Manager 
 
 ### Viewer web
 
-Abra `http://127.0.0.1:47800/` no Chrome ou no Edge (use `127.0.0.1`, não `localhost`) e compartilhe essa aba. **Output only** deixa somente a imagem na aba. O endereço responde apenas neste computador.
+Abra `http://127.0.0.1:47800/` no Chrome ou no Edge (use `127.0.0.1`, não `localhost`) e compartilhe essa aba. Se essa porta não puder ser aberta no seu computador, o aplicativo usa outra e mostra o endereço na barra de status e em Settings > Web viewer. **Output only** deixa somente a imagem na aba. O endereço responde apenas neste computador.
 
 ![A página do viewer web acompanha a janela escolhida em foco](docs/images/web.pt.gif)
 
