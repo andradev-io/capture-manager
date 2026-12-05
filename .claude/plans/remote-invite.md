@@ -9,7 +9,8 @@ written 2026-12-04). Listed in [docs/roadmap.md](../docs/roadmap.md).
 - Tested live on one machine only, through two fix rounds (last run 2026-12-05: local Worker, real app, headless Edge 158; results
   in docs/invite.md). Open findings: docs/known-issues.md, Invite section. Until the Worker is deployed and the app gets its
   address, the feature says "not set up" (default service URL is a `.invalid` placeholder).
-- Needed from the owner: a decision on the SIPSorcery licence restriction (known-issues 21), a Cloudflare account and DNS for the
+- SIPSorcery licence: decided 2026-12-05, kept and disclosed (README, release notes, `THIRD-PARTY-NOTICES.md`; decisions.md).
+- Needed from the owner: a Cloudflare account and DNS for the
   hand-shake service, the STUN server choice, tests from other networks and devices (another carrier, Android, office Wi-Fi, phones).
 - As built: [docs/invite.md](../docs/invite.md), [docs/invite-worker.md](../docs/invite-worker.md); deviations from the design in
   [remote-invite-design.md](remote-invite-design.md) "As built".
@@ -54,7 +55,7 @@ the viewer's browser, encrypted end to end (WebRTC, DTLS-SRTP).
   as in the proof. `FocusBridgeService` is not touched by remote viewers and stays loopback-only.
 - State for the data channel comes from the same source the bridge uses for focus and pause, reduced to
   `{show, paused}`.
-- Library: SIPSorcery, as in the proof. Licence: BSD-3-Clause plus an additional use restriction (found 2026-12-05 in the package's `LICENSE.md`; known-issues 21). Notice in `THIRD-PARTY-NOTICES.md`.
+- Library: SIPSorcery, as in the proof. Licence: BSD-3-Clause plus an additional use restriction (found 2026-12-05 in the package's `LICENSE.md`; kept and disclosed by the owner's decision of 2026-12-05, known-issues 21). Notice in `THIRD-PARTY-NOTICES.md`.
 - Key frames: answer the browser's request (PLI / FIR) by calling `RequestKeyFrame`, through `RequestLimiter`
   (at most 1 per second, as local viewers already have).
 - Viewer limit: 5 (estimate; each viewer is one more upload from the presenter's line).

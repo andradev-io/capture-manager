@@ -1,7 +1,7 @@
 # Release & distribution
 
 - **CI** `.github/workflows/ci.yml`: build on push to main + PRs (windows-latest, .NET 10 SDK). Second job `invite-worker` (ubuntu-latest, Node 22): `npm ci`, `npm run typecheck`, `npm test` in `src/Remote/invite-worker`.
-- **Invite hand-shake Worker** is not part of the release: the owner deploys it by hand to their Cloudflare account (steps in invite-worker.md, "Deploy"); nothing is automated and nothing is deployed yet. A build with Invite has no service address until then (placeholder URL, Invite says "not set up"); no release includes Invite yet. Release notes / notices: `THIRD-PARTY-NOTICES.md` (SIPSorcery, see known-issues 21 before a release that includes Invite).
+- **Invite hand-shake Worker** is not part of the release: the owner deploys it by hand to their Cloudflare account (steps in invite-worker.md, "Deploy"); nothing is automated and nothing is deployed yet. A build with Invite has no service address until then (placeholder URL, Invite says "not set up"); no release includes Invite yet. Notices: `THIRD-PARTY-NOTICES.md`. **A release that contains Invite must repeat the SIPSorcery licence notice (BSD-3-Clause plus its additional use restriction, as in the README "Licence notice") in its release notes** (owner decision 2026-12-05, known-issues 21).
 - **CD** `.github/workflows/release.yml`: on tag `vX.Y.Z`:
   1. `dotnet publish` win-x64, **self-contained, single file** (`PublishSingleFile`, `IncludeNativeLibrariesForSelfExtract`). No .NET install needed. **No `EnableCompressionInSingleFile`**: see the table below.
   2. `vpk download github` (previous release, for delta packages; allowed to fail on first release).
