@@ -52,5 +52,26 @@ namespace CodescoveryCaptureManager.Domain.Remote
 
         /// <summary>Keep-alive ping on the presenter WebSocket.</summary>
         public TimeSpan PingInterval { get; set; } = TimeSpan.FromSeconds(25);
+
+        /// <summary>
+        /// Service URL from <see cref="ServiceUrlVariable"/> (placeholder when unset or not an absolute URL; https is
+        /// checked at StartAsync) and STUN servers from <see cref="StunServersVariable"/> (only <c>stun:</c> URLs; default Cloudflare).
+        /// </summary>
+        public static RemoteShareOptions FromEnvironment() => FromEnvironment(Environment.GetEnvironmentVariable);
+
+        internal static RemoteShareOptions FromEnvironment(Func<string, string> variable)
+        {
+            var options = new RemoteShareOptions();
+
+            var url = variable(ServiceUrlVariable)?.Trim();
+            if (!string.IsNullOrEmpty(url) && Uri.TryCreate(url, UriKind.Absolute, out var serviceUrl)) options.ServiceUrl = serviceUrl;
+
+            var stun = new List<string>();
+            foreach (var part in (variable(StunServersVariable) ?? string.Empty).Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+                if (part.StartsWith("stun:", StringComparison.OrdinalIgnoreCase) && part.Length > 5 && !part.Contains(' ')) stun.Add(part);
+            if (stun.Count > 0) options.StunServers = stun;
+
+            return options;
+        }
     }
 }

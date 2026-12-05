@@ -19,6 +19,8 @@ namespace CodescoveryCaptureManager.Domain.Streaming
 
         private readonly object _gate = new object();
         private int _viewers;
+        private int _localViewers;
+        private int _remoteViewers;
         private long _lastFrameTicks;
         private bool _failed;
         private IntPtr _deviceHandle;
@@ -49,10 +51,25 @@ namespace CodescoveryCaptureManager.Domain.Streaming
         {
             lock (_gate)
             {
-                _viewers = viewers;
-                _failed = false;
-                if (viewers == 0) DisposePipeline();
+                _localViewers = Math.Max(0, viewers);
+                ApplyViewerCount();
             }
+        }
+
+        public void SetRemoteViewerCount(int viewers)
+        {
+            lock (_gate)
+            {
+                _remoteViewers = Math.Max(0, viewers);
+                ApplyViewerCount();
+            }
+        }
+
+        private void ApplyViewerCount()
+        {
+            _viewers = _localViewers + _remoteViewers;
+            _failed = false;
+            if (_viewers == 0) DisposePipeline();
         }
 
         public void RequestKeyFrame()
@@ -159,6 +176,8 @@ namespace CodescoveryCaptureManager.Domain.Streaming
             lock (_gate)
             {
                 _viewers = 0;
+                _localViewers = 0;
+                _remoteViewers = 0;
                 DisposePipeline();
             }
         }

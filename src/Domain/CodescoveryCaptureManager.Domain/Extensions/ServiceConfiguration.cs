@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using CodescoveryCaptureManager.Domain.Interfaces;
+using CodescoveryCaptureManager.Domain.Remote;
 using CodescoveryCaptureManager.Domain.Services;
 using CodescoveryCaptureManager.Domain.Streaming;
 using CodescoveryCaptureManager.Domain.Structs;
@@ -19,6 +20,23 @@ namespace CodescoveryCaptureManager.Domain.Extensions
             services.AddSingleton(_ => FocusBridgeOptions.FromEnvironment());
             services.AddSingleton<IVideoStream, VideoStreamService>();
             return services.InjectService<IFocusBridge, FocusBridgeService>(ServiceLifetime.Singleton);
+        }
+
+        /// <summary>
+        /// "Invite" (share by link, peer to peer). Needs <see cref="AddFocusBridge"/> and <see cref="AddProfiles"/>.
+        /// Resolving the service opens nothing: the first network call happens in <see cref="IRemoteShareService.StartAsync"/>.
+        /// </summary>
+        public static IServiceCollection AddRemoteShare(this IServiceCollection services)
+        {
+            services.AddSingleton(_ => RemoteShareOptions.FromEnvironment());
+            services.AddSingleton<IRemoteSharePolicy, RegistryRemoteSharePolicy>();
+            services.AddSingleton<IRemoteShareService>(provider => new RemoteShareService(
+                provider.GetRequiredService<IRemoteSharePolicy>(),
+                provider.GetRequiredService<IProfileService>(),
+                provider.GetRequiredService<IVideoStream>(),
+                provider.GetRequiredService<IFocusBridge>(),
+                provider.GetRequiredService<RemoteShareOptions>()));
+            return services;
         }
 
         public static IServiceCollection AddProfiles(this IServiceCollection services)
