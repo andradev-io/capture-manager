@@ -11,6 +11,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using CodescoveryCaptureManager.Domain.Interfaces;
 using CodescoveryCaptureManager.Domain.Interop;
+using CodescoveryCaptureManager.Domain.Remote;
 using CodescoveryCaptureManager.Domain.Streaming;
 using CodescoveryCaptureManager.Domain.Structs;
 
@@ -45,6 +46,13 @@ namespace CodescoveryCaptureManager.Domain.Services
         private IntPtr _lastPublishedHandle = IntPtr.Zero;
         private volatile string _lastMessage = BlurredMessage;
         private bool _started;
+        private volatile SharedViewState _sharedViewState = SharedViewState.Blurred;
+        private static readonly SharedViewState FocusedViewState = new SharedViewState(true, false);
+        private static readonly SharedViewState PausedViewState = new SharedViewState(false, true);
+
+        public event Action<SharedViewState> SharedViewStateChanged;
+
+        public SharedViewState SharedViewState => _sharedViewState;
 
         public FocusBridgeService(FocusBridgeOptions options, IVideoStream videoStream)
         {
@@ -127,6 +135,7 @@ namespace CodescoveryCaptureManager.Domain.Services
 
         public void Publish(CapturableWindow focusedWindow)
         {
+            PublishSharedViewState(FocusedViewState);
             if (!_started || focusedWindow.Handle == _lastPublishedHandle) return;
 
             _lastPublishedHandle = focusedWindow.Handle;
@@ -135,9 +144,25 @@ namespace CodescoveryCaptureManager.Domain.Services
             _ = BroadcastTextAsync(_lastMessage);
         }
 
-        public void PublishBlurred() => PublishUnfocused(BlurredMessage);
+        public void PublishBlurred()
+        {
+            PublishSharedViewState(SharedViewState.Blurred);
+            PublishUnfocused(BlurredMessage);
+        }
 
-        public void PublishPaused() => PublishUnfocused(PausedMessage);
+        public void PublishPaused()
+        {
+            PublishSharedViewState(PausedViewState);
+            PublishUnfocused(PausedMessage);
+        }
+
+        // Remote viewers ("Invite") follow the same calls as local ones, even when the local port did not open.
+        private void PublishSharedViewState(SharedViewState state)
+        {
+            if (_sharedViewState == state) return;
+            _sharedViewState = state;
+            SharedViewStateChanged?.Invoke(state);
+        }
 
         private void PublishUnfocused(string message)
         {

@@ -1,4 +1,5 @@
 using System;
+using CodescoveryCaptureManager.Domain.Remote;
 using CodescoveryCaptureManager.Domain.Structs;
 
 namespace CodescoveryCaptureManager.Domain.Interfaces
@@ -16,6 +17,12 @@ namespace CodescoveryCaptureManager.Domain.Interfaces
 
         /// <summary>Browser pages connected right now.</summary>
         int ViewerCount { get; }
+
+        /// <summary>What is shown, reduced to what may leave the machine (no title, process or handle). Kept even when the port did not open.</summary>
+        SharedViewState SharedViewState { get; }
+
+        /// <summary>Raised by Publish / PublishBlurred / PublishPaused when <see cref="SharedViewState"/> changes, whether or not the port opened. Raised on the caller's thread: handlers must not block.</summary>
+        event Action<SharedViewState> SharedViewStateChanged;
 
         void Start();
         void Publish(CapturableWindow focusedWindow);

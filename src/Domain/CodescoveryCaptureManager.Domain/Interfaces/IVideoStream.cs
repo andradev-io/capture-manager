@@ -13,7 +13,11 @@ namespace CodescoveryCaptureManager.Domain.Interfaces
         /// <summary>What is being encoded right now; <see cref="VideoStreamStats.Idle"/> while nobody watches.</summary>
         VideoStreamStats Stats { get; }
 
+        /// <summary>Local (web viewer) pages watching. The encoder runs while local + remote viewers &gt; 0.</summary>
         void SetViewerCount(int viewers);
+
+        /// <summary>Remote ("Invite") viewers connecting or watching. The encoder runs while local + remote viewers &gt; 0.</summary>
+        void SetRemoteViewerCount(int viewers);
 
         void RequestKeyFrame();
     }
