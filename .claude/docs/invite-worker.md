@@ -39,6 +39,8 @@ Viewer state machine inside the room: `connected -> waiting (join) -> allowed (d
 
 ## Viewer page
 States: link not valid, name form, waiting for approval, denied, connecting, picture, paused, nothing shared, share ended, removed, could not connect (10 s after the answer, or the app gave up, with the advice to share the app window in a meeting tool), share full, try later (rate limited, presenter offline, no answer, service connection lost). The status text sits in an `aria-live` region; the name form has a label and an error message; layout works at 360 px. Plain `<video autoplay muted playsinline>` with `jitterBufferTarget = 0` when the browser has it. `?debug=1` shows a statistics line (size, fps, bitrate, loss, jitter, dropped).
+Names: control, bidi-control (U+202A-202E, U+2066-2069, U+200E, U+200F, U+061C) and zero-width (U+200B-200D, U+2060, U+FEFF) characters are stripped, the result is trimmed, and an empty result is refused in the form like an empty name; the cleaned name is what is sealed (the app applies the same rule).
+Failure after the picture was shown (peer connection failed, or the presenter's app sent `failed{viewerId}` because it lost the peer) shows "Connection lost" with an "Ask to join again" button back to the name form; before the first picture it stays "Could not connect" with the meeting-tool advice. "You were removed" is only for `removed`. If the hand-shake socket closes while watching, the picture stays and a notice "Connection to the share service lost" appears; if then no video frames are decoded for 5 s (`getStats` framesDecoded) the page shows "Connection lost". A healthy peer connection is never blanked just because the socket dropped.
 The page renders only `{show, paused}` from the data channel `state`; anything else on it is ignored.
 
 ## Run and test locally
@@ -48,10 +50,10 @@ npm ci
 npm test                 # builds the page, then vitest (workerd, Miniflare)
 npx tsc --noEmit         # Worker + tests
 npm run typecheck        # the above plus the page code with DOM types (tsconfig.viewer.json)
-npm run dev              # builds the page, then wrangler dev on http://127.0.0.1:8787
+npm run dev              # builds the page, then wrangler dev on http://127.0.0.1:8787 (scripts/dev.mjs)
 curl -X POST -H "content-type: application/json" -d '{"v":1,"maxViewers":5,"lifetimeSeconds":600}' http://127.0.0.1:8787/api/shares
 ```
-`.npmrc` sets `legacy-peer-deps=true`: npm 10 cannot resolve vitest's optional peers otherwise. The tests set `TIMEOUT_SCALE=0.05` (every timeout is multiplied by it: 120 s approval takes 6 s, a 300 s lifetime takes 15 s). The variable is a development knob only; `wrangler.toml` does not set it and production runs at scale 1. `wrangler dev` prints its own request lines (including paths) to your terminal; that is the tool, not the Worker, and it does not exist in production because `observability` is off.
+`.npmrc` sets `legacy-peer-deps=true`: npm 10 cannot resolve vitest's optional peers otherwise. The tests set `TIMEOUT_SCALE=0.05` (every timeout is multiplied by it: 120 s approval takes 6 s, a 300 s lifetime takes 15 s). The variable is a development knob only; `wrangler.toml` does not set it and production runs at scale 1. `npm run dev` starts wrangler with `--persist-to` pointing at a fresh folder in the system temp directory and `WRANGLER_LOG_PATH` inside it, and deletes the folder when the server stops (Ctrl+C). Plain `npx wrangler dev` would keep share codes (Miniflare Durable Object names), request traces and logs under `.wrangler/state` in the package folder (git-ignored, but on disk): prefer `npm run dev`, or delete `.wrangler` afterwards. `.wrangler/tmp` only holds the code bundle. `wrangler dev` prints its own request lines (including paths) to your terminal; that is the tool, not the Worker, and it does not exist in production because `observability` is off.
 `@cloudflare/vitest-pool-workers` is deprecated upstream in favour of `@cloudflare/vitest-plugin`; it is kept because the work package named it.
 
 ## What it stores and logs
@@ -61,6 +63,7 @@ curl -X POST -H "content-type: application/json" -d '{"v":1,"maxViewers":5,"life
 
 ## Limits and timeouts
 From `protocol.ts` (`LIMITS`, `TIMEOUTS_MS`): name 40 characters (page), frame 64 KiB, sealed join 512 characters, sealed SDP 48 KiB, `maxViewers` 1..10 (default 5 set by the app), lifetime 300..28800 s, 10 viewers waiting, 30 joins per minute per share, 6 per minute per address per share, 20 creations per hour per address. Timeouts: presenter first connect 30 s, reconnect grace 30 s (joins get `presenter-offline`), approval 120 s, offer after allow 15 s, answer after offer 30 s, ping 25 s, idle close 75 s, share lifetime.
+A viewer socket must send `join` within 10 s of `hello` (else close 4010), and at most 20 sockets per share may be connected without having joined (the 21st gets `waiting-full`, close 4009); both constants live in `src/room/share.ts`, not in `protocol.ts`. The per-address join limit is checked first; joins refused for presenter-offline, waiting cap or share full do not spend the per-share budget, but junk joins from many addresses that do reach the presenter still do.
 A viewer who joins when `maxViewers` are already allowed gets `error share-full` (close 4009) immediately, without bothering the presenter.
 
 ## Deploy (owner, by hand; nothing here is run by the repository)
