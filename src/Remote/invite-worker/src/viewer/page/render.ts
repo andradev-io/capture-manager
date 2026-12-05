@@ -1,4 +1,4 @@
-import type { ViewerState } from '../state';
+import { canTryAgain, isTerminal, type ViewerState } from '../state';
 import { textFor } from '../texts';
 import type { PageElements } from './elements';
 
@@ -11,4 +11,6 @@ export function render(page: PageElements, state: ViewerState): void {
   page.video.hidden = state.view !== 'picture';
   page.status.classList.toggle('visually-hidden', state.view === 'picture');
   page.form.hidden = state.view !== 'name';
+  page.retry.hidden = !canTryAgain(state);
+  page.notice.hidden = !state.serviceLost || isTerminal(state.view);
 }

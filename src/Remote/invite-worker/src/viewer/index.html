@@ -19,7 +19,9 @@
     <div id="status" class="panel" aria-live="polite" aria-atomic="true">
       <h1 id="view-title" tabindex="-1"></h1>
       <p id="view-body"></p>
+      <button id="retry" type="button" hidden>Ask to join again</button>
     </div>
+    <p id="notice" class="panel notice" role="status" hidden>Connection to the share service lost</p>
     <form id="name-form" class="panel" novalidate hidden>
       <label for="name">Your name</label>
       <input id="name" name="name" type="text" maxlength="40" autocomplete="nickname" aria-describedby="name-error" required>

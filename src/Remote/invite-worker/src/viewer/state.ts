@@ -12,6 +12,10 @@ export interface ViewerState {
   view: ViewName;
   reason?: ViewReason;
   peerUp: boolean;
+  /** The picture has been on screen at least once: a later failure is a drop, not a failed start. */
+  pictureShown: boolean;
+  /** The hand-shake socket closed while the peer connection is still up. */
+  serviceLost: boolean;
   shared: ViewState | null;
 }
 
@@ -23,12 +27,14 @@ export type ViewerEvent =
   | { type: 'peer-connected' }
   | { type: 'peer-lost' }
   | { type: 'connect-timeout' }
+  | { type: 'frames-stalled' }
+  | { type: 'try-again' }
   | { type: 'channel'; state: ViewState };
 
 const TERMINAL_VIEWS: readonly ViewName[] = ['invalid', 'denied', 'ended', 'removed', 'failed', 'full', 'later'];
 
 export function initialState(linkIsValid: boolean): ViewerState {
-  return { view: linkIsValid ? 'name' : 'invalid', peerUp: false, shared: null };
+  return { view: linkIsValid ? 'name' : 'invalid', peerUp: false, pictureShown: false, serviceLost: false, shared: null };
 }
 
 export function isTerminal(view: ViewName): boolean {
@@ -37,15 +43,17 @@ export function isTerminal(view: ViewName): boolean {
 
 /** Pure: what the page shows after an event. Terminal views stay put, so late messages cannot undo them. */
 export function reduce(state: ViewerState, event: ViewerEvent): ViewerState {
+  if (event.type === 'try-again') return canTryAgain(state) ? initialState(true) : state;
   if (isTerminal(state.view)) return state;
   switch (event.type) {
     case 'name-submitted': return { ...state, view: 'waiting' };
     case 'server': return reduceServerMessage(state, event.message);
-    case 'socket-closed': return state.peerUp ? state : finish(state, 'later', 'connection-lost');
+    case 'socket-closed': return state.peerUp ? { ...state, serviceLost: true } : finish(state, 'later', 'connection-lost');
     case 'link-rejected': return finish(state, 'invalid');
     case 'peer-connected': return showSharedState({ ...state, peerUp: true });
-    case 'peer-lost': return state.peerUp ? finish(state, 'failed', 'dropped') : finish(state, 'failed', 'timeout');
+    case 'peer-lost': return finishFailed(state);
     case 'connect-timeout': return finish(state, 'failed', 'timeout');
+    case 'frames-stalled': return state.serviceLost && state.view === 'picture' ? finish(state, 'failed', 'dropped') : state;
     case 'channel': return showSharedState({ ...state, shared: event.state });
   }
 }
@@ -56,7 +64,7 @@ function reduceServerMessage(state: ViewerState, message: WorkerToViewer): Viewe
     case 'denied': return finish(state, 'denied');
     case 'removed': return finish(state, 'removed');
     case 'ended': return finish(state, 'ended');
-    case 'failed': return finish(state, 'failed', 'timeout');
+    case 'failed': return finishFailed(state);
     case 'error': return reduceError(state, message.code);
     default: return state;
   }
@@ -79,6 +87,15 @@ function reduceError(state: ViewerState, code: ErrorCode): ViewerState {
   return finish(state, view, reason);
 }
 
+/** A failure after the picture was shown is a dropped connection; before it, a connection that never came up. */
+function finishFailed(state: ViewerState): ViewerState {
+  return finish(state, 'failed', state.pictureShown ? 'dropped' : 'timeout');
+}
+
+export function canTryAgain(state: ViewerState): boolean {
+  return state.view === 'failed' && state.reason === 'dropped';
+}
+
 function finish(state: ViewerState, view: ViewName, reason?: ViewReason): ViewerState {
   const next: ViewerState = { ...state, view };
   if (reason) next.reason = reason;
@@ -89,5 +106,6 @@ function showSharedState(state: ViewerState): ViewerState {
   if (!state.peerUp) return state;
   if (!state.shared) return { ...state, view: 'connecting' };
   if (state.shared.paused) return { ...state, view: 'paused' };
-  return { ...state, view: state.shared.show ? 'picture' : 'idle' };
+  if (!state.shared.show) return { ...state, view: 'idle' };
+  return { ...state, view: 'picture', pictureShown: true };
 }

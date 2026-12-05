@@ -74,6 +74,41 @@ describe('viewer state reducer', () => {
     expect(run(watching(), { type: 'socket-closed' }).view).toBe('picture');
   });
 
+  it('keeps the picture but flags the lost service when the socket closes while watching', () => {
+    const lost = run(watching(), { type: 'socket-closed' });
+    expect(lost).toMatchObject({ view: 'picture', serviceLost: true, peerUp: true });
+    expect(run(lost, { type: 'channel', state: { show: false, paused: true } }).view).toBe('paused');
+  });
+
+  it('shows "Connection lost" when frames stop after the service was lost, and only then', () => {
+    const lost = run(watching(), { type: 'socket-closed' });
+    expect(run(lost, { type: 'frames-stalled' })).toMatchObject({ view: 'failed', reason: 'dropped' });
+    expect(run(watching(), { type: 'frames-stalled' }).view).toBe('picture');
+    const paused = run(lost, { type: 'channel', state: { show: false, paused: true } });
+    expect(run(paused, { type: 'frames-stalled' }).view).toBe('paused');
+  });
+
+  it('tells a dropped connection (failed after the picture) from a connection that never came up', () => {
+    expect(run(watching(), server({ t: 'failed' }))).toMatchObject({ view: 'failed', reason: 'dropped' });
+    expect(run(connecting(), server({ t: 'failed' }))).toMatchObject({ view: 'failed', reason: 'timeout' });
+    const idle = run(connecting(), { type: 'peer-connected' }, { type: 'channel', state: { show: false, paused: false } });
+    expect(run(idle, server({ t: 'failed' }))).toMatchObject({ view: 'failed', reason: 'timeout' });
+    expect(textFor('failed', 'dropped').body).toContain('Ask to join again');
+    expect(textFor('failed', 'timeout').body).toContain('share the app window in a meeting tool');
+  });
+
+  it('keeps "removed" for removed only, never for a failure', () => {
+    expect(run(watching(), server({ t: 'failed' })).view).not.toBe('removed');
+    expect(run(watching(), server({ t: 'removed' })).view).toBe('removed');
+  });
+
+  it('goes back to the name form only from a dropped connection', () => {
+    expect(run(run(watching(), server({ t: 'failed' })), { type: 'try-again' })).toEqual(initialState(true));
+    expect(run(run(connecting(), server({ t: 'failed' })), { type: 'try-again' }).view).toBe('failed');
+    expect(run(run(watching(), server({ t: 'removed' })), { type: 'try-again' }).view).toBe('removed');
+    expect(run(watching(), { type: 'try-again' }).view).toBe('picture');
+  });
+
   it('never leaves a terminal view', () => {
     const ended = run(watching(), server({ t: 'ended', reason: 'ended' }));
     const after = run(ended, { type: 'peer-connected' }, { type: 'channel', state: { show: true, paused: false } }, { type: 'socket-closed' }, server({ t: 'allowed' }));
@@ -116,11 +151,17 @@ describe('link and name', () => {
     expect(readInviteLink(path, hash)).toBeNull();
   });
 
-  it('accepts names of 1 to 40 characters without control characters, trimmed', () => {
+  it('accepts names of 1 to 40 characters after stripping invisible characters, trimmed', () => {
     expect(cleanName('  Ana  ', 40)).toBe('Ana');
     expect(cleanName('a'.repeat(40), 40)).toHaveLength(40);
     expect(cleanName('a'.repeat(41), 40)).toBeNull();
-    for (const bad of ['', '   ', 'a\u0000b', 'tab\there', 'new\nline']) expect(cleanName(bad, 40), JSON.stringify(bad)).toBeNull();
+    for (const bad of ['', '   ', '‮', '​', '​‮ ⁠﻿؜', '\u0000\t\n']) {
+      expect(cleanName(bad, 40), JSON.stringify(bad)).toBeNull();
+    }
+    expect(cleanName('a\u0000b', 40)).toBe('ab');
+    expect(cleanName('‮Ana​⁦x⁩', 40)).toBe('Anax');
+    expect(cleanName('tab\there\nline', 40)).toBe('tabhereline');
+    expect(cleanName('​' + 'a'.repeat(40), 40)).toHaveLength(40);
     expect(cleanName('Zoë \u{1F600}', 40)).toBe('Zoë \u{1F600}');
   });
 });

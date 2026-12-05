@@ -20,6 +20,13 @@ function emit(event: ViewerEvent): void {
   if (isTerminal(state.view)) session?.close();
 }
 
+function tryAgain(): void {
+  emit({ type: 'try-again' });
+  page.video.srcObject = null;
+  page.submit.disabled = false;
+  page.nameInput.focus();
+}
+
 function submitName(link: InviteLink): void {
   const name = cleanName(page.nameInput.value, LIMITS.NAME_MAX_CHARS);
   if (name === null) return showNameError(page);
@@ -31,12 +38,13 @@ function submitName(link: InviteLink): void {
 }
 
 function showNameError(elements: PageElements): void {
-  elements.nameError.textContent = `Type a name of 1 to ${LIMITS.NAME_MAX_CHARS} characters, without control characters.`;
+  elements.nameError.textContent = `Type a name of 1 to ${LIMITS.NAME_MAX_CHARS} characters.`;
   elements.nameInput.setAttribute('aria-invalid', 'true');
   elements.nameInput.focus();
 }
 
 render(page, state);
+page.retry.addEventListener('click', tryAgain);
 if (link) {
   page.form.addEventListener('submit', (event) => {
     event.preventDefault();
