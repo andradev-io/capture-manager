@@ -38,7 +38,10 @@ namespace CodescoveryCaptureManager.Domain.Interfaces
         /// <summary>Someone with the link asks to join (name already checked by the link's secret). Show Allow / Deny.</summary>
         event Action<RemoteJoinRequest> JoinRequested;
 
-        /// <summary>An allowed viewer could not connect within the connect timeout (10 s); its slot is free again.</summary>
+        /// <summary>
+        /// A viewer's direct connection failed: Status is Connecting when it never connected within the timeout,
+        /// Watching when an established connection was lost. Its slot is free again.
+        /// </summary>
         event Action<RemoteViewer> ViewerConnectFailed;
 
         /// <summary>Creates a share at the hand-shake service and keeps one outgoing connection to it.</summary>

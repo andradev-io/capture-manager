@@ -4,9 +4,10 @@ using System.Text;
 namespace CodescoveryCaptureManager.Domain.Remote
 {
     /// <summary>
-    /// Makes the name a viewer typed safe to show as plain text: no control characters, no bidirectional overrides
-    /// or isolates (they can reverse what the presenter reads), whitespace collapsed, trimmed, at most 40 UTF-16
-    /// chars without splitting a character. Markup is kept as literal text: the UI never interprets it.
+    /// Makes the name a viewer typed safe to show as plain text. Same rule as the viewer page: strip control,
+    /// bidirectional-control (overrides, isolates, marks) and zero-width characters, collapse whitespace, trim; empty
+    /// means refused. At most 40 UTF-16 chars without splitting a character. Markup is kept as literal text: the UI
+    /// never interprets it.
     /// </summary>
     internal static class ViewerNameSanitizer
     {
@@ -42,7 +43,8 @@ namespace CodescoveryCaptureManager.Domain.Remote
             if (code >= 0x2066 && code <= 0x2069) return true; // LRI, RLI, FSI, PDI
             if (code == 0x200E || code == 0x200F || code == 0x061C) return true; // LRM, RLM, ALM
             if (code == 0x2028 || code == 0x2029) return true; // line / paragraph separators
-            if (code == 0xFEFF || code == 0x200B) return true; // BOM / zero-width space
+            if (code >= 0x200B && code <= 0x200D) return true; // zero-width space, non-joiner, joiner
+            if (code == 0x2060 || code == 0xFEFF) return true; // word joiner, BOM / zero-width no-break space
             return CharUnicodeInfo.GetUnicodeCategory(c) == UnicodeCategory.OtherNotAssigned && !char.IsSurrogate(c);
         }
 

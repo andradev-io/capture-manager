@@ -431,6 +431,7 @@ namespace CodescoveryCaptureManager.Domain.Tests.Remote
             await Wait.Until(() => rig.ConnectFailures.Count == 1);
             rig.ConnectFailures.TryPeek(out var failed);
             Assert.Equal(id, failed.Id);
+            Assert.Equal(RemoteViewerStatus.Connecting, failed.Status);
             Assert.True(peer.Disposed);
             Assert.Single(rig.Socket.SentOfType("failed"));
             Assert.Empty(rig.Service.Viewers);

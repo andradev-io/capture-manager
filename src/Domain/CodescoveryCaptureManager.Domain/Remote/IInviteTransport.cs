@@ -27,10 +27,14 @@ namespace CodescoveryCaptureManager.Domain.Remote
 
     internal sealed class InviteServiceException : Exception
     {
-        public InviteServiceException(bool refused, string message, Exception inner = null) : base(message, inner)
+        public InviteServiceException(bool refused, string message, Exception inner = null, bool gone = false) : base(message, inner)
         {
             Refused = refused;
+            Gone = gone;
         }
+
+        /// <summary>The service does not know the share (404 / not-found, or the token no longer matches): retrying cannot help.</summary>
+        public bool Gone { get; }
 
         /// <summary>The service answered and said no; false = could not reach it.</summary>
         public bool Refused { get; }
