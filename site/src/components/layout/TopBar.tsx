@@ -15,7 +15,7 @@ import { useActiveSection } from '../../hooks/useActiveSection'
 import { useLanguage } from '../../i18n'
 
 const LOGO = `${import.meta.env.BASE_URL}favicon.svg`
-const SECTION_IDS = ['how', 'features', 'viewer', 'privacy', 'install']
+const SECTION_IDS = ['how', 'features', 'viewer', 'invite', 'privacy', 'install']
 
 /** Sticky header: brand, section anchors, language, GitHub and theme toggle. */
 export function TopBar() {
@@ -28,6 +28,7 @@ export function TopBar() {
     { id: 'how', label: nav.how },
     { id: 'features', label: nav.features },
     { id: 'viewer', label: nav.viewer },
+    { id: 'invite', label: nav.invite },
     { id: 'privacy', label: nav.privacy },
     { id: 'install', label: nav.install },
   ]
@@ -50,7 +51,8 @@ export function TopBar() {
               variant={active === link.id ? 'outlined' : 'text'}
               color={active === link.id ? 'primary' : 'inherit'}
               aria-current={active === link.id ? 'location' : undefined}
-              sx={{ whiteSpace: 'nowrap', opacity: active === link.id ? 1 : 0.8, py: 0.25 }}
+              // Tighter padding between 900 and 1200 px so six links and the controls fit on one row.
+              sx={{ whiteSpace: 'nowrap', opacity: active === link.id ? 1 : 0.8, py: 0.25, paddingInline: { md: '10px', lg: '18px' } }}
             >
               {link.label}
             </Button>

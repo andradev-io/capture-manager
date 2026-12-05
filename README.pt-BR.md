@@ -58,6 +58,23 @@ Abra `http://127.0.0.1:47800/` no Chrome ou no Edge (use `127.0.0.1`, não `loca
 
 ![A página do viewer web acompanha a janela escolhida em foco](docs/images/web.pt.gif)
 
+### Invite (prévia, ainda não está em nenhuma versão)
+
+Em construção; não faz parte da v2.0.0 nem de outra versão publicada. Clique em **Invite** para gerar um link; quem abre o link digita um nome e pede para entrar, e você escolhe **Allow** ou **Deny** para cada pessoa no aplicativo. Quem for aprovado vê no navegador o que o aplicativo mostra (em branco durante a pausa), enviado diretamente do seu computador para o dela, criptografado (WebRTC). Nada escuta nem se conecta antes de você clicar em Invite, e **Stop sharing** encerra todos os espectadores e o link.
+
+- Na conexão direta, você e cada espectador aprovado veem o endereço IP público um do outro.
+- O recurso precisa de um pequeno serviço de handshake que repassa a preparação da conexão entre o aplicativo e o navegador (nunca a imagem). Esse serviço ainda não foi publicado, então o Invite informa que não está configurado.
+- Administradores podem remover o recurso: registro `HKLM\SOFTWARE\Policies\Codescovery\CaptureManager`, DWORD `DisableInvite` = `1`.
+- **Aviso de licença.** O Invite usa a biblioteca SIPSorcery. A licença dela é BSD-3-Clause com uma restrição de uso adicional que o restante do Capture Manager não tem. A restrição vale para quem usa ou redistribui uma versão que contém o Invite. A seção 2 da licença diz (texto original, em inglês):
+
+  > This software **must not be used** to further the apartheid policies of the state of Israel. Use, modification, or distribution **inside** Israel and the Occupied Territories is not permitted until the demands of the Boycott, Divestment and Sanctions (BDS) movement have been met:
+  >
+  > * Israel has ended the occupation and colonization of all Arab lands occupied in 1967 and dismantled the Wall;
+  > * Arab-Palestinian citizens of Israel have been granted full equality; and
+  > * Palestinian refugees have obtained the right to return to their homes and properties as stipulated in UN Resolution 194.
+
+  Em resumo: o texto acima proíbe o uso para promover as políticas citadas e o uso, a modificação ou a distribuição dentro de Israel e dos Territórios Ocupados até que as condições listadas sejam cumpridas. O texto completo da licença, incluindo os termos para as demais regiões, está em [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+
 ## Privacidade
 
 - Somente as janelas que você escolheu são capturadas, e só enquanto estão em foco (ou enquanto você optou por manter uma visível).

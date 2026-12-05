@@ -23,6 +23,8 @@ dotnet build   src/Codescovery.CaptureManager.sln
 dotnet test    src/Codescovery.CaptureManager.sln
 dotnet test    src/Tests/CodescoveryCaptureManager.Domain.Tests --filter "FullyQualifiedName~WindowRuleMatcherTests"   # single test class
 dotnet run --project src/Presentation/CodescoveryCaptureManager.App
+cd src/Remote/invite-worker && npm ci && npm test   # Invite hand-shake Worker (vitest, Miniflare); second CI job
+cd src/Remote/invite-worker && npm run dev          # Worker on http://127.0.0.1:8787; app: CAPTURE_MANAGER_INVITE_URL=http://127.0.0.1:8787
 ```
 
 Debug start project: `Presentation/CodescoveryCaptureManager.App`.
@@ -38,6 +40,7 @@ Non-obvious things:
 - `Startup.ServiceProvider` is cached (one provider); Scoped services are effectively singletons from the root. `IProfileService`, `IFocusBridge` are singletons.
 - `CapturableWindowsMonitoringService` and `WindowsProcessServices` are `internal`; only reachable via DI interfaces. `WindowCaptureService` is public and `new`ed by the UI, not injected.
 - The web page is a viewer: `Domain/Streaming` hardware-encodes the shown window (H.264) and `FocusBridgeService` streams it (docs/web-ui.md). Media Foundation calls that SharpDX cannot do go through raw vtables in `MediaFoundationNative`; keep them off RCW marshaling (apartment problems).
+- Invite (share by link, WebRTC via SIPSorcery, `Domain/Remote` + `src/Remote/invite-worker`; docs/invite.md, docs/invite-worker.md): nothing listens or calls out until Invite is pressed; remote viewers never touch `FocusBridgeService` (frames from `FrameEncoded`, state via `SharedViewStateChanged`); service URL from `CAPTURE_MANAGER_INVITE_URL` (default is a `.invalid` placeholder); HKLM `SOFTWARE\Policies\Codescovery\CaptureManager` DWORD `DisableInvite`=1 removes it.
 - Windows are bound by HWND. With an active profile, `ProfileService.FollowActiveProfile` rebinds on focus (restarted apps come back, windows whose title stops matching are released); hand-picked windows are not rebound (see known-issues).
 
 ## Doc index

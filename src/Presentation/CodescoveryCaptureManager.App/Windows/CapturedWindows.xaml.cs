@@ -15,6 +15,7 @@ using Windows.Graphics.Capture;
 using Windows.UI.Composition;
 using WindowsDesktop;
 using CodescoveryCaptureManager.App.Helpers;
+using CodescoveryCaptureManager.App.Remote;
 using CodescoveryCaptureManager.App.Tray;
 using CodescoveryCaptureManager.Domain.Helpers;
 using CodescoveryCaptureManager.Domain.Hotkeys;
@@ -60,10 +61,21 @@ namespace CodescoveryCaptureManager.App.Windows
 
         private readonly IProfileService _profileService;
 
-        public CapturedWindows(ICapturableWindowsMonitoringService capturableWindowsMonitoringService, IWindowsProcessServices windowsProcessServices, IFocusBridge focusBridge, IProfileService profileService, IVideoStream videoStream)
+        /// <summary>Invite (share by link); null when no service is registered. Check <see cref="InviteController.IsAvailable"/>.</summary>
+        internal InviteController Invite { get; }
+
+        private InviteWindow _inviteWindow;
+
+        public CapturedWindows(ICapturableWindowsMonitoringService capturableWindowsMonitoringService, IWindowsProcessServices windowsProcessServices, IFocusBridge focusBridge, IProfileService profileService, IVideoStream videoStream, IRemoteShareService remoteShare = null)
         {
 
             InitializeComponent();
+            if (remoteShare != null)
+            {
+                Invite = new InviteController(remoteShare, Dispatcher, () => new WindowInteropHelper(this).Handle);
+                Invite.Updated += UpdateInviteStatus;
+            }
+            UpdateInviteStatus();
             _capturableWindowsMonitoringService = capturableWindowsMonitoringService;
             _windowsProcessServices = windowsProcessServices;
             _focusBridge = focusBridge;
@@ -356,6 +368,50 @@ namespace CodescoveryCaptureManager.App.Windows
                 : string.Empty;
         }
 
+        // Invite controls of the status bar. Nothing is shown unless the service exists and policy allows it.
+        private void UpdateInviteStatus()
+        {
+            var available = Invite?.IsAvailable == true;
+            var running = available && Invite.IsRunning;
+            InviteButton.Visibility = available ? Visibility.Visible : Visibility.Collapsed;
+            StopSharingButton.Visibility = running ? Visibility.Visible : Visibility.Collapsed;
+            InviteDivider.Visibility = available ? Visibility.Visible : Visibility.Collapsed;
+            InviteNoticePanel.Visibility = available && Invite.Notice != null ? Visibility.Visible : Visibility.Collapsed;
+            if (!available) return;
+
+            var line = Invite.StatusLine();
+            InviteText.Text = line;
+            InviteIcon.Kind = running ? PackIconKind.AccountMultiple : PackIconKind.AccountPlusOutline;
+            System.Windows.Automation.AutomationProperties.SetName(InviteButton, line);
+            InviteNoticeText.Text = Invite.Notice ?? string.Empty;
+            InviteNoticeText.ToolTip = Invite.Notice;
+        }
+
+        private async void Invite_OnClick(object sender, RoutedEventArgs e) => await OpenInviteAsync();
+
+        /// <summary>Opens the Invite panel and starts a link when none is live (also from the tray).</summary>
+        internal async Task OpenInviteAsync()
+        {
+            if (Invite?.IsAvailable != true) return;
+
+            ShowFromTray();
+            if (_inviteWindow == null)
+            {
+                _inviteWindow = new InviteWindow(Invite) { Owner = this };
+                _inviteWindow.Closed += (_, _) => _inviteWindow = null;
+                _inviteWindow.Show();
+            }
+            else
+            {
+                _inviteWindow.Activate();
+            }
+            await Invite.StartAsync();
+        }
+
+        private async void StopSharing_OnClick(object sender, RoutedEventArgs e) => await Invite.StopAsync();
+
+        private void DismissInviteNotice_OnClick(object sender, RoutedEventArgs e) => Invite.DismissNotice();
+
         private void OpenWebViewer_OnClick(object sender, RoutedEventArgs e) => AppInfo.OpenInBrowser(_focusBridge.Url);
 
         private async void CopyWebViewer_OnClick(object sender, RoutedEventArgs e)
@@ -485,7 +541,7 @@ namespace CodescoveryCaptureManager.App.Windows
         private void SettingsButton_OnClick(object sender, RoutedEventArgs e) => ShowSettings(SettingsSection.General);
 
         private void ShowSettings(SettingsSection section)
-            => SettingsWindow.Show(this, _profileService, _focusBridge, section);
+            => SettingsWindow.Show(this, _profileService, _focusBridge, section, Invite?.IsAvailable == true);
 
         private void StopCapturing()
         {
@@ -545,6 +601,7 @@ namespace CodescoveryCaptureManager.App.Windows
 
         public void Dispose()
         {
+            Invite?.StopForExit();
             _pauseHotkey?.Dispose();
             StopCapturing();
             _focusBridge?.Dispose();

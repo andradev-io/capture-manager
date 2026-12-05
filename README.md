@@ -58,6 +58,23 @@ Open `http://127.0.0.1:47800/` in Chrome or Edge (use `127.0.0.1`, not `localhos
 
 ![The web viewer page follows the focused picked window](docs/images/web.en.gif)
 
+### Invite (preview, not in a release yet)
+
+Being built; not part of v2.0.0 or any release. Press **Invite** to get a link; people who open it type a name and ask to join, and you **Allow** or **Deny** each one in the app. Approved viewers see in their browser what the app shows (blank while paused), sent directly from your computer to theirs, encrypted (WebRTC). Nothing listens or connects until you press Invite, and **Stop sharing** ends every viewer and the link.
+
+- A direct connection means you and each approved viewer see each other's public IP address.
+- It needs a small hand-shake service that passes the connection set-up between the app and the browser (never the picture). That service is not deployed yet, so Invite says it is not set up.
+- Administrators can remove the feature: registry `HKLM\SOFTWARE\Policies\Codescovery\CaptureManager`, DWORD `DisableInvite` = `1`.
+- **Licence notice.** Invite uses the SIPSorcery library. Its licence is BSD-3-Clause plus an additional use restriction that the rest of Capture Manager does not have. The restriction applies to anyone who uses or redistributes a build that contains Invite. Section 2 of its licence says:
+
+  > This software **must not be used** to further the apartheid policies of the state of Israel. Use, modification, or distribution **inside** Israel and the Occupied Territories is not permitted until the demands of the Boycott, Divestment and Sanctions (BDS) movement have been met:
+  >
+  > * Israel has ended the occupation and colonization of all Arab lands occupied in 1967 and dismantled the Wall;
+  > * Arab-Palestinian citizens of Israel have been granted full equality; and
+  > * Palestinian refugees have obtained the right to return to their homes and properties as stipulated in UN Resolution 194.
+
+  The full licence text, including the terms for all other regions, is in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+
 ## Privacy
 
 - Only windows you picked are ever captured, and only while they have focus (or while you chose to keep one visible).

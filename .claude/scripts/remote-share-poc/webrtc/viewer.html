@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="referrer" content="no-referrer" />
+  <title>Capture Manager: shared window</title>
+  <style>
+    :root { color-scheme: dark; }
+    body { margin: 0; background: #121212; color: #f0f0f0; font: 14px/1.4 system-ui, sans-serif; display: flex; flex-direction: column; min-height: 100vh; }
+    header { padding: 10px 16px; border-bottom: 1px solid #333; font-weight: 700; }
+    header span { color: #8DC63F; }
+    main { flex: 1; display: grid; place-items: center; padding: 12px; }
+    video { max-width: 100%; max-height: 78vh; background: #000; border: 1px solid #333; }
+    #message { color: #aaa; text-align: center; padding: 40px 16px; }
+    footer { padding: 8px 16px; border-top: 1px solid #333; color: #999; font: 12px/1.5 ui-monospace, Consolas, monospace; white-space: pre-wrap; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <header>capture<span>.manager</span> shared window (proof of concept)</header>
+  <main>
+    <video id="video" autoplay muted playsinline hidden></video>
+    <div id="message">Connecting…</div>
+  </main>
+  <footer id="stats">-</footer>
+  <script>
+    const video = document.getElementById('video');
+    const message = document.getElementById('message');
+    const statsLine = document.getElementById('stats');
+    let state = { show: false, paused: false };
+    let connected = false;
+
+    // The presenter's app decides when there is a picture; this page only obeys.
+    function render() {
+      const show = connected && state.show;
+      video.hidden = !show;
+      message.hidden = show;
+      if (!connected) message.textContent = 'Connecting…';
+      else if (state.paused) message.textContent = 'The presenter paused sharing.';
+      else message.textContent = 'Nothing is being shared right now.';
+    }
+
+    const gathered = (pc) => new Promise((resolve) => {
+      if (pc.iceGatheringState === 'complete') return resolve();
+      const done = () => { if (pc.iceGatheringState === 'complete') resolve(); };
+      pc.addEventListener('icegatheringstatechange', done);
+      setTimeout(resolve, 3000);
+    });
+
+    async function connect() {
+      const pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] });
+      pc.ontrack = (event) => {
+        video.srcObject = event.streams[0] ?? new MediaStream([event.track]);
+        // Show the newest frame as soon as it can be shown: this is a screen, not a film.
+        try { event.receiver.jitterBufferTarget = 0; } catch (e) {}
+      };
+      pc.ondatachannel = (event) => {
+        event.channel.onmessage = (received) => { state = JSON.parse(received.data); render(); };
+      };
+      pc.onconnectionstatechange = () => {
+        connected = pc.connectionState === 'connected';
+        render();
+        if (['failed', 'closed', 'disconnected'].includes(pc.connectionState)) { statsLine.textContent = 'Connection ' + pc.connectionState + '. Reload to try again.'; }
+      };
+
+      const reply = await fetch('offer', { method: 'POST' });
+      if (reply.status === 503) { message.textContent = 'The share is full.'; return; }
+      if (!reply.ok) { message.textContent = 'This link is not valid any more.'; return; }
+      const offer = await reply.json();
+      await pc.setRemoteDescription({ type: 'offer', sdp: offer.sdp });
+      for (const candidate of offer.candidates) { try { await pc.addIceCandidate(JSON.parse(candidate)); } catch (e) {} }
+      await pc.setLocalDescription(await pc.createAnswer());
+      await gathered(pc);
+      await fetch('answer', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: offer.id, sdp: pc.localDescription.sdp }) });
+      watch(pc);
+    }
+
+    // What this browser measures, shown at the bottom and reported to the presenter's side every 5 s.
+    function watch(pc) {
+      let last = null;
+      let tick = 0;
+      setInterval(async () => {
+        const report = await pc.getStats();
+        let inbound = null, pair = null;
+        const byId = {};
+        report.forEach((entry) => {
+          byId[entry.id] = entry;
+          if (entry.type === 'inbound-rtp' && entry.kind === 'video') inbound = entry;
+          if (entry.type === 'candidate-pair' && entry.nominated && entry.state === 'succeeded') pair = entry;
+        });
+        if (!inbound) return;
+        const local = pair ? byId[pair.localCandidateId] : null;
+        const remote = pair ? byId[pair.remoteCandidateId] : null;
+        const seconds = last ? (inbound.timestamp - last.timestamp) / 1000 : 1;
+        const summary = {
+          path: local && remote ? `${local.candidateType}/${remote.candidateType} ${local.protocol}` : '?',
+          size: `${inbound.frameWidth ?? 0}x${inbound.frameHeight ?? 0}`,
+          fps: last ? Math.round((inbound.framesDecoded - last.framesDecoded) / seconds) : 0,
+          mbps: last ? +(((inbound.bytesReceived - last.bytesReceived) * 8) / seconds / 1e6).toFixed(2) : 0,
+          lost: inbound.packetsLost ?? 0,
+          jitterMs: Math.round((inbound.jitter ?? 0) * 1000),
+          roundTripMs: pair && pair.currentRoundTripTime != null ? Math.round(pair.currentRoundTripTime * 1000) : null,
+          bufferMs: inbound.jitterBufferEmittedCount ? Math.round((inbound.jitterBufferDelay / inbound.jitterBufferEmittedCount) * 1000) : null,
+          dropped: inbound.framesDropped ?? 0,
+          decoder: inbound.decoderImplementation ?? '?',
+        };
+        last = inbound;
+        statsLine.textContent = Object.entries(summary).map(([key, value]) => `${key} ${value}`).join(' · ');
+        if (++tick % 5 === 0) fetch('stats', { method: 'POST', body: JSON.stringify(summary) }).catch(() => {});
+      }, 1000);
+    }
+
+    render();
+    connect().catch((error) => { message.textContent = 'Could not connect: ' + error.message; });
+  </script>
+</body>
+</html>
