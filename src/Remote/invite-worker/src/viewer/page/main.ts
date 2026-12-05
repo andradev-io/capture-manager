@@ -14,7 +14,7 @@ let session: Session | null = null;
 
 function emit(event: ViewerEvent): void {
   const previous = state;
-  state = reduce(state, event);
+  state = reduce(state, event, Date.now());
   render(page, state);
   if (previous.view === 'name' && state.view !== 'name') page.title.focus();
   if (isTerminal(state.view)) session?.close();

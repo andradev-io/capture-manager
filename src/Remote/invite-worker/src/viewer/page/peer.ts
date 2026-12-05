@@ -7,11 +7,15 @@ export interface PeerEvents {
   onViewState(state: ViewState): void;
 }
 
+/** A `disconnected` peer that does not recover within this time is treated as lost. */
+const DISCONNECT_GRACE_MS = 5000;
+
 type LatencyHint = RTCRtpReceiver & { jitterBufferTarget?: number | null };
 
 /** Receive-only WebRTC peer: answers the presenter's offer and feeds the `<video>`. */
 export class ViewerPeer {
   readonly connection = new RTCPeerConnection({ iceServers: [{ urls: DEFAULT_STUN }] });
+  private disconnectTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor(video: HTMLVideoElement, events: PeerEvents) {
     this.connection.addEventListener('track', (event) => {
@@ -27,11 +31,21 @@ export class ViewerPeer {
         if (state) events.onViewState(state);
       });
     });
-    this.connection.addEventListener('connectionstatechange', () => {
-      const { connectionState } = this.connection;
-      if (connectionState === 'connected') events.onConnected();
-      else if (connectionState === 'failed' || connectionState === 'closed') events.onLost();
-    });
+    this.connection.addEventListener('connectionstatechange', () => this.followConnectionState(events));
+  }
+
+  // Only the peer connection decides whether the picture is gone: a still window sends no frames, so frames prove nothing.
+  private followConnectionState(events: PeerEvents): void {
+    const { connectionState } = this.connection;
+    this.cancelDisconnectTimer();
+    if (connectionState === 'connected') events.onConnected();
+    else if (connectionState === 'failed' || connectionState === 'closed') events.onLost();
+    else if (connectionState === 'disconnected') this.disconnectTimer = setTimeout(() => events.onLost(), DISCONNECT_GRACE_MS);
+  }
+
+  private cancelDisconnectTimer(): void {
+    if (this.disconnectTimer !== null) clearTimeout(this.disconnectTimer);
+    this.disconnectTimer = null;
   }
 
   /** Returns the full answer SDP, ICE candidates included (no trickle). */
@@ -43,6 +57,7 @@ export class ViewerPeer {
   }
 
   close(): void {
+    this.cancelDisconnectTimer();
     this.connection.close();
   }
 
