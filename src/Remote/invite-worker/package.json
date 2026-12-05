@@ -6,7 +6,7 @@
   "scripts": {
     "build:viewer": "node scripts/build-viewer.mjs",
     "dev": "node scripts/dev.mjs",
-    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.viewer.json",
+    "typecheck": "npm run build:viewer && tsc --noEmit && tsc --noEmit -p tsconfig.viewer.json",
     "test": "npm run build:viewer && vitest run"
   },
   "devDependencies": {
