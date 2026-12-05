@@ -39,5 +39,22 @@ namespace CodescoveryCaptureManager.Domain.Tests.Remote
 
             Assert.Contains("srflx", types);
         }
+
+        [Fact]
+        public async Task ThreeOffersInOneProcess_EachCarriesServerReflexiveCandidate()
+        {
+            if (!Enabled) return;
+
+            for (var n = 1; n <= 3; n++)
+            {
+                using var connection = new RemoteViewerConnection(new[] { RemoteShareOptions.DefaultStunServer });
+                var watch = Stopwatch.StartNew();
+                var sdp = await connection.CreateOfferAsync(new RemoteShareOptions().IceGatheringTimeout, CancellationToken.None);
+                var lines = sdp.Split('\n').Where(line => line.StartsWith("a=candidate", StringComparison.Ordinal)).ToList();
+                _output.WriteLine($"offer {n} after {watch.ElapsedMilliseconds} ms; {lines.Count} candidate lines, {sdp.Length} chars");
+
+                Assert.Contains(lines, line => line.Contains(" typ srflx"));
+            }
+        }
     }
 }
