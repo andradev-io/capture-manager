@@ -22,6 +22,22 @@ function Row-Status($invite, [string]$name) { $i = Row-Index $invite $name; if (
 $main = $null; $app = $null
 try {
   $env:CAPTURE_MANAGER_FAKE_INVITE = '1'
+  # --- 0. Failed start: the start error is shown, and no "ended" notice (no share was ever live) ---
+  $env:CAPTURE_MANAGER_FAKE_INVITE_ERROR = 'ServiceUnreachable'
+  $app0 = Start-TestApp (Join-Path $env:TEMP ("ccm-e2e-invite0-" + [guid]::NewGuid().ToString('N')))
+  try {
+    Invoke-El (ById $app0.Main 'InviteButton')
+    $inv0 = Wait-For { Owned-Windows $app0.Main | ? { $_.Current.Name -eq 'Invite' } | Select-Object -First 1 } 10
+    $err0 = Wait-For { $e = ById $inv0 'InviteError'; if ($e -and -not $e.Current.IsOffscreen -and $e.Current.Name -like 'Could not reach*') { $e.Current.Name } } 8
+    Check "start error shown ('$err0')" ([bool]$err0)
+    Start-Sleep 1.5
+    $n0 = ById $inv0 'InviteNotice'; $b0 = ById $app0.Main 'InviteStatusNotice'
+    Check 'no "lost the connection / ended" notice after a failed start' (($null -eq $n0 -or $n0.Current.IsOffscreen) -and ($null -eq $b0 -or $b0.Current.IsOffscreen))
+  } finally {
+    Stop-Process -Id $app0.Process.Id -Force -ErrorAction SilentlyContinue
+    Remove-Item Env:\CAPTURE_MANAGER_FAKE_INVITE_ERROR -ErrorAction SilentlyContinue
+    Start-Sleep 1
+  }
   # Closing the window must really exit the app (checked at the end): seed 'keep running in the tray' off.
   New-Item -ItemType Directory -Path $dataDir | Out-Null
   '{"exitOnClose": true}' | Set-Content (Join-Path $dataDir 'settings.json')
@@ -58,11 +74,14 @@ try {
   Check "join prompt did not take foreground (before='$fgBefore' after='$fgAfter')" ($fgAfter -ne 'Join request')
   # Real mouse click on Allow: the prompt cannot be activated, so focus stays where it was.
   $prompt = Prompt $pid2
+  Check "prompt shows when the request arrived ('$((ById $prompt 'PromptAsked').Current.Name)')" ((ById $prompt 'PromptAsked').Current.Name -match '^Asked at \d\d:\d\d:\d\d$')
   Click-Center (ByName $prompt 'Allow Ana')
   Start-Sleep -Milliseconds 600
   Check "clicking Allow did not make the prompt foreground (now '$(Fg)')" ((Fg) -ne 'Join request')
   Check 'Ana listed as Watching' ([bool](Wait-For { (Row-Status $invite 'Ana') -eq 'Watching' } 8))
   Check 'time left counts down' ((ById $invite 'InviteTimeLeft').Current.Name -ne $t1)
+  Check 'list row shows the request time' ((@(Texts (All-ById $invite 'ViewerAsked')))[0] -match '^Asked at \d\d:\d\d:\d\d$')
+  $anaRemove = ByName $invite 'Remove Ana'   # must stay valid while other rows change (rows are updated in place)
 
   # --- 3. Bo: markup shown as text, then Deny ---
   Focus-Window $mainHwnd
@@ -75,8 +94,18 @@ try {
   # --- 4. Cy: Allow, Remove ---
   $cy = Wait-For { (Prompt-Names $pid2) -contains 'Cy' } 12
   Check 'join prompt appears for Cy' ([bool]$cy)
+  # Keyboard focus on Cy's Allow button in the Invite window must follow the row when its buttons change.
+  Focus-Window ([IntPtr]$invite.Current.NativeWindowHandle)
+  try { (ByName $invite 'Allow Cy').SetFocus() } catch { }
+  Start-Sleep -Milliseconds 300
+  $focusStart = $script:UIA::FocusedElement.Current.Name
   Invoke-El (ByName (Prompt $pid2) 'Allow Cy')
   Check 'Cy reaches Watching' ([bool](Wait-For { (Row-Status $invite 'Cy') -eq 'Watching' } 8))
+  Start-Sleep -Milliseconds 500
+  $focusEnd = $script:UIA::FocusedElement.Current.Name
+  Check "keyboard focus stays on Cy's row (was '$focusStart', now '$focusEnd')" ($focusStart -eq 'Allow Cy' -and $focusEnd -eq 'Remove Cy')
+  Check 'rows keep their order (Ana before Cy)' ((Row-Index $invite 'Ana') -ge 0 -and (Row-Index $invite 'Ana') -lt (Row-Index $invite 'Cy'))
+  Check 'earlier row element is still valid (updated in place)' (($anaRemove.Current.Name) -eq 'Remove Ana')
   Invoke-El (ByName $invite 'Remove Cy')
   Check 'Cy removed' ([bool](Wait-For { (Row-Index $invite 'Cy') -lt 0 } 5))
 
@@ -88,6 +117,13 @@ try {
   $msg = Wait-For { $n = ById $invite 'InviteNotice'; if ($n -and $n.Current.Name -like 'Dee could not connect directly*') { $n.Current.Name } } 8
   Check "connect failed message ('$msg')" ($msg -eq "Dee could not connect directly. Share this app's window in your meeting tool instead.")
   Check 'Dee slot freed' ((Row-Index $invite 'Dee') -lt 0)
+  # --- 5b. Eve connects, then her connection drops later ---
+  $eve = Wait-For { (Prompt-Names $pid2) -contains 'Eve' } 12
+  Check 'join prompt appears for Eve' ([bool]$eve)
+  Invoke-El (ByName (Prompt $pid2) 'Allow Eve')
+  Check 'Eve reaches Watching' ([bool](Wait-For { (Row-Status $invite 'Eve') -eq 'Watching' } 8))
+  $lost = Wait-For { $n = ById $invite 'InviteNotice'; if ($n -and $n.Current.Name -like 'Eve lost*') { $n.Current.Name } } 10
+  Check "lost-connection message ('$lost')" ($lost -eq 'Eve lost the connection. They can ask to join again.')
   Check 'prompt closed when nobody waits' ($null -eq (Prompt $pid2) -or (Prompt $pid2).Current.IsOffscreen)
   Check 'status bar: Shared by link: 1 watching' ([bool](Wait-For { (ById $main 'InviteButton').Current.Name -like 'Shared by link: 1 watching*' } 3))
 
