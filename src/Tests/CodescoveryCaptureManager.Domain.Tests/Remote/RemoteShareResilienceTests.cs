@@ -72,7 +72,7 @@ namespace CodescoveryCaptureManager.Domain.Tests.Remote
         // ------------------------------------------------------------------ 5: dropped peer
 
         [Fact]
-        public async Task WatchingPeerLost_ReportsFailedNotRemove()
+        public async Task WatchingPeerLost_ReportsFailedNotRemoveAndRaisesWatchingFailure()
         {
             using var rig = new RemoteShareRig();
             await rig.StartLiveAsync();
@@ -86,6 +86,9 @@ namespace CodescoveryCaptureManager.Domain.Tests.Remote
             Assert.Empty(rig.Service.Viewers);
             Assert.True(peer.Disposed);
             Assert.Equal(0, rig.Video.RemoteViewerCount);
+            await Wait.Until(() => rig.ConnectFailures.Count == 1);
+            rig.ConnectFailures.TryPeek(out var lost);
+            Assert.Equal((id, RemoteViewerStatus.Watching), (lost.Id, lost.Status));
         }
 
         [Fact]

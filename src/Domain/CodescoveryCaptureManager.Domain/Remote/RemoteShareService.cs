@@ -672,10 +672,12 @@ namespace CodescoveryCaptureManager.Domain.Remote
         private void OnPeerLost(Session session, ViewerEntry viewer)
         {
             RemoteViewerStatus status;
+            RemoteViewer snapshot;
             lock (_gate)
             {
                 if (_session != session || !session.Viewers.ContainsKey(viewer.Id)) return;
                 status = viewer.Status;
+                snapshot = viewer.Snapshot();
             }
             if (status == RemoteViewerStatus.Connecting)
             {
@@ -684,8 +686,11 @@ namespace CodescoveryCaptureManager.Domain.Remote
             }
             // `failed` (not `remove`): the page says the connection failed, not that the presenter removed the viewer.
             // The service frees the slot and closes the viewer's socket.
-            if (DropViewer(session, viewer.Id)) Send(session, new ViewerCommandMessage(WorkerMessageTypes.Failed, viewer.Id));
+            if (!DropViewer(session, viewer.Id)) return;
+            Send(session, new ViewerCommandMessage(WorkerMessageTypes.Failed, viewer.Id));
             AppLog.Info("Invite: viewer connection lost.");
+            // Same event as a failed connect; Status = Watching tells the UI an established connection was lost.
+            Raise(() => ViewerConnectFailed?.Invoke(snapshot));
         }
 
         /// <summary>Allowed viewer that did not get connected (handshake or connect timeout, bad answer): slot freed, service told.</summary>
