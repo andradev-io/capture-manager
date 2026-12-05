@@ -18,10 +18,12 @@ const EMPTY_STATS: StreamStats = { width: 0, height: 0, fps: 0, kbps: 0 };
 
 /**
  * Served by the desktop app: same host and port, whichever port the app could open. On the Vite dev server the
- * page comes from elsewhere, so it connects to the app's usual port.
+ * page comes from elsewhere, so it connects to the app's usual port. Behind an HTTPS front (a tunnel or a
+ * reverse proxy) the socket must be secure too: a browser refuses `ws://` from an `https://` page.
  */
 function resolveBridgeUrl(): string {
-  return import.meta.env.DEV ? DESKTOP_APP_URL : `ws://${location.host}`;
+  if (import.meta.env.DEV) return DESKTOP_APP_URL;
+  return `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}`;
 }
 
 interface StreamState {

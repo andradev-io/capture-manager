@@ -32,6 +32,8 @@ CaptureService.ProcessFrame ──IFrameTap.OnFrame(texture, w, h)──▶ Vide
 - `Direct3D11Helper.CreateDevice`: `BgraSupport | VideoSupport` and multithread protection (capture, converter and encoder threads share the device).
 
 ## Bridge protocol (`FocusBridgeService`)
+The page connects to the host it was served from: `ws://` normally, `wss://` when the page came over HTTPS (a tunnel or reverse proxy in front, see remote-share-poc.md).
+
 `ws://127.0.0.1:47800/`. New clients immediately get the last text message, then a key frame is requested.
 
 ```json
