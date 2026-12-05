@@ -6,7 +6,7 @@ export type ViewName =
 
 export type ViewReason =
   | 'rate-limited' | 'presenter-offline' | 'approval-timeout' | 'connection-lost' | 'unexpected'
-  | 'timeout' | 'dropped';
+  | 'timeout' | 'dropped' | 'ended-or-lost';
 
 export interface ViewerState {
   view: ViewName;
@@ -16,6 +16,8 @@ export interface ViewerState {
   pictureShown: boolean;
   /** The hand-shake socket closed while the peer connection is still up. */
   serviceLost: boolean;
+  /** When the presenter's app last said `show: false` (ms); null while it shows or has not said so. */
+  hiddenAt: number | null;
   shared: ViewState | null;
 }
 
@@ -27,22 +29,24 @@ export type ViewerEvent =
   | { type: 'peer-connected' }
   | { type: 'peer-lost' }
   | { type: 'connect-timeout' }
-  | { type: 'frames-stalled' }
   | { type: 'try-again' }
   | { type: 'channel'; state: ViewState };
 
 const TERMINAL_VIEWS: readonly ViewName[] = ['invalid', 'denied', 'ended', 'removed', 'failed', 'full', 'later'];
 
 export function initialState(linkIsValid: boolean): ViewerState {
-  return { view: linkIsValid ? 'name' : 'invalid', peerUp: false, pictureShown: false, serviceLost: false, shared: null };
+  return { view: linkIsValid ? 'name' : 'invalid', peerUp: false, pictureShown: false, serviceLost: false, hiddenAt: null, shared: null };
 }
 
 export function isTerminal(view: ViewName): boolean {
   return TERMINAL_VIEWS.includes(view);
 }
 
-/** Pure: what the page shows after an event. Terminal views stay put, so late messages cannot undo them. */
-export function reduce(state: ViewerState, event: ViewerEvent): ViewerState {
+/** After the peer connection ends with the socket already gone, a `show: false` this recently means the share ended. */
+const SHARE_ENDING_WINDOW_MS = 2000;
+
+/** Pure apart from the `now` default: what the page shows after an event. Terminal views stay put. */
+export function reduce(state: ViewerState, event: ViewerEvent, now = Date.now()): ViewerState {
   if (event.type === 'try-again') return canTryAgain(state) ? initialState(true) : state;
   if (isTerminal(state.view)) return state;
   switch (event.type) {
@@ -51,10 +55,9 @@ export function reduce(state: ViewerState, event: ViewerEvent): ViewerState {
     case 'socket-closed': return state.peerUp ? { ...state, serviceLost: true } : finish(state, 'later', 'connection-lost');
     case 'link-rejected': return finish(state, 'invalid');
     case 'peer-connected': return showSharedState({ ...state, peerUp: true });
-    case 'peer-lost': return finishFailed(state);
+    case 'peer-lost': return state.serviceLost ? finishAfterServiceLost(state, now) : finishFailed(state);
     case 'connect-timeout': return finish(state, 'failed', 'timeout');
-    case 'frames-stalled': return state.serviceLost && state.view === 'picture' ? finish(state, 'failed', 'dropped') : state;
-    case 'channel': return showSharedState({ ...state, shared: event.state });
+    case 'channel': return showSharedState({ ...state, shared: event.state, hiddenAt: event.state.show ? null : now });
   }
 }
 
@@ -71,7 +74,7 @@ function reduceServerMessage(state: ViewerState, message: WorkerToViewer): Viewe
 }
 
 const ERROR_OUTCOMES: Partial<Record<ErrorCode, [ViewName, ViewReason?]>> = {
-  'not-found': ['invalid'],
+  'not-found': ['ended'],
   'invalid-link': ['invalid'],
   'ended': ['ended'],
   'expired': ['ended'],
@@ -92,8 +95,14 @@ function finishFailed(state: ViewerState): ViewerState {
   return finish(state, 'failed', state.pictureShown ? 'dropped' : 'timeout');
 }
 
+/** The peer ended and the socket was already gone: the page cannot tell an ended share from a dropped network. */
+function finishAfterServiceLost(state: ViewerState, now: number): ViewerState {
+  const hidden = state.hiddenAt !== null && now - state.hiddenAt <= SHARE_ENDING_WINDOW_MS;
+  return hidden ? finish(state, 'ended') : finish(state, 'failed', 'ended-or-lost');
+}
+
 export function canTryAgain(state: ViewerState): boolean {
-  return state.view === 'failed' && state.reason === 'dropped';
+  return state.view === 'failed' && (state.reason === 'dropped' || state.reason === 'ended-or-lost');
 }
 
 function finish(state: ViewerState, view: ViewName, reason?: ViewReason): ViewerState {

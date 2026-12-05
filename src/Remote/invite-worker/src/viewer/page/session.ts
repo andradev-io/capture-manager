@@ -4,7 +4,6 @@ import { SealOpenError, deriveSealKey, openOfferSdp, sealAnswerSdp, sealName } f
 import type { ViewerEvent } from '../state';
 import { ViewerPeer } from './peer';
 import { Signaling } from './signaling';
-import { watchStalledFrames } from './stall';
 import { watchStats } from './stats';
 
 export interface SessionOptions {
@@ -24,27 +23,19 @@ export class Session {
   private peer: ViewerPeer | null = null;
   private connectTimer: ReturnType<typeof setTimeout> | null = null;
   private queue: Promise<void> = Promise.resolve();
-  private stopStallWatch: (() => void) | null = null;
 
   constructor(private readonly options: SessionOptions) {
     this.key = deriveSealKey(options.link.secret, options.link.code);
     this.signaling = new Signaling(socketUrl(options.link.code), {
       onMessage: (message) => this.enqueue(message),
-      onClosed: () => this.socketClosed(),
+      onClosed: () => options.emit({ type: 'socket-closed' }),
     });
   }
 
   close(): void {
-    this.stopStallWatch?.();
     this.clearConnectTimer();
     this.peer?.close();
     this.signaling.close();
-  }
-
-  /** Keeps a healthy peer connection alive, but notices when its frames stop arriving with nobody left to tell us why. */
-  private socketClosed(): void {
-    this.options.emit({ type: 'socket-closed' });
-    if (this.peer) this.stopStallWatch = watchStalledFrames(this.peer.connection, () => this.options.emit({ type: 'frames-stalled' }));
   }
 
   // Messages are handled one at a time, in arrival order, because handling `hello` and `offer` awaits crypto.

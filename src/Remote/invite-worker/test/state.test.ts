@@ -2,11 +2,12 @@ import { describe, expect, it } from 'vitest';
 import type { WorkerToViewer } from '../src/protocol';
 import { cleanName, readInviteLink } from '../src/viewer/link';
 import { parseServerMessage, parseViewState } from '../src/viewer/serverMessage';
-import { initialState, reduce, type ViewerEvent, type ViewerState } from '../src/viewer/state';
+import { canTryAgain, initialState, reduce, type ViewerEvent, type ViewerState } from '../src/viewer/state';
 import { textFor } from '../src/viewer/texts';
 
 const server = (message: WorkerToViewer): ViewerEvent => ({ type: 'server', message });
-const run = (state: ViewerState, ...events: ViewerEvent[]) => events.reduce(reduce, state);
+const runAt = (now: number, state: ViewerState, ...events: ViewerEvent[]) => events.reduce((current, event) => reduce(current, event, now), state);
+const run = (state: ViewerState, ...events: ViewerEvent[]) => runAt(0, state, ...events);
 const joined = () => run(initialState(true), { type: 'name-submitted' });
 const connecting = () => run(joined(), server({ t: 'allowed' }));
 const watching = () => run(connecting(), { type: 'peer-connected' }, { type: 'channel', state: { show: true, paused: false } });
@@ -47,7 +48,7 @@ describe('viewer state reducer', () => {
   });
 
   it.each([
-    ['not-found', 'invalid'], ['invalid-link', 'invalid'], ['share-full', 'full'], ['waiting-full', 'full'],
+    ['not-found', 'ended'], ['invalid-link', 'invalid'], ['share-full', 'full'], ['waiting-full', 'full'],
     ['rate-limited', 'later'], ['presenter-offline', 'later'], ['approval-timeout', 'later'], ['bad-message', 'later'],
     ['expired', 'ended'],
   ] as const)('maps the error %s to %s', (code, view) => {
@@ -80,12 +81,45 @@ describe('viewer state reducer', () => {
     expect(run(lost, { type: 'channel', state: { show: false, paused: true } }).view).toBe('paused');
   });
 
-  it('shows "Connection lost" when frames stop after the service was lost, and only then', () => {
+  it('keeps a still picture with a healthy peer indefinitely after the socket is lost', () => {
+    const lost = runAt(1000, watching(), { type: 'socket-closed' });
+    expect(lost).toMatchObject({ view: 'picture', serviceLost: true });
+    // Nothing a still window can send (no frames, no events) changes the view: only the peer connection can end it.
+    expect(runAt(10 * 60_000, lost, { type: 'channel', state: { show: true, paused: false } }).view).toBe('picture');
+    expect(runAt(10 * 60_000, lost, { type: 'try-again' }).view).toBe('picture');
+  });
+
+  it('shows "Connection lost" with a retry when the peer ends after the socket was lost', () => {
     const lost = run(watching(), { type: 'socket-closed' });
-    expect(run(lost, { type: 'frames-stalled' })).toMatchObject({ view: 'failed', reason: 'dropped' });
-    expect(run(watching(), { type: 'frames-stalled' }).view).toBe('picture');
-    const paused = run(lost, { type: 'channel', state: { show: false, paused: true } });
-    expect(run(paused, { type: 'frames-stalled' }).view).toBe('paused');
+    const ended = run(lost, { type: 'peer-lost' });
+    expect(ended).toMatchObject({ view: 'failed', reason: 'ended-or-lost' });
+    expect(textFor(ended.view, ended.reason).body).toBe('This share has ended or the connection was lost.');
+    expect(canTryAgain(ended)).toBe(true);
+    expect(run(ended, { type: 'try-again' })).toEqual(initialState(true));
+  });
+
+  it('treats show:false followed by the peer closing within 2 s, with the socket lost, as the share ending', () => {
+    const lost = runAt(0, watching(), { type: 'socket-closed' });
+    const hidden = runAt(10_000, lost, { type: 'channel', state: { show: false, paused: false } });
+    expect(runAt(11_900, hidden, { type: 'peer-lost' }).view).toBe('ended');
+    expect(runAt(12_100, hidden, { type: 'peer-lost' })).toMatchObject({ view: 'failed', reason: 'ended-or-lost' });
+    const shownAgain = runAt(10_500, hidden, { type: 'channel', state: { show: true, paused: false } });
+    expect(runAt(11_000, shownAgain, { type: 'peer-lost' })).toMatchObject({ view: 'failed', reason: 'ended-or-lost' });
+  });
+
+  it('does not read show:false as an ending while the socket is alive', () => {
+    const hidden = runAt(0, watching(), { type: 'channel', state: { show: false, paused: false } });
+    expect(runAt(100, hidden, { type: 'peer-lost' })).toMatchObject({ view: 'failed', reason: 'dropped' });
+  });
+
+  it('shows "This share has ended." when a retry gets not-found or ended', () => {
+    for (const code of ['not-found', 'ended', 'expired'] as const) {
+      const state = run(joined(), server({ t: 'error', code }));
+      expect(state.view).toBe('ended');
+      expect(textFor(state.view, state.reason).title).toBe('This share has ended');
+    }
+    expect(run(joined(), { type: 'link-rejected' }).view).toBe('invalid');
+    expect(run(joined(), server({ t: 'error', code: 'invalid-link' })).view).toBe('invalid');
   });
 
   it('tells a dropped connection (failed after the picture) from a connection that never came up', () => {

@@ -28,6 +28,7 @@ const REASON_TEXTS: Partial<Record<ViewReason, ViewText>> = {
   'presenter-offline': { title: 'The presenter is offline', body: 'Their app lost its connection. Try again in a moment.' },
   'approval-timeout': { title: 'No answer yet', body: 'The presenter did not answer in time. Reload the page to ask again.' },
   'connection-lost': { title: 'Connection to the service lost', body: 'Reload the page to try again.' },
+  'ended-or-lost': { title: 'Connection lost', body: 'This share has ended or the connection was lost.' },
   'dropped': { title: 'Connection lost', body: 'The connection to the presenter dropped. Ask to join again.' },
 };
 
