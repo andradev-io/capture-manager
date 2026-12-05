@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { LIMITS } from '../src/protocol';
-import { SEALED, connectPresenter, connectViewer, createShare, freshAddress, joinedViewer } from './helpers';
+import { ORIGIN, SEALED, Script, connectPresenter, connectViewer, createShare, freshAddress, joinedViewer, openSocket } from './helpers';
 
 // Tester's checks (2026-12-04) of the weak spots named for the Invite end-to-end test. Some tests pin CURRENT behaviour that
 // the test report lists as a finding / suggestion; they say so in their name, so a deliberate change updates them.
@@ -75,15 +75,58 @@ describe('presenter reconnect within the grace', () => {
 });
 
 describe('caps that a code-only stranger can reach', () => {
-  it('CURRENT (suggestion): viewer sockets that never join are not capped per share', async () => {
+  it('caps sockets that never join at 20 per share: the 21st gets waiting-full and 4009', async () => {
     const share = await createShare();
     await connectPresenter(share);
     const sockets = [];
-    for (let count = 0; count < LIMITS.MAX_WAITING_PER_SHARE * 3; count++) sockets.push(await connectViewer(share.code));
-    expect(sockets).toHaveLength(LIMITS.MAX_WAITING_PER_SHARE * 3);
+    for (let count = 0; count < 20; count++) sockets.push(await connectViewer(share.code));
+
+    const socket = await openSocket(`/s/${share.code}/ws`, { origin: ORIGIN });
+    const refused = new Script<{ t: string }, never>(socket);
+    expect(await refused.expect('error')).toEqual({ t: 'error', code: 'waiting-full' });
+    expect(await refused.closed).toBe(4009);
   });
 
-  it('CURRENT (suggestion): junk joins from 5 addresses use up the per-share join budget and lock out a real viewer for a minute', async () => {
+  it('frees an unjoined slot when that socket closes, and counts only unjoined sockets', async () => {
+    const share = await createShare();
+    const presenter = await connectPresenter(share);
+    const sockets = [];
+    for (let count = 0; count < 19; count++) sockets.push(await connectViewer(share.code));
+    await joinedViewer(presenter, share.code);
+    const last = await connectViewer(share.code);
+    last.viewer.close();
+    await last.viewer.closed;
+    await sleep(100);
+    await connectViewer(share.code);
+  });
+
+  it('closes a socket that never joins 10 s after hello (0.5 s scaled) with 4010', async () => {
+    const share = await createShare();
+    await connectPresenter(share);
+    const { viewer } = await connectViewer(share.code);
+    expect(await viewer.closed).toBe(4010);
+  });
+
+  it('does not spend the per-share join budget on joins refused by the per-address gate', async () => {
+    const share = await createShare({ maxViewers: 10 });
+    const presenter = await connectPresenter(share);
+    const noisy = freshAddress();
+    for (let attempt = 0; attempt < LIMITS.JOIN_ATTEMPTS_PER_ADDRESS_PER_MINUTE; attempt++) {
+      const { viewer, viewerId } = await joinedViewer(presenter, share.code, noisy);
+      presenter.send({ t: 'decision', viewerId, allow: false, reason: 'invalid-link' });
+      await viewer.expect('error');
+    }
+    for (let attempt = 0; attempt < 40; attempt++) {
+      const refused = await connectViewer(share.code, noisy);
+      refused.viewer.send({ t: 'join', sealed: SEALED });
+      expect((await refused.viewer.expect('error')).code).toBe('rate-limited');
+    }
+    const real = await connectViewer(share.code);
+    real.viewer.send({ t: 'join', sealed: SEALED });
+    await real.viewer.expect('waiting');
+  });
+
+  it('CURRENT (trade-off): junk joins from many addresses that reach the presenter still use the per-share budget', async () => {
     const share = await createShare({ maxViewers: 10 });
     const presenter = await connectPresenter(share);
     for (let address = 0; address < 5; address++) {
@@ -98,5 +141,29 @@ describe('caps that a code-only stranger can reach', () => {
     const real = await connectViewer(share.code);
     real.viewer.send({ t: 'join', sealed: SEALED });
     expect(await real.viewer.expect('error')).toEqual({ t: 'error', code: 'rate-limited' });
+  });
+});
+
+describe('the app reports a dropped peer with failed{viewerId}', () => {
+  it('forwards failed to a viewer in the connected state and frees the slot', async () => {
+    const share = await createShare({ maxViewers: 1 });
+    const presenter = await connectPresenter(share);
+    const first = await joinedViewer(presenter, share.code);
+    presenter.send({ t: 'decision', viewerId: first.viewerId, allow: true });
+    await first.viewer.expect('allowed');
+    presenter.send({ t: 'offer', viewerId: first.viewerId, sealed: SEALED });
+    await first.viewer.expect('offer');
+    first.viewer.send({ t: 'answer', sealed: SEALED });
+    await presenter.expect('answer');
+    first.viewer.send({ t: 'connected' });
+    await presenter.expect('connected');
+
+    presenter.send({ t: 'failed', viewerId: first.viewerId });
+    expect(await first.viewer.expect('failed')).toEqual({ t: 'failed' });
+    await first.viewer.closed;
+
+    const second = await joinedViewer(presenter, share.code);
+    presenter.send({ t: 'decision', viewerId: second.viewerId, allow: true });
+    await second.viewer.expect('allowed');
   });
 });

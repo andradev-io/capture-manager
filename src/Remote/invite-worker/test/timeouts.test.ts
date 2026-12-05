@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ORIGIN, SEALED, Script, connectPresenter, connectViewer, createShare, joinedViewer, keepAlive, openSocket, type FrameSource } from './helpers';
+import { ORIGIN, SEALED, Script, connectPresenter, connectViewer, createShare, joinedViewer, keepAlive, openSocket, seatedViewer, type FrameSource } from './helpers';
 
 // vitest.config.ts sets TIMEOUT_SCALE=0.05: 120 s approval = 6 s, 30 s grace = 1.5 s, 15 s offer = 0.75 s.
 
@@ -73,7 +73,7 @@ describe('timeouts', () => {
   it('ends the share after the reconnect grace: viewers ended, code not found', async () => {
     const share = await createShare();
     const presenter = await connectPresenter(share);
-    const { viewer } = await connectViewer(share.code);
+    const { viewer } = await seatedViewer(presenter, share.code);
     presenter.close();
 
     expect(await viewer.expect('ended')).toEqual({ t: 'ended', reason: 'ended' });

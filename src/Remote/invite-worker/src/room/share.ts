@@ -37,6 +37,10 @@ interface PresenterSession {
 }
 
 const MINUTE_MS = 60_000;
+// Local to the Worker (not in protocol.ts): a viewer socket must send `join` this long after `hello`, and only this many
+// sockets per share may be connected without having joined. They stop a code-only stranger from holding sockets open.
+const JOIN_DEADLINE_MS = 10_000;
+const MAX_UNJOINED_PER_SHARE = 20;
 const SEATED_STATES: readonly ViewerState[] = ['allowed', 'offered', 'answered'];
 
 const CLOSE_CODE_FOR_ERROR: Partial<Record<ErrorCode, number>> = {
@@ -90,11 +94,18 @@ export class Share {
   }
 
   attachViewer(socket: WebSocket, addressKey: string): void {
+    const peer = new Peer<WorkerToViewer>(socket);
+    if (this.countIn('connected') >= MAX_UNJOINED_PER_SHARE) {
+      peer.send({ t: 'error', code: 'waiting-full' });
+      peer.close(CLOSE.FULL);
+      return;
+    }
     const viewer: ViewerSession = {
-      id: randomId(16), peer: new Peer(socket), addressKey,
+      id: randomId(16), peer, addressKey,
       phase: this.newTimer(), idle: this.newTimer(), state: 'connected',
     };
     this.viewers.set(viewer.id, viewer);
+    viewer.phase.start(JOIN_DEADLINE_MS, () => this.dropViewer(viewer, CLOSE.TIMEOUT, 'timeout'));
     viewer.peer.send({ t: 'hello', v: 1, viewerId: viewer.id });
     viewer.peer.onFrame((data) => this.onViewerFrame(viewer, data));
     viewer.peer.onGone(() => this.dropViewer(viewer, CLOSE.NORMAL, 'closed'));
@@ -244,11 +255,12 @@ export class Share {
   }
 
   private joinRefusal(viewer: ViewerSession): ErrorCode | null {
-    if (!this.addressJoins.record(viewer.addressKey) || !this.shareJoins.record(Date.now())) return 'rate-limited';
+    // The per-address gate comes first and refusals that never reach the presenter do not spend the per-share budget.
+    if (!this.addressJoins.record(viewer.addressKey)) return 'rate-limited';
     if (!this.presenter) return 'presenter-offline';
     if (this.countIn('waiting') >= LIMITS.MAX_WAITING_PER_SHARE) return 'waiting-full';
     if (this.seatedCount() >= this.config.maxViewers) return 'share-full';
-    return null;
+    return this.shareJoins.record(Date.now()) ? null : 'rate-limited';
   }
 
   private relayAnswer(viewer: ViewerSession, sealed: string): void {

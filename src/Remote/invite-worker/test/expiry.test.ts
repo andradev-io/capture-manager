@@ -1,11 +1,11 @@
 import { expect, it } from 'vitest';
-import { ORIGIN, Script, connectPresenter, connectViewer, createShare, keepAlive, openSocket, type FrameSource } from './helpers';
+import { ORIGIN, Script, connectPresenter, createShare, keepAlive, openSocket, seatedViewer, type FrameSource } from './helpers';
 
 // Lifetime is at least 300 s; with TIMEOUT_SCALE=0.05 that is 15 s. Kept alone in its file so it runs in parallel.
 it('ends the share when its lifetime is reached, on both sides, and forgets it', async () => {
   const share = await createShare({ lifetimeSeconds: 300 });
   const presenter = await connectPresenter(share);
-  const { viewer } = await connectViewer(share.code);
+  const { viewer } = await seatedViewer(presenter, share.code);
   const stop = keepAlive(presenter, viewer);
 
   try {

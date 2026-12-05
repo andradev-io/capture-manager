@@ -135,3 +135,15 @@ export function keepAlive(...scripts: { send(message: { t: 'ping' }): void }[]):
   const timer = setInterval(() => scripts.forEach((script) => script.send({ t: 'ping' })), 1000);
   return () => clearInterval(timer);
 }
+
+/** A viewer taken through join, allow, offer and answer: no phase timer runs on it any more. */
+export async function seatedViewer(presenter: PresenterScript, code: string) {
+  const joined = await joinedViewer(presenter, code);
+  presenter.send({ t: 'decision', viewerId: joined.viewerId, allow: true });
+  await joined.viewer.expect('allowed');
+  presenter.send({ t: 'offer', viewerId: joined.viewerId, sealed: SEALED });
+  await joined.viewer.expect('offer');
+  joined.viewer.send({ t: 'answer', sealed: SEALED });
+  await presenter.expect('answer');
+  return joined;
+}
