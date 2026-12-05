@@ -140,7 +140,12 @@ namespace CodescoveryCaptureManager.Domain.Remote
                             count += part.Count;
                         } while (!part.EndOfMessage);
 
-                        if (part.MessageType == WebSocketMessageType.Close) return null;
+                        if (part.MessageType == WebSocketMessageType.Close)
+                        {
+                            // Complete the closing handshake so the service is not left waiting.
+                            await CloseAsync(cancellationToken).ConfigureAwait(false);
+                            return null;
+                        }
                         if (part.MessageType == WebSocketMessageType.Text) return Encoding.UTF8.GetString(_buffer, 0, count);
                     }
                 }
