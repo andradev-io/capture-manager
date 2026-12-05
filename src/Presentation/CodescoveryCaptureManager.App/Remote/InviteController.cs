@@ -62,6 +62,10 @@ namespace CodescoveryCaptureManager.App.Remote
         private int _stopRequested;
         private bool _disposed;
         private readonly Func<IntPtr> _anchorWindow;
+        private static readonly TimeSpan DropGroupWindow = TimeSpan.FromSeconds(10);
+        private readonly List<string> _lost = new();
+        private readonly List<string> _failed = new();
+        private DateTimeOffset _lastDrop = DateTimeOffset.MinValue;
         private bool _wasLive;
         private JoinPromptWindow _prompt;
         private readonly Dictionary<string, (int Order, DateTimeOffset At)> _seen = new();
@@ -205,6 +209,8 @@ namespace CodescoveryCaptureManager.App.Remote
         public void DismissNotice()
         {
             Notice = null;
+            _lost.Clear();
+            _failed.Clear();
             Raise();
         }
 
@@ -224,7 +230,10 @@ namespace CodescoveryCaptureManager.App.Remote
             {
                 Interlocked.Exchange(ref _stopRequested, 0);
                 // A failed start also ends in Off with an end reason: only a share that was live gets an "ended" notice.
-                if (_wasLive) Notice = DescribeEnd(_service.LastEndReason) ?? Notice;
+                // Viewer notices belong to the share that ended: the end reason (if any) replaces them.
+                Notice = _wasLive ? DescribeEnd(_service.LastEndReason) : null;
+                _lost.Clear();
+                _failed.Clear();
                 _wasLive = false;
                 _seen.Clear();
                 _nextOrder = 0;
@@ -245,11 +254,35 @@ namespace CodescoveryCaptureManager.App.Remote
             var wasWatching = viewer.Status == RemoteViewerStatus.Watching;
             Marshal(() =>
             {
-                Notice = wasWatching
-                    ? $"{name} lost the connection. They can ask to join again."
-                    : $"{name} could not connect directly. Share this app's window in your meeting tool instead.";
+                // Drops that arrive close together are one notice, so the second does not hide the first.
+                var now = DateTimeOffset.UtcNow;
+                if (now - _lastDrop > DropGroupWindow || Notice == null)
+                {
+                    _lost.Clear();
+                    _failed.Clear();
+                }
+                _lastDrop = now;
+                (wasWatching ? _lost : _failed).Add(name);
+                Notice = DescribeDrops(_lost, _failed);
                 Raise();
             });
+        }
+
+        /// <summary>"Fay", "Fay and Gus", "Fay, Gus and 1 more" (three or more).</summary>
+        public static string JoinNames(IReadOnlyList<string> names) => names.Count switch
+        {
+            0 => string.Empty,
+            1 => names[0],
+            2 => $"{names[0]} and {names[1]}",
+            _ => $"{names[0]}, {names[1]} and {names.Count - 2} more",
+        };
+
+        public static string DescribeDrops(IReadOnlyList<string> lost, IReadOnlyList<string> failed)
+        {
+            var parts = new List<string>();
+            if (lost.Count > 0) parts.Add($"{JoinNames(lost)} lost the connection. They can ask to join again.");
+            if (failed.Count > 0) parts.Add($"{JoinNames(failed)} could not connect directly. Share this app's window in your meeting tool instead.");
+            return string.Join(" ", parts);
         }
 
         private void Marshal(Action action)

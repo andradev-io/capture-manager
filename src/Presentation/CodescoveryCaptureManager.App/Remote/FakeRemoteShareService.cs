@@ -14,15 +14,15 @@ namespace CodescoveryCaptureManager.App.Remote
     /// <summary>
     /// Debug-only stand-in for the real service, registered by <c>Startup</c> only when CAPTURE_MANAGER_FAKE_INVITE=1.
     /// It never touches the network. Every event is raised from a thread-pool thread, like the real service.
-    /// Script after Start (seconds): 5 "Ana", 8 "&lt;b&gt;Bo&lt;/b&gt;" with a direction override, 11 "Cy", 14 "Dee", 17 "Eve" join.
-    /// Allow: Connecting, Watching after 1.5 s; a name starting with "Dee" fails 3 s later (ViewerConnectFailed, status Connecting); "Eve" connects, then drops 4 s later (ViewerConnectFailed, status Watching).
+    /// Script after Start (seconds): 5 "Ana", 8 "&lt;b&gt;Bo&lt;/b&gt;" with a direction override, 11 "Cy", 14 "Dee", 17 "Eve", 18 "Fay", 19 "Gus" join.
+    /// Allow: Connecting, Watching after 1.5 s; a name starting with "Dee" fails 3 s later (ViewerConnectFailed, status Connecting); "Eve", "Fay" and "Gus" connect, then drop 4 s later (ViewerConnectFailed, status Watching).
     /// From 18 s the share is Reconnecting for 5 s, every 20 s. The first share lasts min(settings lifetime, 300 s), the second and
     /// later ones 15 s, to see expiry (CAPTURE_MANAGER_FAKE_INVITE_LIFETIME_SECONDS overrides). Other variables:
     /// CAPTURE_MANAGER_FAKE_INVITE_AVAILABLE=0 (IsAvailable false), CAPTURE_MANAGER_FAKE_INVITE_ERROR=&lt;RemoteShareStartError&gt;.
     /// </summary>
     internal sealed class FakeRemoteShareService : IRemoteShareService
     {
-        private static readonly string[] Names = { "Ana", "<b>Bo</b> ‮dcba", "Cy", "Dee", "Eve" };
+        private static readonly string[] Names = { "Ana", "<b>Bo</b> ‮dcba", "Cy", "Dee", "Eve", "Fay", "Gus" };
 
         private readonly object _gate = new();
         private readonly IProfileService _profiles;
@@ -112,7 +112,7 @@ namespace CodescoveryCaptureManager.App.Remote
             _ = Task.Run(() => ReconnectLoopAsync(token));
             try
             {
-                var seconds = new[] { 5, 8, 11, 14, 17 };
+                var seconds = new[] { 5, 8, 11, 14, 17, 18, 19 };
                 var elapsed = 0;
                 for (var i = 0; i < Names.Length; i++)
                 {
@@ -227,7 +227,7 @@ namespace CodescoveryCaptureManager.App.Remote
                 }
                 if (fails) ViewerConnectFailed?.Invoke(current);
                 Raise();
-                if (!fails && viewer.Name.StartsWith("Eve", StringComparison.Ordinal)) await DropWatcherAsync(viewer.Id, token);
+                if (!fails && (viewer.Name.StartsWith("Eve", StringComparison.Ordinal) || viewer.Name.StartsWith("Fay", StringComparison.Ordinal) || viewer.Name.StartsWith("Gus", StringComparison.Ordinal))) await DropWatcherAsync(viewer.Id, token);
             }
             catch (OperationCanceledException)
             {
