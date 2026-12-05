@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex">
+  <meta name="color-scheme" content="dark light">
+  <title>Capture Manager: shared window</title>
+  <link rel="stylesheet" href="/assets/viewer.css">
+  <script src="/assets/viewer.js" defer></script>
+</head>
+<body>
+  <header class="bar">
+    <span class="wordmark">capture<span class="accent">.manager</span></span>
+  </header>
+  <main class="stage">
+    <video id="video" class="picture" aria-label="Shared window" autoplay muted playsinline hidden></video>
+    <div id="status" class="panel" aria-live="polite" aria-atomic="true">
+      <h1 id="view-title" tabindex="-1"></h1>
+      <p id="view-body"></p>
+    </div>
+    <form id="name-form" class="panel" novalidate hidden>
+      <label for="name">Your name</label>
+      <input id="name" name="name" type="text" maxlength="40" autocomplete="nickname" aria-describedby="name-error" required>
+      <p id="name-error" class="error" role="alert"></p>
+      <button id="submit" type="submit">Ask to join</button>
+    </form>
+    <noscript><p class="panel">This page needs JavaScript to show the shared window.</p></noscript>
+  </main>
+  <footer id="stats" class="stats" hidden></footer>
+</body>
+</html>

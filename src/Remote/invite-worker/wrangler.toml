@@ -1,0 +1,16 @@
+name = "capture-manager-invite"
+main = "src/index.ts"
+compatibility_date = "2026-08-01"
+
+# The hand-shake service never logs payloads, addresses or codes; dashboards and tail stay empty on purpose.
+[observability]
+enabled = false
+
+[[durable_objects.bindings]]
+name = "SHARE_ROOM"
+class_name = "ShareRoom"
+
+# Class is declared so the runtime can host it; it never calls the storage API (state lives in memory only).
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["ShareRoom"]
