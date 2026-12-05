@@ -26,6 +26,12 @@ namespace CodescoveryCaptureManager.App
             services.AddWindowsProcessServices();
             services.AddFocusBridge();
             services.AddProfiles();
+#if DEBUG
+            // Invite UI without the real service: only with CAPTURE_MANAGER_FAKE_INVITE=1. Integration replaces this
+            // with services.AddRemoteShare(); with neither registered, the Invite UI is invisible.
+            if (Environment.GetEnvironmentVariable("CAPTURE_MANAGER_FAKE_INVITE") == "1")
+                services.AddSingleton<CodescoveryCaptureManager.Domain.Interfaces.IRemoteShareService, Remote.FakeRemoteShareService>();
+#endif
             services.AddTransient<CapturedWindows>();
             return services;
         }

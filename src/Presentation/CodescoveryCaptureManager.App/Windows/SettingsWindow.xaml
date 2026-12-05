@@ -80,6 +80,12 @@
                             <TextBlock Text="Web viewer" Margin="10,0,0,0" VerticalAlignment="Center" />
                         </StackPanel>
                     </ListBoxItem>
+                    <ListBoxItem Name="InviteNav" Visibility="Collapsed" AutomationProperties.AutomationId="InviteNav">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Kind="AccountPlusOutline" Width="16" Height="16" VerticalAlignment="Center" />
+                            <TextBlock Text="Invite" Margin="10,0,0,0" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </ListBoxItem>
                     <ListBoxItem Name="AboutNav">
                         <StackPanel Orientation="Horizontal">
                             <materialDesign:PackIcon Kind="InformationOutline" Width="16" Height="16" VerticalAlignment="Center" />
@@ -210,6 +216,41 @@
                     </Border>
                     <TextBlock Style="{StaticResource MutedText}" Margin="2,4,0,0"
                                Text="Works in Chrome and Edge. The page is only reachable from this computer." />
+                </StackPanel>
+
+                <!-- Invite -->
+                <StackPanel Name="InviteSection" Visibility="Collapsed">
+                    <TextBlock Text="Invite" Style="{StaticResource TitleText}" />
+                    <TextBlock Style="{StaticResource MutedText}" FontSize="13" Margin="0,4,0,16"
+                               Text="Share the window this app shows with people who open a link. You approve each person. They connect directly to this computer, so they see your public IP address and you see theirs." />
+
+                    <Border Style="{StaticResource SettingCard}">
+                        <DockPanel>
+                            <TextBox Name="InviteViewerLimit" DockPanel.Dock="Right" Width="80" Margin="16,0,0,0" VerticalAlignment="Center"
+                                     Style="{StaticResource MaterialDesignOutlinedTextBox}" Padding="10,8" MaxLength="2"
+                                     LostFocus="InviteViewerLimit_OnCommit" KeyDown="InviteField_OnKeyDown"
+                                     AutomationProperties.AutomationId="InviteViewerLimit" AutomationProperties.Name="Viewer limit" />
+                            <StackPanel>
+                                <TextBlock Text="Viewer limit" Style="{StaticResource BodyText}" />
+                                <TextBlock Style="{StaticResource MutedText}" Margin="0,2,0,0"
+                                           Text="Most people watching at once, 1 to 10. Applies to the next link." />
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource SettingCard}">
+                        <DockPanel>
+                            <TextBox Name="InviteLifetime" DockPanel.Dock="Right" Width="80" Margin="16,0,0,0" VerticalAlignment="Center"
+                                     Style="{StaticResource MaterialDesignOutlinedTextBox}" Padding="10,8" MaxLength="3"
+                                     LostFocus="InviteLifetime_OnCommit" KeyDown="InviteField_OnKeyDown"
+                                     AutomationProperties.AutomationId="InviteLifetime" AutomationProperties.Name="Link lifetime in minutes" />
+                            <StackPanel>
+                                <TextBlock Text="Link lifetime (minutes)" Style="{StaticResource BodyText}" />
+                                <TextBlock Style="{StaticResource MutedText}" Margin="0,2,0,0"
+                                           Text="How long a link works, 5 to 480 minutes. Applies to the next link." />
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
                 </StackPanel>
 
                 <!-- About -->

@@ -8,6 +8,7 @@ using CodescoveryCaptureManager.App.Helpers;
 using CodescoveryCaptureManager.App.Tray;
 using CodescoveryCaptureManager.Domain.Hotkeys;
 using CodescoveryCaptureManager.Domain.Interfaces;
+using CodescoveryCaptureManager.Domain.Remote;
 using CodescoveryCaptureManager.Domain.Services;
 using CodescoveryCaptureManager.Domain.Structs;
 
@@ -25,7 +26,7 @@ namespace CodescoveryCaptureManager.App.Windows
         private readonly IFocusBridge _focusBridge;
         private bool _isLoadingFallback;
 
-        private SettingsWindow(CapturedWindows captureWindow, IProfileService profileService, IFocusBridge focusBridge)
+        private SettingsWindow(CapturedWindows captureWindow, IProfileService profileService, IFocusBridge focusBridge, bool inviteAvailable)
         {
             InitializeComponent();
             _captureWindow = captureWindow;
@@ -34,12 +35,14 @@ namespace CodescoveryCaptureManager.App.Windows
             LoadGeneral();
             LoadFallback();
             LoadWebViewer();
+            InviteNav.Visibility = VisibleWhen(inviteAvailable);
+            LoadInvite();
             VersionText.Text = $"Version {AppInfo.Version}";
         }
 
-        internal static void Show(CapturedWindows owner, IProfileService profileService, IFocusBridge focusBridge, SettingsSection section)
+        internal static void Show(CapturedWindows owner, IProfileService profileService, IFocusBridge focusBridge, SettingsSection section, bool inviteAvailable)
         {
-            var window = new SettingsWindow(owner, profileService, focusBridge) { Owner = owner };
+            var window = new SettingsWindow(owner, profileService, focusBridge, inviteAvailable) { Owner = owner };
             window.Navigation.SelectedIndex = (int)section;
             window.ShowDialog();
         }
@@ -56,6 +59,7 @@ namespace CodescoveryCaptureManager.App.Windows
             GeneralSection.Visibility = VisibleWhen(selected == SettingsSection.General);
             FocusSection.Visibility = VisibleWhen(selected == SettingsSection.Focus);
             WebViewerSection.Visibility = VisibleWhen(selected == SettingsSection.WebViewer);
+            InviteSection.Visibility = VisibleWhen(selected == SettingsSection.Invite && InviteNav.Visibility == Visibility.Visible);
             AboutSection.Visibility = VisibleWhen(selected == SettingsSection.About);
         }
 
@@ -233,6 +237,45 @@ namespace CodescoveryCaptureManager.App.Windows
             WebViewerState.Foreground = (System.Windows.Media.Brush)FindResource("WarningBrush");
             OpenViewer.IsEnabled = false;
             CopyAddress.IsEnabled = false;
+        }
+
+        private void LoadInvite()
+        {
+            InviteViewerLimit.Text = ClampViewerLimit(_profileService.Settings.InviteViewerLimit).ToString();
+            InviteLifetime.Text = ClampLifetime(_profileService.Settings.InviteLinkLifetimeMinutes).ToString();
+        }
+
+        private static int ClampViewerLimit(int value) => Math.Clamp(value, RemoteShareOptions.MinViewerLimit, RemoteShareOptions.MaxViewerLimit);
+
+        private static int ClampLifetime(int value) => Math.Clamp(value, RemoteShareOptions.MinLinkLifetimeMinutes, RemoteShareOptions.MaxLinkLifetimeMinutes);
+
+        // Saved when the box loses focus or Enter is pressed; text that is not a number goes back to the saved value, a number out of range is clamped.
+        private void InviteViewerLimit_OnCommit(object sender, RoutedEventArgs e)
+        {
+            if (int.TryParse(InviteViewerLimit.Text, out var value))
+            {
+                var limit = ClampViewerLimit(value);
+                _profileService.UpdateSettings(settings => settings with { InviteViewerLimit = limit });
+            }
+            InviteViewerLimit.Text = ClampViewerLimit(_profileService.Settings.InviteViewerLimit).ToString();
+        }
+
+        private void InviteLifetime_OnCommit(object sender, RoutedEventArgs e)
+        {
+            if (int.TryParse(InviteLifetime.Text, out var value))
+            {
+                var minutes = ClampLifetime(value);
+                _profileService.UpdateSettings(settings => settings with { InviteLinkLifetimeMinutes = minutes });
+            }
+            InviteLifetime.Text = ClampLifetime(_profileService.Settings.InviteLinkLifetimeMinutes).ToString();
+        }
+
+        private void InviteField_OnKeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key != Key.Enter) return;
+            if (sender == InviteViewerLimit) InviteViewerLimit_OnCommit(sender, e);
+            else InviteLifetime_OnCommit(sender, e);
+            e.Handled = true;
         }
 
         private void OpenViewer_OnClick(object sender, RoutedEventArgs e) => AppInfo.OpenInBrowser(_focusBridge.Url);

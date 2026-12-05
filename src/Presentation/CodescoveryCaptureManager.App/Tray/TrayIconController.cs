@@ -2,6 +2,7 @@ using System;
 using System.Drawing;
 using System.Linq;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using CodescoveryCaptureManager.App.Helpers;
 using CodescoveryCaptureManager.App.Windows;
@@ -20,6 +21,10 @@ namespace CodescoveryCaptureManager.App.Tray
         private readonly TaskbarIcon _icon;
         private readonly MenuItem _profilesMenu = new MenuItem { Header = "Profiles" };
         private readonly MenuItem _pauseItem = new MenuItem();
+        private readonly MenuItem _inviteItem = new MenuItem { Header = "Invite people..." };
+        private readonly MenuItem _sharedItem = new MenuItem { IsEnabled = false };
+        private readonly MenuItem _stopSharingItem = new MenuItem { Header = "Stop sharing" };
+        private readonly Separator _inviteSeparator = new Separator();
 
         public TrayIconController(CapturedWindows window, IProfileService profiles, IFocusBridge focusBridge, Action exit)
         {
@@ -37,6 +42,13 @@ namespace CodescoveryCaptureManager.App.Tray
             _icon.TrayMouseDoubleClick += (_, _) => _window.ShowFromTray();
             _pauseItem.Click += (_, _) => _window.TogglePause();
             _window.PauseChanged += ShowPauseState;
+            if (_window.Invite != null)
+            {
+                _inviteItem.Click += async (_, _) => await _window.OpenInviteAsync();
+                _stopSharingItem.Click += async (_, _) => await _window.Invite.StopAsync();
+                _window.Invite.Updated += ShowInviteState;
+            }
+            ShowInviteState();
             ShowPauseState();
             _icon.ForceCreate();
         }
@@ -53,6 +65,14 @@ namespace CodescoveryCaptureManager.App.Tray
             var menu = new ContextMenu();
             menu.Items.Add(Item("Open Capture Manager", () => _window.ShowFromTray(), bold: true));
             menu.Items.Add(Item("Open web viewer", () => AppInfo.OpenInBrowser(_focusBridge.Url)));
+            // Invite entries exist only when the service exists; they are shown only while it is available.
+            AutomationProperties.SetAutomationId(_inviteItem, "TrayInvite");
+            AutomationProperties.SetAutomationId(_sharedItem, "TrayShared");
+            AutomationProperties.SetAutomationId(_stopSharingItem, "TrayStopSharing");
+            menu.Items.Add(_inviteItem);
+            menu.Items.Add(_sharedItem);
+            menu.Items.Add(_stopSharingItem);
+            menu.Items.Add(_inviteSeparator);
             menu.Items.Add(new Separator());
             menu.Items.Add(_pauseItem);
             menu.Items.Add(_profilesMenu);
@@ -66,7 +86,28 @@ namespace CodescoveryCaptureManager.App.Tray
         private void ShowPauseState()
         {
             _pauseItem.Header = _window.IsPaused ? "Resume sharing" : "Pause sharing";
-            _icon.ToolTipText = _window.IsPaused ? $"{AppInfo.Name} (paused)" : AppInfo.Name;
+            ShowTooltip();
+        }
+
+        private void ShowInviteState()
+        {
+            var invite = _window.Invite;
+            var available = invite?.IsAvailable == true;
+            var running = available && invite.IsRunning;
+            _inviteItem.Visibility = available ? Visibility.Visible : Visibility.Collapsed;
+            _inviteSeparator.Visibility = available ? Visibility.Visible : Visibility.Collapsed;
+            _sharedItem.Visibility = running ? Visibility.Visible : Visibility.Collapsed;
+            _stopSharingItem.Visibility = running ? Visibility.Visible : Visibility.Collapsed;
+            if (running) _sharedItem.Header = invite.StatusLine();
+            ShowTooltip();
+        }
+
+        private void ShowTooltip()
+        {
+            var invite = _window.Invite;
+            var text = _window.IsPaused ? $"{AppInfo.Name} (paused)" : AppInfo.Name;
+            if (invite?.IsAvailable == true && invite.IsRunning) text += $"{Environment.NewLine}{invite.StatusLine()}";
+            _icon.ToolTipText = text;
         }
 
         private void RebuildProfiles()
@@ -90,6 +131,10 @@ namespace CodescoveryCaptureManager.App.Tray
             return item;
         }
 
-        public void Dispose() => _icon.Dispose();
+        public void Dispose()
+        {
+            if (_window.Invite != null) _window.Invite.Updated -= ShowInviteState;
+            _icon.Dispose();
+        }
     }
 }
