@@ -7,14 +7,10 @@ import {
 
 const { secret, code, viewerId, nonce, keyHex } = SEAL_TEST_VECTOR;
 
-// protocol.ts writes the offer plaintext with JSON escapes (backslash r backslash n, 17 characters), but its `sealed` value
-// was made from the 15-character string with a real CR LF inside. Decrypting it proves key, nonce and AAD are right; only the
-// plaintext text in protocol.ts is off (reported to the architect). The tests use the plaintext that matches the blob.
-const OFFER_PLAINTEXT_OF_BLOB = '{"sdp":"v=0\r\n"}';
-const ESCAPED_OFFER_PLAINTEXT = String.raw`{"sdp":"v=0\r\n"}`;
-const ESCAPED_OFFER_SEALED = 'wMHCw8TFxsfIycrLRHcZi08RVl55Pz1QcYlQBHQn5BTq3ogiR47OwA64xxJN'; // made with Node's crypto, independent of the page code
+// protocol.ts has a wrong `sealed` for the offer case (computed for raw CR LF); this is the value for its 17-character plaintext (orchestrator-verified, fixed at integration).
+const CORRECTED_OFFER_SEALED = 'wMHCw8TFxsfIycrLRHcZi08RVl55Pz1QcYlQBHQn5BTq3ogiR47OwA64xxJN';
 const cases = SEAL_TEST_VECTOR.cases.map((vectorCase) =>
-  vectorCase.purpose === 'offer' ? { ...vectorCase, plaintext: OFFER_PLAINTEXT_OF_BLOB } : vectorCase);
+  vectorCase.purpose === 'offer' ? { ...vectorCase, sealed: CORRECTED_OFFER_SEALED } : vectorCase);
 const toHex = (bytes: Uint8Array) => [...bytes].map((byte) => byte.toString(16).padStart(2, '0')).join('');
 
 describe('seal test vector', () => {
@@ -74,13 +70,7 @@ describe('typed helpers', () => {
     expect(JSON.parse(await openText(key, { purpose: 'answer', code, viewerId }, answer))).toEqual({ sdp: 'v=0\r\n' });
     await expect(openOfferSdp(key, code, viewerId, answer)).rejects.toBeInstanceOf(SealOpenError);
 
-    expect(await openOfferSdp(key, code, viewerId, ESCAPED_OFFER_SEALED)).toBe('v=0\r\n');
-  });
-
-  it('seals a JSON-escaped offer exactly like an independent implementation', async () => {
-    const key = await deriveSealKey(secret, code);
-    const sealed = await sealTextWithNonce(key, { purpose: 'offer', code, viewerId }, ESCAPED_OFFER_PLAINTEXT, fromBase64Url(nonce));
-    expect(sealed).toBe(ESCAPED_OFFER_SEALED);
+    expect(await openOfferSdp(key, code, viewerId, CORRECTED_OFFER_SEALED)).toBe('v=0\r\n');
   });
 
   it('seals with a fresh random nonce each time', async () => {
