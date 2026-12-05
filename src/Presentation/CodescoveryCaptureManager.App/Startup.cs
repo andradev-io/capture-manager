@@ -27,10 +27,14 @@ namespace CodescoveryCaptureManager.App
             services.AddFocusBridge();
             services.AddProfiles();
 #if DEBUG
-            // Invite UI without the real service: only with CAPTURE_MANAGER_FAKE_INVITE=1. Integration replaces this
-            // with services.AddRemoteShare(); with neither registered, the Invite UI is invisible.
+            // CAPTURE_MANAGER_FAKE_INVITE=1 swaps in a scripted service, so the Invite UI can be driven without a
+            // hand-shake service (.claude/scripts/e2e-invite.ps1).
             if (Environment.GetEnvironmentVariable("CAPTURE_MANAGER_FAKE_INVITE") == "1")
                 services.AddSingleton<CodescoveryCaptureManager.Domain.Interfaces.IRemoteShareService, Remote.FakeRemoteShareService>();
+            else
+                services.AddRemoteShare();
+#else
+            services.AddRemoteShare();
 #endif
             services.AddTransient<CapturedWindows>();
             return services;

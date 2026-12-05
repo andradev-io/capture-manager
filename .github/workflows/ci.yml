@@ -22,3 +22,20 @@ jobs:
         run: dotnet build src/Codescovery.CaptureManager.sln --configuration Release --no-restore
       - name: Test
         run: dotnet test src/Codescovery.CaptureManager.sln --configuration Release --no-build
+
+  invite-worker:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: src/Remote/invite-worker
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install
+        run: npm ci
+      - name: Type check
+        run: npm run typecheck
+      - name: Test
+        run: npm test

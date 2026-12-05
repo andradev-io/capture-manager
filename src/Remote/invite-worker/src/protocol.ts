@@ -3,7 +3,7 @@
 // this file byte for byte: change both and the design doc together.
 //
 // All WebSocket messages are UTF-8 JSON text frames, one object per frame, discriminated by `t`.
-// Unknown `t`, extra-large frames or invalid JSON: error `bad-message` and close 4001.
+// Unknown `t` or invalid JSON: error `bad-message` and close 4001. Frames over the limit: `too-large` and close 4001.
 
 export const PROTOCOL_VERSION = 1 as const;
 
@@ -52,8 +52,8 @@ export const SEAL_TEST_VECTOR = {
   keyHex: 'e0c1fb4760b784a25bcf2a2dd6e199bcff70523ef3843dfac3918300503e3e10',
   cases: [
     { purpose: 'join', plaintext: '{"name":"Ana"}', sealed: 'wMHCw8TFxsfIycrLRHcEjlJWTkYtQ2NtIajKkqIhcgQKP30mu8DG3RJN' },
-    // plaintext contains a literal backslash-r backslash-n (JSON escape), 18 characters.
-    { purpose: 'offer', plaintext: '{"sdp":"v=0\\r\\n"}', sealed: 'wMHCw8TFxsfIycrLRHcZi08RVl55Pz0BCfdDQeSXXvvsK0-do4N_WfqWTA' },
+    // plaintext contains a literal backslash-r backslash-n (JSON escape), 17 characters.
+    { purpose: 'offer', plaintext: '{"sdp":"v=0\\r\\n"}', sealed: 'wMHCw8TFxsfIycrLRHcZi08RVl55Pz1QcYlQBHQn5BTq3ogiR47OwA64xxJN' },
   ],
 } as const;
 

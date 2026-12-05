@@ -16,10 +16,9 @@ namespace CodescoveryCaptureManager.Domain.Tests.Remote
         private const string KeyHex = "e0c1fb4760b784a25bcf2a2dd6e199bcff70523ef3843dfac3918300503e3e10";
         private const string JoinPlain = "{\"name\":\"Ana\"}";
         private const string JoinSealed = "wMHCw8TFxsfIycrLRHcEjlJWTkYtQ2NtIajKkqIhcgQKP30mu8DG3RJN";
-        // protocol.ts lists this plaintext as '{"sdp":"v=0\\r\\n"}' (literal backslashes, 17 chars; its comment says 18),
-        // but the listed sealed value is the seal of the 15-char text with a real CR LF. Reported to the architect.
-        private const string OfferPlain = "{\"sdp\":\"v=0\r\n\"}";
-        private const string OfferSealed = "wMHCw8TFxsfIycrLRHcZi08RVl55Pz0BCfdDQeSXXvvsK0-do4N_WfqWTA";
+        // JSON text with escaped CR LF (17 characters), as in protocol.ts.
+        private const string OfferPlain = "{\"sdp\":\"v=0\\r\\n\"}";
+        private const string OfferSealed = "wMHCw8TFxsfIycrLRHcZi08RVl55Pz1QcYlQBHQn5BTq3ogiR47OwA64xxJN";
 
         private static byte[] SecretBytes => Base64Url.DecodeFromChars(Secret);
 
@@ -32,7 +31,7 @@ namespace CodescoveryCaptureManager.Domain.Tests.Remote
             Assert.Equal(Enumerable.Range(0xa0, 16).Select(b => (byte)b), Base64Url.DecodeFromChars(Code));
             Assert.Equal(Enumerable.Range(0x10, 16).Select(b => (byte)b), Base64Url.DecodeFromChars(ViewerId));
             Assert.Equal(Enumerable.Range(0xc0, 12).Select(b => (byte)b), Base64Url.DecodeFromChars(Nonce));
-            Assert.Equal(15, OfferPlain.Length);
+            Assert.Equal(17, OfferPlain.Length);
         }
 
         [Fact]
