@@ -1,0 +1,46 @@
+<Window x:Class="CodescoveryCaptureManager.App.Remote.JoinPromptWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Join request" Width="360" SizeToContent="Height" MaxHeight="420"
+        WindowStyle="None" ResizeMode="NoResize" ShowInTaskbar="False" ShowActivated="False" Topmost="True"
+        Background="{StaticResource WindowBrush}" Foreground="{StaticResource TextBrush}" TextElement.FontSize="13"
+        UseLayoutRounding="True"
+        AutomationProperties.AutomationId="JoinPrompt" AutomationProperties.Name="Join request">
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+    </Window.Resources>
+    <!-- Never takes focus (WS_EX_NOACTIVATE, set in code): clicking Allow or Deny leaves the presented window focused. -->
+    <Border BorderBrush="{StaticResource BrandBrush}" BorderThickness="1" Padding="16,14">
+        <StackPanel>
+            <TextBlock Name="Heading" Style="{StaticResource SectionText}" AutomationProperties.AutomationId="PromptHeading" />
+            <TextBlock Style="{StaticResource MutedText}" Margin="0,2,0,10"
+                       Text="Names are typed by the visitor. If you allow, they see a live view of this app's window and your public IP address." />
+            <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="260">
+                <ItemsControl Name="Requests" AutomationProperties.AutomationId="PromptList">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Style="{StaticResource Card}" Margin="0,0,0,8" Padding="12,10">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Name}" Style="{StaticResource SectionText}" TextTrimming="CharacterEllipsis"
+                                               AutomationProperties.AutomationId="PromptName" />
+                                    <TextBlock Text="{Binding ReasonText}" Style="{StaticResource MutedText}" Margin="0,4,0,0"
+                                               Foreground="{StaticResource WarningBrush}"
+                                               Visibility="{Binding ShowFullReason, Converter={StaticResource BoolToVisibility}}"
+                                               AutomationProperties.AutomationId="PromptReason" />
+                                    <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                                        <Button Content="Allow" Style="{StaticResource PrimaryButton}" Click="Allow_OnClick"
+                                                IsEnabled="{Binding CanAllow}" Focusable="False"
+                                                AutomationProperties.AutomationId="PromptAllow" AutomationProperties.Name="{Binding AllowName}" />
+                                        <Button Content="Deny" Margin="8,0,0,0" Style="{StaticResource SecondaryButton}" Click="Deny_OnClick"
+                                                Focusable="False"
+                                                AutomationProperties.AutomationId="PromptDeny" AutomationProperties.Name="{Binding DenyName}" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+        </StackPanel>
+    </Border>
+</Window>

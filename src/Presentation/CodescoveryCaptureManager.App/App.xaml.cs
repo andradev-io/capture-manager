@@ -67,6 +67,8 @@ namespace CodescoveryCaptureManager.App
 
         protected override void OnExit(ExitEventArgs e)
         {
+            // Normally already stopped when the window closed; the controller makes the second call a no-op.
+            (MainWindow as CapturedWindows)?.Invite?.StopForExit();
             _tray?.Dispose();
             base.OnExit(e);
         }
