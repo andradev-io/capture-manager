@@ -203,8 +203,12 @@ namespace CodescoveryCaptureManager.Domain.Remote
             using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, timeout.Token);
             try
             {
-                var text = await socket.ReceiveAsync(linked.Token).ConfigureAwait(false);
-                return WorkerMessage.TryParse(text)?.T == WorkerMessageTypes.Ready;
+                var message = WorkerMessage.TryParse(await socket.ReceiveAsync(linked.Token).ConfigureAwait(false));
+                if (message?.T == WorkerMessageTypes.Ready) return true;
+                // The service no longer knows the share (restarted: rooms live in memory only).
+                if (message?.T == WorkerMessageTypes.Error && message.Code is "not-found" or "unauthorized" or "ended" or "expired")
+                    throw new InviteServiceException(true, "The service no longer knows the share.", gone: true);
+                return false;
             }
             catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
             {
@@ -416,8 +420,16 @@ namespace CodescoveryCaptureManager.Domain.Remote
                     }
                     socket.Dispose();
                 }
+                catch (InviteServiceException ex) when (ex.Gone)
+                {
+                    socket?.Dispose();
+                    AppLog.Warning("Invite: the service no longer knows the share, ending it.");
+                    await StopIfReconnectingAsync(session).ConfigureAwait(false);
+                    return;
+                }
                 catch (InviteServiceException)
                 {
+                    // Connection error or 5xx: try again within the grace.
                     socket?.Dispose();
                 }
                 catch (OperationCanceledException)
@@ -483,6 +495,13 @@ namespace CodescoveryCaptureManager.Domain.Remote
 
         private void OnJoin(Session session, WorkerMessage message)
         {
+            if (_policy.IsDisabled)
+            {
+                // The administrator turned Invite off while the share was live.
+                AppLog.Warning("Invite: turned off by policy, ending the share.");
+                _ = StopIfCurrentAsync(session, RemoteShareEndReason.DisabledByPolicy);
+                return;
+            }
             var viewerId = message.ViewerId;
             if (!InviteProtocol.IsId(viewerId)) return;
             lock (_gate)
@@ -663,8 +682,9 @@ namespace CodescoveryCaptureManager.Domain.Remote
                 FailViewer(session, viewer, "connection failed");
                 return;
             }
-            // Tell the service so it frees the slot and closes the viewer's socket.
-            if (DropViewer(session, viewer.Id)) Send(session, new ViewerCommandMessage(WorkerMessageTypes.Remove, viewer.Id));
+            // `failed` (not `remove`): the page says the connection failed, not that the presenter removed the viewer.
+            // The service frees the slot and closes the viewer's socket.
+            if (DropViewer(session, viewer.Id)) Send(session, new ViewerCommandMessage(WorkerMessageTypes.Failed, viewer.Id));
             AppLog.Info("Invite: viewer connection lost.");
         }
 
@@ -723,8 +743,14 @@ namespace CodescoveryCaptureManager.Domain.Remote
         private void OnServiceError(Session session, WorkerMessage message)
         {
             var code = message.Code ?? "unknown";
+            // A viewer that already left (tab reloaded, socket closed) races with our last message for it: not a problem.
+            if (code == "unknown-viewer")
+            {
+                DropViewer(session, message.ViewerId);
+                return;
+            }
             AppLog.Warning($"Invite: the service refused a message ({SafeCode(code)}).");
-            if (message.ViewerId != null && code is "share-full" or "not-allowed" or "unknown-viewer")
+            if (message.ViewerId != null && code is "share-full" or "not-allowed")
                 DropViewer(session, message.ViewerId);
         }
 
@@ -826,7 +852,7 @@ namespace CodescoveryCaptureManager.Domain.Remote
         {
             var lastFrame = Volatile.Read(ref _lastFrameTimestamp);
             TimeSpan? sinceLastFrame = lastFrame == long.MinValue ? null : _time.GetElapsedTime(lastFrame);
-            return ViewStateReducer.Reduce(_focusBridge.SharedViewState, sinceLastFrame);
+            return ViewStateReducer.Reduce(_focusBridge.SharedViewState, sinceLastFrame, _videoStream.IsShowingPicture);
         }
 
         private void RefreshViewState(Session session)

@@ -21,6 +21,7 @@ namespace CodescoveryCaptureManager.Domain.Streaming
         private int _viewers;
         private int _localViewers;
         private int _remoteViewers;
+        private volatile bool _showingPicture;
         private long _lastFrameTicks;
         private bool _failed;
         private IntPtr _deviceHandle;
@@ -80,8 +81,11 @@ namespace CodescoveryCaptureManager.Domain.Streaming
             }
         }
 
+        public bool IsShowingPicture => _showingPicture;
+
         public void OnFrame(Texture2D frame, int contentWidth, int contentHeight)
         {
+            _showingPicture = true;
             lock (_gate)
             {
                 if (_viewers == 0 || _failed || IsTooSoon()) return;
@@ -94,6 +98,7 @@ namespace CodescoveryCaptureManager.Domain.Streaming
 
         public void OnCaptureStopped()
         {
+            _showingPicture = false;
             lock (_gate)
             {
                 DisposePipeline();

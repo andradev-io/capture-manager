@@ -72,9 +72,11 @@ namespace CodescoveryCaptureManager.Domain.Remote
             }
             catch (Exception ex) when (ex is WebSocketException || ex is HttpRequestException || (ex is OperationCanceledException && !cancellationToken.IsCancellationRequested))
             {
-                var refused = socket.HttpStatusCode is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden or HttpStatusCode.NotFound;
+                var status = socket.HttpStatusCode;
+                var refused = status is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden or HttpStatusCode.NotFound;
+                var gone = status is HttpStatusCode.NotFound or HttpStatusCode.Unauthorized;
                 socket.Dispose();
-                throw new InviteServiceException(refused, refused ? "Invite service refused the connection." : "Invite service unreachable.", ex);
+                throw new InviteServiceException(refused, refused ? "Invite service refused the connection." : "Invite service unreachable.", ex, gone);
             }
             catch
             {

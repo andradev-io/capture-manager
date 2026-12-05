@@ -88,6 +88,10 @@ namespace CodescoveryCaptureManager.Domain.Tests.Remote
         public InviteServiceException CreateFailure { get; set; }
         /// <summary>Connects fail (unreachable) while true.</summary>
         public bool ConnectFails { get; set; }
+        /// <summary>Thrown by every connect while set (takes precedence over <see cref="ConnectFails"/>).</summary>
+        public InviteServiceException ConnectFailure { get; set; }
+        /// <summary>First frame on a new socket instead of ready, e.g. an error not-found.</summary>
+        public object FirstFrame { get; set; }
         public bool SendReady { get; set; } = true;
         public int ServiceMaxViewers { get; set; } = 10;
         public List<FakePresenterSocket> Sockets { get; } = new List<FakePresenterSocket>();
@@ -105,9 +109,11 @@ namespace CodescoveryCaptureManager.Domain.Tests.Remote
         public Task<IPresenterSocket> ConnectPresenterAsync(Uri serviceUrl, string code, string presenterToken, CancellationToken cancellationToken)
         {
             Interlocked.Increment(ref ConnectCalls);
+            if (ConnectFailure != null) throw ConnectFailure;
             if (ConnectFails) throw new InviteServiceException(false, "unreachable");
             var socket = new FakePresenterSocket();
-            if (SendReady) socket.Push(new { t = "ready", code, expiresAt = 0, maxViewers = 5 });
+            if (FirstFrame != null) socket.Push(FirstFrame);
+            else if (SendReady) socket.Push(new { t = "ready", code, expiresAt = 0, maxViewers = 5 });
             lock (Sockets) Sockets.Add(socket);
             return Task.FromResult<IPresenterSocket>(socket);
         }
@@ -183,6 +189,8 @@ namespace CodescoveryCaptureManager.Domain.Tests.Remote
         public VideoStreamStats Stats => VideoStreamStats.Idle;
 
         public bool HasSubscribers => FrameEncoded != null;
+
+        public bool IsShowingPicture { get; set; }
 
         public void SetViewerCount(int viewers)
         {
