@@ -131,6 +131,8 @@ namespace CodescoveryCaptureManager.Domain.Tests.Remote
         public bool AcceptAnswer { get; set; } = true;
         public bool Disposed { get; private set; }
         public ConcurrentQueue<string> States { get; } = new ConcurrentQueue<string>();
+        /// <summary>"state:{json}" and "dispose" in call order.</summary>
+        public ConcurrentQueue<string> Calls { get; } = new ConcurrentQueue<string>();
         public ConcurrentQueue<(uint Duration, byte[] Data)> Video { get; } = new ConcurrentQueue<(uint, byte[])>();
 
         public Task<string> CreateOfferAsync(TimeSpan iceGatheringTimeout, CancellationToken cancellationToken)
@@ -147,14 +149,22 @@ namespace CodescoveryCaptureManager.Domain.Tests.Remote
 
         public void SendVideo(uint durationRtpUnits, byte[] accessUnit) => Video.Enqueue((durationRtpUnits, accessUnit));
 
-        public void SendState(string json) => States.Enqueue(json);
+        public void SendState(string json)
+        {
+            States.Enqueue(json);
+            Calls.Enqueue("state:" + json);
+        }
 
         public void RaiseConnected() => Connected?.Invoke();
         public void RaiseLost() => Lost?.Invoke();
         public void RaiseKeyFrameRequested() => KeyFrameRequested?.Invoke();
         public void RaiseStateChannelOpened() => StateChannelOpened?.Invoke();
 
-        public void Dispose() => Disposed = true;
+        public void Dispose()
+        {
+            Disposed = true;
+            Calls.Enqueue("dispose");
+        }
     }
 
     internal sealed class FakePeerFactory : IRemotePeerFactory
@@ -266,7 +276,7 @@ namespace CodescoveryCaptureManager.Domain.Tests.Remote
         public RemoteShareRig()
         {
             Transport = new FakeTransport(Time);
-            Service = new RemoteShareService(Policy, () => Settings, Video, Bridge, Options, Time, Transport, Peers);
+            Service = new RemoteShareService(Policy, () => Settings, Video, Bridge, Options, Time, Transport, Peers) { EndFlushDelay = TimeSpan.Zero };
             Service.JoinRequested += Joins.Enqueue;
             Service.ViewerConnectFailed += ConnectFailures.Enqueue;
         }
