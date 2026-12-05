@@ -32,6 +32,8 @@ namespace CodescoveryCaptureManager.Domain.Remote
         private static readonly TimeSpan ReadyTimeout = TimeSpan.FromSeconds(10);
         private static readonly TimeSpan GoodbyeTimeout = TimeSpan.FromSeconds(2);
         private static readonly TimeSpan StateRefreshInterval = TimeSpan.FromMilliseconds(200);
+        internal static readonly TimeSpan PolicyCheckInterval = TimeSpan.FromSeconds(60);
+        internal static readonly string EndedViewState = new RemoteViewState(false, false).ToJson();
         private static readonly TimeSpan[] ReconnectBackoff = { TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(2), TimeSpan.FromSeconds(4), TimeSpan.FromSeconds(8) };
 
         private readonly IRemoteSharePolicy _policy;
@@ -56,6 +58,12 @@ namespace CodescoveryCaptureManager.Domain.Remote
         private int _encoderDemand;
         private long _lastFrameTimestamp = long.MinValue;
         private bool _disposed;
+
+        /// <summary>
+        /// Wait between the last state message and closing the peers, so SIPSorcery's SCTP sender can flush it
+        /// (its shutdown does not wait for queued data). Tests set it to zero.
+        /// </summary>
+        internal TimeSpan EndFlushDelay { get; set; } = TimeSpan.FromMilliseconds(150);
 
         public RemoteShareService(IRemoteSharePolicy policy, IProfileService profiles, IVideoStream videoStream, IFocusBridge focusBridge, RemoteShareOptions options)
             : this(policy, () => profiles.Settings, videoStream, focusBridge, options, TimeProvider.System, new InviteSignalingClient(), new RemoteViewerConnectionFactory())
@@ -235,6 +243,7 @@ namespace CodescoveryCaptureManager.Domain.Remote
             session.ExpiryTimer = _time.CreateTimer(_ => _ = StopIfCurrentAsync(session, RemoteShareEndReason.Expired), null, Max(untilExpiry, TimeSpan.Zero), Timeout.InfiniteTimeSpan);
             session.PingTimer = _time.CreateTimer(_ => Send(session, new BareMessage(WorkerMessageTypes.Ping)), null, _options.PingInterval, _options.PingInterval);
             session.StateTimer = _time.CreateTimer(_ => RefreshViewState(session), null, StateRefreshInterval, StateRefreshInterval);
+            session.PolicyTimer = _time.CreateTimer(_ => CheckPolicy(session), null, PolicyCheckInterval, PolicyCheckInterval);
 
             _videoStream.FrameEncoded += OnFrameEncoded;
             _focusBridge.SharedViewStateChanged += OnSharedViewStateChanged;
@@ -244,6 +253,24 @@ namespace CodescoveryCaptureManager.Domain.Remote
             _ = Task.Run(() => SendFramesAsync(session), token);
             RefreshViewState(session);
             RaiseChanged();
+        }
+
+        // An administrator may turn Invite off while a share is live: the share ends within a minute.
+        private void CheckPolicy(Session session)
+        {
+            bool disabled;
+            try
+            {
+                disabled = _policy.IsDisabled;
+            }
+            catch (Exception ex)
+            {
+                AppLog.Error("Invite: reading the policy failed.", ex);
+                return;
+            }
+            if (!disabled) return;
+            AppLog.Info("Invite: turned off by policy while live; ending the share.");
+            _ = StopIfCurrentAsync(session, RemoteShareEndReason.DisabledByPolicy);
         }
 
         // ------------------------------------------------------------------ stop
@@ -262,6 +289,27 @@ namespace CodescoveryCaptureManager.Domain.Remote
             }
             _ = StopCoreAsync(session, reason, stopping);
             return stopping.Task;
+        }
+
+        // Any end (user, expiry, policy, service lost): pages drop the last picture at once instead of keeping it
+        // until their own connection times out. Same message shape as always: no new fields.
+        private async Task TellPeersEndedAsync(ViewerEntry[] viewers)
+        {
+            var told = false;
+            foreach (var viewer in viewers)
+            {
+                if (viewer.Peer == null) continue;
+                try
+                {
+                    viewer.Peer.SendState(EndedViewState);
+                    told = true;
+                }
+                catch (Exception ex)
+                {
+                    AppLog.Error("Invite: telling a viewer the share ended failed.", ex);
+                }
+            }
+            if (told && EndFlushDelay > TimeSpan.Zero) await Task.Delay(EndFlushDelay, _time).ConfigureAwait(false);
         }
 
         private Task StopIfCurrentAsync(Session session, RemoteShareEndReason reason)
@@ -293,6 +341,7 @@ namespace CodescoveryCaptureManager.Domain.Remote
                     socket = session.Socket;
                     session.Socket = null;
                 }
+                await TellPeersEndedAsync(viewers).ConfigureAwait(false);
                 foreach (var viewer in viewers) viewer.Close();
 
                 if (socket != null)
@@ -943,6 +992,7 @@ namespace CodescoveryCaptureManager.Domain.Remote
             public ITimer ExpiryTimer { get; set; }
             public ITimer PingTimer { get; set; }
             public ITimer StateTimer { get; set; }
+            public ITimer PolicyTimer { get; set; }
 
             public EncodedFrame PendingFrame;
             private IRemotePeer[] _watching = Array.Empty<IRemotePeer>();
@@ -965,6 +1015,7 @@ namespace CodescoveryCaptureManager.Domain.Remote
                 ExpiryTimer?.Dispose();
                 PingTimer?.Dispose();
                 StateTimer?.Dispose();
+                PolicyTimer?.Dispose();
             }
         }
 
