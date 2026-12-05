@@ -1,0 +1,77 @@
+# Invite hand-shake Worker and viewer page
+
+Code: `src/Remote/invite-worker/`. Design and wire protocol: [remote-invite-design.md](../plans/remote-invite-design.md) and `src/Remote/invite-worker/src/protocol.ts` (authoritative, read-only for the Worker package; the C# side mirrors it).
+The app side of Invite lives in `invite.md` (written by the Domain package).
+
+## What it is
+A Cloudflare Worker with one Durable Object (`ShareRoom`) per share code. It does three things:
+1. Creates shares (`POST /api/shares`): makes the 128-bit code and the 256-bit presenter token, keeps only the SHA-256 of the token.
+2. Serves the viewer page (`GET /s/{code}`) and its two assets. The page never asks the Durable Object, so link previews (chat apps) create nothing.
+3. Relays the hand-shake between the presenter app and each viewer page over WebSockets. Names, offers and answers arrive **sealed** (HKDF-SHA256 + AES-256-GCM with a secret that only lives in the link's `#k=` fragment), so the Worker never sees a name or an SDP. It never sees video: that flows peer to peer.
+
+Rule 1 of the privacy promise is enforced here a second time: an `offer` is forwarded only to a viewer the presenter has allowed (`decision allow:true` for that very viewer id); otherwise the presenter gets `error not-allowed` and the viewer gets nothing.
+
+## Routes
+| Route | Notes |
+|---|---|
+| `GET /healthz` | 200 `ok` |
+| `POST /api/shares` | No `Origin` (403), 20 per hour per address (429), `application/json` (415), body <= 1 KiB (413), `v` = 1 and numeric fields (400). 201 `{code, presenterToken, expiresAt, maxViewers}` |
+| `GET /s/{code}` | Code must match `^[A-Za-z0-9_-]{22}$` else 404. Static HTML, strict CSP, no Durable Object call |
+| `GET /assets/viewer.js`, `/assets/viewer.css` | Page script and style (same origin, no inline code anywhere) |
+| `GET /s/{code}/ws` | Viewer socket. `Origin` must equal the Worker's own origin (403). Unknown or ended share: `error not-found`, close 4004 |
+| `GET /api/shares/{code}/presenter` | Presenter socket. No `Origin` (403), `Authorization: Bearer <token>` compared in constant time against the stored hash (401), unknown or ended share (404). A newer presenter socket replaces the older one (`ended replaced`, 4000) |
+
+Every response carries `Cache-Control: no-store`, `Referrer-Policy: no-referrer`, `X-Content-Type-Options: nosniff`. The page adds `X-Robots-Tag: noindex` and the CSP (`default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' <ws origin>; media-src 'self' blob:; img-src 'self' data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`).
+
+## Layout
+| Path | Content |
+|---|---|
+| `src/index.ts` | Router; adds the base headers; exports `ShareRoom` |
+| `src/createShare.ts` | `POST /api/shares` rules and the per-address creation limiter (in the isolate's memory) |
+| `src/room/shareRoom.ts` | The Durable Object: `/init`, `/presenter`, `/viewer` (internal URLs, only reachable through the Worker), token check |
+| `src/room/share.ts` | All state of one share and the rules: viewer state machine, caps, rate limits, timeouts, ending |
+| `src/room/messages.ts` | Validation of every incoming frame (size, JSON, `t`, field types). Sealed fields are checked for alphabet and length only, never opened |
+| `src/viewer/` | The page: `seal.ts` (crypto), `state.ts` (pure reducer), `texts.ts`, `link.ts`, `serverMessage.ts`, `index.html`, `style.css`, `page/` (DOM code: socket, WebRTC peer, rendering, `?debug=1` statistics) |
+| `scripts/build-viewer.mjs` | esbuild: bundles the page into `src/generated/viewerAssets.ts` (git-ignored, rebuilt by `npm test` and `npm run dev`) |
+| `test/` | vitest with `@cloudflare/vitest-pool-workers` |
+
+Viewer state machine inside the room: `connected -> waiting (join) -> allowed (decision) -> offered (offer) -> answered (answer)`; denied, removed, left, failed and timed-out viewers are forgotten. Offer only in `allowed`, answer only in `offered`; a second join or answer is `bad-message` (close 4001). A frame over 64 KiB or a sealed value over its limit is `too-large` (close 4001).
+
+## Viewer page
+States: link not valid, name form, waiting for approval, denied, connecting, picture, paused, nothing shared, share ended, removed, could not connect (10 s after the answer, or the app gave up, with the advice to share the app window in a meeting tool), share full, try later (rate limited, presenter offline, no answer, service connection lost). The status text sits in an `aria-live` region; the name form has a label and an error message; layout works at 360 px. Plain `<video autoplay muted playsinline>` with `jitterBufferTarget = 0` when the browser has it. `?debug=1` shows a statistics line (size, fps, bitrate, loss, jitter, dropped).
+The page renders only `{show, paused}` from the data channel `state`; anything else on it is ignored.
+
+## Run and test locally
+Needs Node 22. From `src/Remote/invite-worker`:
+```bash
+npm ci
+npm test                 # builds the page, then vitest (workerd, Miniflare)
+npx tsc --noEmit         # Worker + tests
+npm run typecheck        # the above plus the page code with DOM types (tsconfig.viewer.json)
+npm run dev              # builds the page, then wrangler dev on http://127.0.0.1:8787
+curl -X POST -H "content-type: application/json" -d '{"v":1,"maxViewers":5,"lifetimeSeconds":600}' http://127.0.0.1:8787/api/shares
+```
+`.npmrc` sets `legacy-peer-deps=true`: npm 10 cannot resolve vitest's optional peers otherwise. The tests set `TIMEOUT_SCALE=0.05` (every timeout is multiplied by it: 120 s approval takes 6 s, a 300 s lifetime takes 15 s). The variable is a development knob only; `wrangler.toml` does not set it and production runs at scale 1. `wrangler dev` prints its own request lines (including paths) to your terminal; that is the tool, not the Worker, and it does not exist in production because `observability` is off.
+`@cloudflare/vitest-pool-workers` is deprecated upstream in favour of `@cloudflare/vitest-plugin`; it is kept because the work package named it.
+
+## What it stores and logs
+- Stores nothing durable: no Durable Object storage call, no KV, no D1, no R2, no alarm API. A share lives in the memory of its Durable Object (`Share`) and `dispose` drops everything. After the share ends, the code answers `not-found`. Tests assert the storage is empty and grep the sources.
+- Per-address join counting uses a hash of the address with a per-share random salt, in memory only. The creation limiter keys on the raw address in the isolate's memory (not persisted, forgotten after an hour).
+- Logs nothing: no `console` call anywhere (test), `observability` disabled in `wrangler.toml` (test). No SDP, sealed blob, address, name, code or token is ever written.
+
+## Limits and timeouts
+From `protocol.ts` (`LIMITS`, `TIMEOUTS_MS`): name 40 characters (page), frame 64 KiB, sealed join 512 characters, sealed SDP 48 KiB, `maxViewers` 1..10 (default 5 set by the app), lifetime 300..28800 s, 10 viewers waiting, 30 joins per minute per share, 6 per minute per address per share, 20 creations per hour per address. Timeouts: presenter first connect 30 s, reconnect grace 30 s (joins get `presenter-offline`), approval 120 s, offer after allow 15 s, answer after offer 30 s, ping 25 s, idle close 75 s, share lifetime.
+A viewer who joins when `maxViewers` are already allowed gets `error share-full` (close 4009) immediately, without bothering the presenter.
+
+## Deploy (owner, by hand; nothing here is run by the repository)
+1. `cd src/Remote/invite-worker && npm ci && npm test`.
+2. `npx wrangler login` (the owner's Cloudflare account), then `npx wrangler deploy`. The first deploy applies the migration `v1` that declares `ShareRoom`.
+3. Attach the route or custom domain in the Cloudflare dashboard (or a `routes` entry in `wrangler.toml`). The viewer page and the Worker share one origin, which the Origin rule needs.
+4. Set the app's `CAPTURE_MANAGER_INVITE_URL` to that origin (https).
+5. Rate limiting in production: the per-address creation limiter is per isolate (best effort). For a hard limit add Cloudflare's rate limiting rules on `POST /api/shares` in the dashboard.
+6. Keep `observability` disabled; do not enable Logpush or tail consumers.
+
+## Known limits
+- An active operator can serve a page that steals the fragment and then man-in-the-middles the DTLS (documented in the design; not defended in v1).
+- No TURN: viewers behind networks that block direct UDP show "could not connect".
+- A viewer socket that connects and never joins is bounded only by the idle close (75 s without a frame); there is no cap on such sockets per share.
