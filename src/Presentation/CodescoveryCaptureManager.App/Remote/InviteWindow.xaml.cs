@@ -28,6 +28,10 @@ namespace CodescoveryCaptureManager.App.Remote
             _controller = controller;
             ViewerList.ItemsSource = _items;
             _clock.Tick += (_, _) => ShowTimeLeft();
+            // Stay inside the work area of the monitor, also when the list grows or the window moves to another scale factor.
+            ContentRendered += (_, _) => ClampLater();
+            SizeChanged += (_, _) => ClampLater();
+            DpiChanged += (_, _) => ClampLater();
             _controller.Updated += Refresh;
             Closed += (_, _) =>
             {
@@ -42,6 +46,9 @@ namespace CodescoveryCaptureManager.App.Remote
             base.OnSourceInitialized(e);
             DarkTitleBar.Apply(this);
         }
+
+        // After layout: the native window has its new size only once WPF finished resizing it.
+        private void ClampLater() => Dispatcher.BeginInvoke(() => WindowPlacement.Clamp(this), DispatcherPriority.Background);
 
         private void Refresh()
         {
