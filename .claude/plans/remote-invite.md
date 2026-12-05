@@ -6,8 +6,11 @@ written 2026-12-04). Listed in [docs/roadmap.md](../docs/roadmap.md).
   "could not connect" message (part D's first-version item), the policy switch, key-frame requests through `RequestLimiter`.
 - Not done: B (remote encoding profile), D relay (TURN), deployment on the owner's Cloudflare account and domain, phase 0 checks on
   more networks and devices, trial with real people (phase 6), site text.
-- Tested on one machine only (local Worker, real app, headless Edge). Until the Worker is deployed and the app gets its address, the
-  feature says "not set up" (default service URL is a `.invalid` placeholder).
+- Tested live on one machine only, through two fix rounds (last run 2026-12-05: local Worker, real app, headless Edge 158; results
+  in docs/invite.md). Open findings: docs/known-issues.md, Invite section. Until the Worker is deployed and the app gets its
+  address, the feature says "not set up" (default service URL is a `.invalid` placeholder).
+- Needed from the owner: a decision on the SIPSorcery licence restriction (known-issues 21), a Cloudflare account and DNS for the
+  hand-shake service, the STUN server choice, tests from other networks and devices (another carrier, Android, office Wi-Fi, phones).
 - As built: [docs/invite.md](../docs/invite.md), [docs/invite-worker.md](../docs/invite-worker.md); deviations from the design in
   [remote-invite-design.md](remote-invite-design.md) "As built".
 Evidence it rests on: [docs/remote-share-poc.md](../docs/remote-share-poc.md) (second proof, WebRTC).

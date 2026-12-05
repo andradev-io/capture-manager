@@ -28,6 +28,9 @@ Decode (received -> decoded) was 0.6 to 0.9 ms p50 in every hardware case with o
 
 Also seen working: the app captured and streamed while hidden in the tray (all runs), and the stream kept going in `KeepLast` mode with the rig window not focused.
 
+### Held frame (still window), 2026-12-05
+Not measured with the rig: mean GPU and CPU use of the app (how they were sampled is not recorded here), noise window 1280x720, no viewer connected, 20 s runs alternating a build without and with the held-frame copy (`VideoStreamService.OnFrame` copies every captured frame). GPU mean about 2.1 to 2.4 % with the copy against 1.9 to 2.05 % without (about +0.3 points, seen in every run); CPU about 9 to 17 % of one core on both, difference not measurable. Open: known-issues 35.
+
 ## What the measurements changed
 1. **Capture was paced at a third of the display rate.** Windows Graphics Capture delivered 55 frames/s for a window updating 164 times/s. `GraphicsCaptureSession.MinUpdateInterval` (build 26100+) removes that: capture now arrives at 160 to 165 frames/s (`Helpers/CaptureSessionPacing`, set through the ABI because the project targets the 19041 projection). On older Windows the call is a no-op and the default pacing stays. Latency fell from 19 to about 12 ms at 720p because a frame waits less for the next capture.
 2. **Frame pool is free threaded** (`Direct3D11CaptureFramePool.CreateFreeThreaded`): frames no longer go through the UI thread. Evidence is weak: one 652 ms capture gap in 32 s with the UI-thread pool, none above 32 ms in 48 s with the free-threaded pool, single runs on a machine in use.

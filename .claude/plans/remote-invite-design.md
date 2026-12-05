@@ -29,9 +29,19 @@ Deviations from the sections below, accepted at integration:
 - Oversize frame = `too-large` (close 4001), not `bad-message`.
 - UI: Invite button in the status bar, owned `Invite` window (link, Copy, time left, viewer list), separate top-level `Join request`
   prompt, tray items; DEBUG-only `FakeRemoteShareService` behind `CAPTURE_MANAGER_FAKE_INVITE=1`. `Startup.cs` calls `AddRemoteShare()`.
-- Tested live on one machine only (local `wrangler dev`, real app, headless Edge): Allow to picture about 0.9 s, 80 to 84 frames/s,
-  Stop to viewer "ended" 0.15 s. Not tested: another network, blocked UDP, the HKLM policy live, phones, Firefox, Safari, a
-  deployed Worker.
+- Fix round 2: `VideoStreamService` holds a GPU copy of the last captured frame and re-encodes it as a key frame 100 ms after an
+  unanswered key-frame request, and every 2 s while an Invite viewer watches a still window (`StillFrameScheduler`; Windows Graphics
+  Capture sends nothing for unchanged content). The copy runs for every captured frame, also with no viewer (small GPU cost).
+- Every end (user, expiry, policy, service lost) first sends `{"show":false,"paused":false}` on each data channel and waits 150 ms
+  so SIPSorcery flushes it, then closes peers. Policy re-read on every join and every 60 s while live.
+- Page: once the hand-shake socket is gone, only the peer `connectionState` decides (failed / closed, or disconnected > 5 s);
+  frames are never a signal. "Ended" vs "connection lost" uses `show:false` within 2 s before the peer closed (did not fire live
+  after a lost service: known-issues 33).
+- UI: drops close together are one combined notice ("Fay, Gus and 1 more"), cleared when the share ends; the Invite window is
+  clamped to the monitor's work area and its list scrolls.
+- Tested live on one machine only, two fix rounds, last run 2026-12-05 (results in docs/invite.md): Allow to picture 190 to
+  320 ms (1.9 s for the first viewer), about 82 frames/s, still window picture in about 0.3 s, Stop to "ended" 282 ms. Not tested:
+  another network, blocked UDP, the HKLM policy live, phones, Firefox, Safari, a deployed Worker. Open findings: known-issues 33 to 38.
 
 ## Components
 | Component | Where | Role |

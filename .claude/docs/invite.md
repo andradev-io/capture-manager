@@ -53,13 +53,21 @@ Lifecycle lines prefixed `Invite:` (share live with limit and minutes, someone a
 ## Run against a local Worker
 1. Worker: `cd src/Remote/invite-worker && npm ci && npm run dev` (http://127.0.0.1:8787; see invite-worker.md for why not plain `npx wrangler dev`).
 2. App: `set CAPTURE_MANAGER_INVITE_URL=http://127.0.0.1:8787` (optionally `CAPTURE_MANAGER_STUN=...`), then `dotnet run --project src/Presentation/CodescoveryCaptureManager.App` (`Startup.cs` calls `services.AddRemoteShare()`; in a Debug build `CAPTURE_MANAGER_FAKE_INVITE=1` swaps in the fake instead).
-3. Pick a window, Invite, copy the link, open it in Chromium (`http://127.0.0.1:8787` is a secure context), type a name, Allow in the app. Measured on one machine: picture about 0.9 s after Allow; Pause blanks it; Stop ends it.
+3. Pick a window, Invite, copy the link, open it in Chromium (`http://127.0.0.1:8787` is a secure context), type a name, Allow in the app. Measured on one machine: picture 190 to 320 ms after Allow (about 1.9 s for the first viewer of a session, encoder start); Pause blanks it; Stop ends it.
 4. Check the log (`%AppData%\CodescoveryCaptureManager\logs\capture-manager.log`): only `Invite:` lifecycle lines, no code / name / `a=candidate` / addresses.
 
 ## Protocol vector note
 Fixed 2026-12-05: `SEAL_TEST_VECTOR.cases[1]` (purpose `offer`) in protocol.ts now has the 17-character plaintext with literal backslash escapes and the matching sealed value; `InviteSealTests` uses the same text. Both sides reproduce both cases.
 
 ## Verified / not verified
-- Verified 2026-12-05 on one machine only (local `wrangler dev`, real app, headless Edge): Allow to picture about 0.9 s, 80 to 84 frames/s, Stop to viewer "ended" 0.15 s. Not tried: another network or NAT, blocked UDP, phones, Firefox, Safari, a deployed Worker, the HKLM policy live. Whether Chrome's PLI arrives through SIPSorcery's `OnReceiveReport` in a live session was not checked separately (parsing is unit-tested).
+Final live run 2026-12-05, after two fix rounds, one machine only (local `npm run dev` Worker, real app, headless Edge 158, hardware H.264):
+- Moving content: about 82 frames/s, 0.9 Mbps, 0 packets lost. Allow to picture 190 to 320 ms; 1941 ms for the first viewer of a session (encoder start). Offers carry host and srflx candidates.
+- Still window: a new viewer gets the picture in 308 to 321 ms; remote viewers get a key frame about every 2.1 s while still; local web viewer gets a key frame 110 ms after connecting and 160 ms after `key`. Resize while still (886x552) handled, no encoder or texture errors in the log.
+- Pause: 0 frames and 0 packets to remote and local viewers. Resume with a still window: picture back remotely within 2.2 s, locally in 103 ms.
+- Stop to "This share has ended" on the page: 282 ms.
+- Worker killed with 5 viewers watching a still window: nobody dropped during the 30 s grace, then the app ended the share. Worker restarted: the app ends the share in at most 3.8 s. When the app ends a share because the service was lost, pages show "Nothing is shared right now" for about 10 to 12 s before "Connection lost" (known-issues 33): the page's 2 s "ended" rule did not fire live.
+- Network freeze: 10 s survived; 15 s dropped all viewers with the right texts. Several drops give one combined notice, cleared after Stop. Invite window stays inside the work area.
+- Attack script (`.claude/scripts/e2e-invite-live-attack.mjs`): 29 checks pass. 244 .NET tests, 133 Worker tests.
+- Not proven: another network / TURN, blocked UDP, the HKLM policy live (code and unit tests only), a viewer list long enough to scroll, device loss or GPU reset while a frame is held, hybrid-GPU laptops, the app on a non-primary monitor, phones, Firefox, Safari, a deployed Worker. Focus-dependent e2e checks passed in round 1 only (a foreign "Windows Security" dialog held the foreground in the last two runs). Whether Chrome's PLI arrives through `OnReceiveReport` was not checked separately (parsing is unit-tested).
 - Candidates found after the 2.5 s limit are not sent (non-trickle by design).
-- Still window (keep-last or not): `VideoStreamService` re-encodes the last captured frame as a key frame 100 ms after a key frame request with no new frame (the viewer's connect asks for one) and every 2 s while an Invite viewer watches and nothing changes (web-ui.md, "Still window"). Unit-tested decision logic (`StillFrameSchedulerTests`); not checked live.
+- Open findings: known-issues.md, Invite section (items 33 to 38).
