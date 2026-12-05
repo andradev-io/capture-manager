@@ -66,9 +66,9 @@ From `protocol.ts` (`LIMITS`, `TIMEOUTS_MS`): name 40 characters (page), frame 6
 A viewer socket must send `join` within 10 s of `hello` (else close 4010), and at most 20 sockets per share may be connected without having joined (the 21st gets `waiting-full`, close 4009); both constants live in `src/room/share.ts`, not in `protocol.ts`. The per-address join limit is checked first; joins refused for presenter-offline, waiting cap or share full do not spend the per-share budget, but junk joins from many addresses that do reach the presenter still do.
 A viewer who joins when `maxViewers` are already allowed gets `error share-full` (close 4009) immediately, without bothering the presenter.
 
-## Deploy (owner, by hand; nothing here is run by the repository)
-1. `cd src/Remote/invite-worker && npm ci && npm test`.
-2. `npx wrangler login` (the owner's Cloudflare account), then `npx wrangler deploy`. The first deploy applies the migration `v1` that declares `ShareRoom`.
+## Deploy (GitHub workflow, started by hand)
+1. Workflow `.github/workflows/deploy-invite-worker.yml` (added 2026-12-05): manual start only (`workflow_dispatch`, Actions tab or `gh workflow run "deploy invite worker" --ref main`), refuses any ref but `main`, then `npm ci`, type check, tests, `npx wrangler deploy` with the wrangler version from `package-lock.json`. It needs the repository secrets `CLOUDFLARE_API_TOKEN` (Workers edit on the account) and `CLOUDFLARE_ACCOUNT_ID`; both are set (2026-12-05, by the owner) and it stops with a clear message when one is missing. No push ever deploys. Not run yet.
+2. With no `routes` entry the Worker is published at `capture-manager-invite.<account subdomain>.workers.dev`. The first deploy applies the migration `v1` that declares `ShareRoom`. By hand instead: `npm ci && npm test`, `npx wrangler login`, `npx wrangler deploy`.
 3. Attach the route or custom domain in the Cloudflare dashboard (or a `routes` entry in `wrangler.toml`). The viewer page and the Worker share one origin, which the Origin rule needs.
 4. Set the app's `CAPTURE_MANAGER_INVITE_URL` to that origin (https).
 5. Rate limiting in production: the per-address creation limiter is per isolate (best effort). For a hard limit add Cloudflare's rate limiting rules on `POST /api/shares` in the dashboard.
