@@ -4,7 +4,8 @@
 // Covers: create with Origin; presenter socket with Origin / without token / wrong token / another share's token;
 // viewer socket without or with a foreign Origin; forged offer for a waiting viewer (must never reach the viewer);
 // offer / decision for unknown viewers; double decision; second answer; viewer of share A unknown to share B;
-// presenter replacement and what the new presenter is (not) told; share-full join; sockets that never join;
+// presenter replacement and what the new presenter is (not) told; share-full join; sockets that never join (cap 20,
+// 10 s join deadline);
 // end -> every viewer `ended` + 4000, then `not-found`. Node 22+ (global WebSocket with headers, fetch).
 const base = (process.argv[2] ?? 'http://127.0.0.1:8787').replace(/\/$/, '');
 const wsBase = base.replace(/^http/, 'ws');
@@ -109,12 +110,20 @@ await sleep(300);
 check('second answer -> bad-message + 4001', v1.types().includes('error:bad-message') && v1.closeCode === 4001, `${v1.types().join(',')} close ${v1.closeCode}`);
 check('presenter got exactly one answer and then left:closed', pa2.frames.filter((f) => f.t === 'answer').length === 1 && pa2.types().includes('left'), pa2.types().join(','));
 
-// --- sockets that never join (known limit: not capped per share) ---
+// --- sockets that never join: at most 20 per share, and each is closed 10 s after hello ---
 const idle = [];
-for (let i = 0; i < 25; i++) idle.push(await viewer(a.body.code));
+for (let i = 0; i < 21; i++) idle.push(await viewer(a.body.code));
 await sleep(300);
-const accepted = idle.filter((s) => s.opened && s.closeCode === null).length;
-console.log(`INFO  ${accepted} of 25 viewer sockets that never join stay open (no per-share cap; each lives until 75 s idle, pings keep it)`);
+const accepted = idle.slice(0, 20).filter((s) => s.opened && s.closeCode === null).length;
+const extra = idle[20];
+check('20 sockets that never join are accepted; the 21st gets waiting-full + 4009', accepted === 20 && extra.types().includes('error:waiting-full') && extra.closeCode === 4009, `${accepted} open, 21st: ${extra.types().join(',')} close ${extra.closeCode}`);
+await sleep(10_500);
+const timedOut = idle.slice(0, 20).filter((s) => s.closeCode === 4010).length;
+check('a socket that never joins is closed with 4010 about 10 s after hello', timedOut === 20, `${timedOut} of 20 closed with 4010`);
+const after = await viewer(a.body.code);
+await sleep(200);
+check('after the deadline a new socket is accepted again', after.opened && after.closeCode === null, after.types().join(','));
+after.ws.close();
 idle.forEach((s) => s.ws.close());
 
 // --- end: viewers ended, code dead ---

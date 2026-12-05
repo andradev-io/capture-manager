@@ -6,7 +6,7 @@ Bugs and gaps of what already exists are not here: see [known-issues.md](known-i
 | Item | Status | Plan | Size (estimate, not measured) |
 |------|--------|------|-------------------------------|
 | macOS and Linux support | Proposed 2026-12-04, not decided, nothing started | [plans/cross-platform.md](../plans/cross-platform.md) | 13 to 25 weeks of one person for Windows core split, shared UI, macOS and Linux X11; Wayland on top, size unknown |
-| Remote share: "invite people to watch" by link, without a meeting tool | Two proofs done 2026-12-04: web viewer behind a tunnel, and WebRTC peer to peer. Owner chose WebRTC, for home and freelance use. Worked from one phone on another network without a relay; plan proposed 2026-12-04, not decided, nothing in the app | [plans/remote-invite.md](../plans/remote-invite.md); evidence in [remote-share-poc.md](remote-share-poc.md) | about 4 to 5 weeks of one person for phases 1 to 5, after 1 to 2 days of checks |
+| Remote share: "invite people to watch" by link, without a meeting tool | Built 2026-12-05 on branch `feat/remote-invite` (parts A, C, E, F, policy switch, "could not connect" message): not merged, not released, hand-shake Worker not deployed. Tested on one machine only. Remaining: remote encoding profile (B), relay decision (D), deployment, checks on more networks and devices, trial with real people, SIPSorcery licence decision (known-issues 21) | [plans/remote-invite.md](../plans/remote-invite.md), design [plans/remote-invite-design.md](../plans/remote-invite-design.md); as built [invite.md](invite.md), [invite-worker.md](invite-worker.md); evidence [remote-share-poc.md](remote-share-poc.md) | remaining: part B 3 to 5 days, checks 1 to 2 days, deploy and trial open (estimates from the plan) |
 
 ## macOS and Linux support, in short
 - Not a port: window list, focus events, capture, drawing, video encoding, hotkey and tray are Windows APIs and are written again per system. Profiles, the bridge, the web viewer and the site carry over.
@@ -17,9 +17,10 @@ Bugs and gaps of what already exists are not here: see [known-issues.md](known-i
 
 ## Invite (watch my window by link), in short
 - Presenter presses Invite, gets a link; each viewer is approved by hand; picture goes peer to peer, encrypted end to end.
-- Not a meeting tool, not on by default, no way around a network that blocks it; a policy switch removes it.
-- Needs a small public hand-shake service on the owner's domain (never sees video). No relay in the first version.
-- Needs from the owner before it can start: more network checks with their devices, a Cloudflare account and DNS, the open decisions at the end of the plan.
+- Not a meeting tool, off until used, no way around a network that blocks it; a policy switch removes it.
+- Built and tested on one machine (local Worker, real app, headless Edge); not in a release. Until the Worker is deployed the app says "not set up".
+- Remaining: remote encoding profile, relay decision, checks on other networks and devices, trial with real people.
+- Needs from the owner: a Cloudflare account and DNS for the hand-shake service (deploy steps in invite-worker.md), the choice of STUN server, network tests with their devices (another carrier, Android, an office Wi-Fi), a decision on the SIPSorcery licence restriction (known-issues 21).
 
 ## Maintenance
 When an item starts, changes status or is dropped, edit its row here and the plan's status line in the same change.

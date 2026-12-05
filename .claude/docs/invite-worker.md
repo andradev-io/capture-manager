@@ -77,4 +77,6 @@ A viewer who joins when `maxViewers` are already allowed gets `error share-full`
 ## Known limits
 - An active operator can serve a page that steals the fragment and then man-in-the-middles the DTLS (documented in the design; not defended in v1).
 - No TURN: viewers behind networks that block direct UDP show "could not connect".
-- A viewer socket that connects and never joins is bounded only by the idle close (75 s without a frame); there is no cap on such sockets per share.
+- A viewer socket that connects and never joins is closed after 10 s (`JOIN_DEADLINE_MS`), and at most 20 such sockets per share are accepted (`MAX_UNJOINED_PER_SHARE`).
+- The page's STUN server is `DEFAULT_STUN` from protocol.ts, fixed in code (no Worker variable).
+- Never deployed to Cloudflare; only run with `wrangler dev` and vitest. Open items for the whole feature: known-issues.md, Invite section.

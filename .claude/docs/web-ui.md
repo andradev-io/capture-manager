@@ -31,6 +31,8 @@ CaptureService.ProcessFrame ──IFrameTap.OnFrame(texture, w, h)──▶ Vide
 - Raw-vtable calls (`MediaFoundationNative`): `IMFTransform::ProcessOutput` (SharpDX does not copy the MFT-provided sample back) and `ICodecAPI::SetValue` (RCW marshaling fails from the encoder thread: E_NOINTERFACE). Vtable indices: ProcessOutput 25, ICodecAPI.SetValue 9. `MFShutdownObject` (`mf.dll`) unblocks the event loop on dispose.
 - `Direct3D11Helper.CreateDevice`: `BgraSupport | VideoSupport` and multithread protection (capture, converter and encoder threads share the device).
 
+Invite (share by link, WebRTC) does not use this page or `FocusBridgeService`: its viewers get the encoder's frames peer to peer and only `{show, paused}`; the bridge only raises `SharedViewStateChanged` for it. See invite.md and invite-worker.md.
+
 ## Bridge protocol (`FocusBridgeService`)
 The page connects to the host it was served from: `ws://` normally, `wss://` when the page came over HTTPS (a tunnel or reverse proxy in front, see remote-share-poc.md).
 

@@ -96,7 +96,7 @@ Scope decided by the owner: home and freelance use. Companies that block this ki
 and share its window in their meeting tool. The app must not try to get around a network block.
 
 ## What was built
-`.claude/scripts/remote-share-poc/webrtc/` (.NET 10, [SIPSorcery](https://github.com/sipsorcery-org/sipsorcery) 10.0.21, BSD-3-Clause):
+`.claude/scripts/remote-share-poc/webrtc/` (.NET 10, [SIPSorcery](https://github.com/sipsorcery-org/sipsorcery) 10.0.21, BSD-3-Clause plus a use restriction, see known-issues 21):
 - `Program.cs`: connects to the app's local WebSocket as one more viewer, takes the H.264 frames and re-sends
   them over WebRTC **without re-encoding** (`RTCPeerConnection.SendVideo`). It also serves, on loopback only,
   the viewer page and the hand-shake (`POST /offer`, `POST /answer`), behind the same secret link -> cookie and
@@ -174,4 +174,4 @@ Planned in [plans/remote-invite.md](../plans/remote-invite.md) (proposed, not de
    stop button, state visible in the status bar.
 5. Answer key-frame requests from the browser; a remote encoding profile (lower frame rate and bitrate).
 6. A policy switch to disable remote sharing for managed machines, and a LAN-only mode.
-7. SIPSorcery is BSD-3-Clause: add its notice to the app's third-party list when it ships.
+7. SIPSorcery: BSD-3-Clause plus an additional use restriction (see known-issues 21); notice in `THIRD-PARTY-NOTICES.md` (done 2026-12-05).

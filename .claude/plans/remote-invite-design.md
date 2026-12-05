@@ -1,7 +1,37 @@
 # Design: Invite (parts A, C, E, F of remote-invite.md)
 
-Status: **contracts landed 2026-12-04, implementation not started.** Plan and rules: [remote-invite.md](remote-invite.md).
+Status: **built 2026-12-05 on branch `feat/remote-invite`** (not merged, not released, Worker not deployed). Code wins where this
+design and the code differ; differences are listed under "As built". Plan and rules: [remote-invite.md](remote-invite.md).
+As-built docs: [docs/invite.md](../docs/invite.md) (app), [docs/invite-worker.md](../docs/invite-worker.md) (Worker, page, deploy).
 Out of this round: part B (remote encoder profile), TURN relay, real Cloudflare deployment, site text.
+
+## As built (2026-12-05)
+Deviations from the sections below, accepted at integration:
+- `IFocusBridge.SharedViewState` + event `SharedViewStateChanged` (raised before the `_started` check). `IVideoStream` got
+  `SetRemoteViewerCount` and `IsShowingPicture` (capture running and delivered a frame).
+- View state: `show = !paused && (focused || app is showing a picture || frame encoded < 700 ms ago)`. The extra term: keep-last /
+  fixed-window with a still window produce no frames and must not blank viewers.
+- `Microsoft.Extensions.DependencyInjection` (+ `.Abstractions`) raised 9.0.0 -> 10.0.11: SIPSorcery 10.0.21 needs it.
+- Offers wait (<= 2.5 s) for gathering complete and, with STUN configured, a server-reflexive candidate; late candidates are
+  appended to the SDP; IPv6 link-local and unique-local candidates dropped. Reason: SIPSorcery reports srflx after
+  `setLocalDescription` on every peer but the first and leaves it out of the local description.
+- A watcher whose connection is lost is reported to the service with `failed{viewerId}` and raised through `ViewerConnectFailed`
+  with `Status = Watching` (never-connected viewers: `Status = Connecting`). Peer `disconnected` is tolerated 5 s.
+- Reconnect stops at once (`ServiceLost`) on HTTP 404 / 401 or `error not-found|unauthorized|ended|expired` instead of `ready`
+  (Worker restarted: rooms are memory only). Policy is re-checked on every join (turned on while live -> share ends `DisabledByPolicy`).
+- Worker, local to `src/room/share.ts` (not in protocol.ts): a viewer socket must send `join` within 10 s of `hello`
+  (`JOIN_DEADLINE_MS`, close 4010) and at most 20 sockets per share may be connected without having joined (`MAX_UNJOINED_PER_SHARE`,
+  then `waiting-full`, 4009). Per-address join limit checked before the per-share budget. A join when `maxViewers` are already
+  seated gets `share-full` (4009) without reaching the presenter.
+- Worker env `TIMEOUT_SCALE` multiplies every timeout (tests use 0.05; not set in `wrangler.toml`). `.npmrc` `legacy-peer-deps=true`.
+- Page statistics line behind `?debug=1` (not `?stats=1`). Page STUN is `DEFAULT_STUN`, fixed in code (app's is configurable).
+- `SEAL_TEST_VECTOR` offer case corrected: plaintext is 17 characters with a literal backslash-r backslash-n; sealed value changed.
+- Oversize frame = `too-large` (close 4001), not `bad-message`.
+- UI: Invite button in the status bar, owned `Invite` window (link, Copy, time left, viewer list), separate top-level `Join request`
+  prompt, tray items; DEBUG-only `FakeRemoteShareService` behind `CAPTURE_MANAGER_FAKE_INVITE=1`. `Startup.cs` calls `AddRemoteShare()`.
+- Tested live on one machine only (local `wrangler dev`, real app, headless Edge): Allow to picture about 0.9 s, 80 to 84 frames/s,
+  Stop to viewer "ended" 0.15 s. Not tested: another network, blocked UDP, the HKLM policy live, phones, Firefox, Safari, a
+  deployed Worker.
 
 ## Components
 | Component | Where | Role |
@@ -82,6 +112,7 @@ nonce, 16-byte tag, AAD = UTF-8(`{purpose}\n{code}\n{viewerId}`), output base64u
 (`{"name"}`), `offer`, `answer` (`{"sdp"}`); plaintext UTF-8 JSON, unknown fields ignored. Test vector (both sides unit-test it):
 secret bytes 00..1f, code bytes a0..af = `oKGio6SlpqeoqaqrrK2urw`, viewerId bytes 10..1f = `EBESExQVFhcYGRobHB0eHw`, nonce c0..cb,
 key `e0c1fb47...503e3e10`; join `{"name":"Ana"}` -> `wMHCw8TFxsfIycrLRHcEjlJWTkYtQ2NtIajKkqIhcgQKP30mu8DG3RJN`.
+Offer case (17-character plaintext with literal backslash escapes): see protocol.ts.
 
 **HTTP routes** (Worker). Every response: `Cache-Control: no-store`, `Referrer-Policy: no-referrer`, `X-Content-Type-Options: nosniff`.
 | Route | Rules | Result |
@@ -101,10 +132,11 @@ Errors: JSON `{error: ErrorCode}`. Anything else 404.
 **Data channel** `state` (app -> page): `{"show":bool,"paused":bool}` only.
 **Viewer state machine in DO**: `connected-socket -> waiting (join) -> allowed (decision) -> offered (offer) -> answered (answer)`;
 `denied/removed/left` terminal. Offer accepted only in `allowed`; answer only in `offered`; second join/answer = `bad-message`.
+No `join` within 10 s of `hello` -> close 4010; at most 20 unjoined sockets per share; join with `maxViewers` seated -> `share-full`.
 **Error codes**: bad-request, forbidden, unauthorized, not-found, ended, expired, too-large, unsupported-media, rate-limited,
 waiting-full, share-full, bad-message, not-allowed, unknown-viewer, approval-timeout, presenter-offline, invalid-link.
-**Close codes**: 1000 normal, 4000 ended/expired/replaced, 4001 bad message, 4003 denied/removed/invalid-link, 4004 not found,
-4008 rate limited, 4009 waiting full, 4010 timeout.
+**Close codes**: 1000 normal, 4000 ended/expired/replaced, 4001 bad message / too large, 4003 denied/removed/invalid-link,
+4004 not found, 4008 rate limited, 4009 waiting full / share full / too many unjoined sockets, 4010 timeout (idle, join, approval).
 **Limits**: name 40 chars; WS frame 64 KiB; sealed join 512 chars; sealed SDP 48 KiB; maxViewers 1..10 (default 5); lifetime
 300..28800 s (default 7200); waiting 10/share; joins 30/min/share and 6/min/address/share (address hashed with a per-share random
 salt, memory only).
@@ -132,7 +164,7 @@ after allow 15 s; answer after offer 30 s; connect 10 s (app and page); ping eve
 | `src/Remote/invite-worker/**` (except `src/protocol.ts` changes: architect sign-off) | WP-A |
 | `.github/workflows/ci.yml` (job: Node 22, `npm ci && npm test` in `src/Remote/invite-worker`) | orchestrator at integration |
 | `.sln` | nobody (no new .NET project) |
-| Docs: `.claude/docs/architecture-map.md`, `web-ui.md`, `decisions.md`, `known-issues.md`, `README.md` + `README.pt-BR.md` (admin policy, IP note), `docs/README` index, roadmap, third-party notice (new `THIRD-PARTY-NOTICES.md`, SIPSorcery BSD-3) | orchestrator at integration, from each WP's notes. New doc `.claude/docs/invite.md`: WP-B writes app side, WP-A appends a Worker section in its own file `.claude/docs/invite-worker.md` |
+| Docs: `.claude/docs/architecture-map.md`, `web-ui.md`, `decisions.md`, `known-issues.md`, `README.md` + `README.pt-BR.md` (admin policy, IP note), `docs/README` index, roadmap, third-party notice (new `THIRD-PARTY-NOTICES.md`, SIPSorcery: BSD-3 plus a use restriction, known-issues 21) | orchestrator at integration, from each WP's notes. New doc `.claude/docs/invite.md`: WP-B writes app side, WP-A appends a Worker section in its own file `.claude/docs/invite-worker.md` |
 
 ## Work packages
 

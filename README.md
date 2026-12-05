@@ -58,6 +58,14 @@ Open `http://127.0.0.1:47800/` in Chrome or Edge (use `127.0.0.1`, not `localhos
 
 ![The web viewer page follows the focused picked window](docs/images/web.en.gif)
 
+### Invite (preview, not in a release yet)
+
+Being built; not part of v2.0.0 or any release. Press **Invite** to get a link; people who open it type a name and ask to join, and you **Allow** or **Deny** each one in the app. Approved viewers see in their browser what the app shows (blank while paused), sent directly from your computer to theirs, encrypted (WebRTC). Nothing listens or connects until you press Invite, and **Stop sharing** ends every viewer and the link.
+
+- A direct connection means you and each approved viewer see each other's public IP address.
+- It needs a small hand-shake service that passes the connection set-up between the app and the browser (never the picture). That service is not deployed yet, so Invite says it is not set up.
+- Administrators can remove the feature: registry `HKLM\SOFTWARE\Policies\Codescovery\CaptureManager`, DWORD `DisableInvite` = `1`.
+
 ## Privacy
 
 - Only windows you picked are ever captured, and only while they have focus (or while you chose to keep one visible).

@@ -1,6 +1,15 @@
 # Plan: Invite (watch my window by link)
 
-Status: **proposed, nothing started** (written 2026-12-04). Listed in [docs/roadmap.md](../docs/roadmap.md).
+Status: **built 2026-12-05 on branch `feat/remote-invite`: not merged, not released, hand-shake service not deployed** (plan
+written 2026-12-04). Listed in [docs/roadmap.md](../docs/roadmap.md).
+- Done: A (sender in the app), C (hand-shake Worker, runs locally with `wrangler dev`), E (WPF UI), F (viewer page), the
+  "could not connect" message (part D's first-version item), the policy switch, key-frame requests through `RequestLimiter`.
+- Not done: B (remote encoding profile), D relay (TURN), deployment on the owner's Cloudflare account and domain, phase 0 checks on
+  more networks and devices, trial with real people (phase 6), site text.
+- Tested on one machine only (local Worker, real app, headless Edge). Until the Worker is deployed and the app gets its address, the
+  feature says "not set up" (default service URL is a `.invalid` placeholder).
+- As built: [docs/invite.md](../docs/invite.md), [docs/invite-worker.md](../docs/invite-worker.md); deviations from the design in
+  [remote-invite-design.md](remote-invite-design.md) "As built".
 Evidence it rests on: [docs/remote-share-poc.md](../docs/remote-share-poc.md) (second proof, WebRTC).
 Design, wire protocol and work packages for parts A, C, E, F: [remote-invite-design.md](remote-invite-design.md) (2026-12-04).
 
@@ -42,7 +51,7 @@ the viewer's browser, encrypted end to end (WebRTC, DTLS-SRTP).
   as in the proof. `FocusBridgeService` is not touched by remote viewers and stays loopback-only.
 - State for the data channel comes from the same source the bridge uses for focus and pause, reduced to
   `{show, paused}`.
-- Library: SIPSorcery (BSD-3-Clause), as in the proof. Its notice goes in the third-party list.
+- Library: SIPSorcery, as in the proof. Licence: BSD-3-Clause plus an additional use restriction (found 2026-12-05 in the package's `LICENSE.md`; known-issues 21). Notice in `THIRD-PARTY-NOTICES.md`.
 - Key frames: answer the browser's request (PLI / FIR) by calling `RequestKeyFrame`, through `RequestLimiter`
   (at most 1 per second, as local viewers already have).
 - Viewer limit: 5 (estimate; each viewer is one more upload from the presenter's line).
