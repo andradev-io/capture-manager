@@ -2,6 +2,7 @@
 
 Status: **proposed, nothing started** (written 2026-12-04). Listed in [docs/roadmap.md](../docs/roadmap.md).
 Evidence it rests on: [docs/remote-share-poc.md](../docs/remote-share-poc.md) (second proof, WebRTC).
+Design, wire protocol and work packages for parts A, C, E, F: [remote-invite-design.md](remote-invite-design.md) (2026-12-04).
 
 Asked by the owner: an easy way to "invite people to watch what you are streaming" with a link, without a
 meeting tool in the middle. For home and freelance use. Companies install the app and share its window in the
