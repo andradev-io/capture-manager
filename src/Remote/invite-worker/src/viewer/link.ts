@@ -13,11 +13,11 @@ export function readInviteLink(pathname: string, hash: string): InviteLink | nul
   return { code, secret };
 }
 
-const CONTROL_CHARACTERS = /\p{Cc}/u;
+// Control, bidi-control and zero-width characters. The app strips the same set, so both sides agree on what is left.
+const INVISIBLE_CHARACTERS = /[\p{Cc}‪-‮⁦-⁩‎‏؜​-‍⁠﻿]/gu;
 
-/** The name the presenter will see: trimmed, 1..maxChars, no control characters. Null when not acceptable. */
+/** The name the presenter will see: invisible characters stripped, trimmed, 1..maxChars. Null when nothing readable is left. */
 export function cleanName(input: string, maxChars: number): string | null {
-  const name = input.trim();
-  if (name === '' || name.length > maxChars || CONTROL_CHARACTERS.test(name)) return null;
-  return name;
+  const name = input.replace(INVISIBLE_CHARACTERS, '').trim();
+  return name === '' || name.length > maxChars ? null : name;
 }

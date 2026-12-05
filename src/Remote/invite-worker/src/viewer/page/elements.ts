@@ -8,6 +8,8 @@ export interface PageElements {
   nameError: HTMLElement;
   submit: HTMLButtonElement;
   stats: HTMLElement;
+  notice: HTMLElement;
+  retry: HTMLButtonElement;
 }
 
 export function readElements(): PageElements {
@@ -21,6 +23,8 @@ export function readElements(): PageElements {
     nameError: byId('name-error', HTMLElement),
     submit: byId('submit', HTMLButtonElement),
     stats: byId('stats', HTMLElement),
+    notice: byId('notice', HTMLElement),
+    retry: byId('retry', HTMLButtonElement),
   };
 }
 

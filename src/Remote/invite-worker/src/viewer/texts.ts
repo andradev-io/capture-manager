@@ -28,8 +28,11 @@ const REASON_TEXTS: Partial<Record<ViewReason, ViewText>> = {
   'presenter-offline': { title: 'The presenter is offline', body: 'Their app lost its connection. Try again in a moment.' },
   'approval-timeout': { title: 'No answer yet', body: 'The presenter did not answer in time. Reload the page to ask again.' },
   'connection-lost': { title: 'Connection to the service lost', body: 'Reload the page to try again.' },
-  'dropped': { title: 'Connection lost', body: 'The connection to the presenter dropped. Reload the page to join again.' },
+  'dropped': { title: 'Connection lost', body: 'The connection to the presenter dropped. Ask to join again.' },
 };
+
+export const SERVICE_LOST_NOTICE = 'Connection to the share service lost';
+export const RETRY_LABEL = 'Ask to join again';
 
 export function textFor(view: ViewName, reason?: ViewReason): ViewText {
   return (reason && REASON_TEXTS[reason]) || VIEW_TEXTS[view];

@@ -106,6 +106,14 @@ input {
 
 input[aria-invalid="true"] { border-color: var(--danger); }
 
+.notice {
+  max-width: 100%;
+  border: 1px solid var(--danger);
+  color: var(--ink);
+}
+
+#retry { margin-top: 16px; }
+
 .error {
   min-height: 1.5em;
   margin: 8px 0 8px;
