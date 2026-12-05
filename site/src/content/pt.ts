@@ -12,6 +12,7 @@ export const pt: Content = {
     how: 'Como funciona',
     features: 'Recursos',
     viewer: 'Viewer web',
+    invite: 'Invite',
     privacy: 'Privacidade',
     install: 'Instalar',
     github: 'Capture Manager no GitHub',
@@ -170,6 +171,25 @@ export const pt: Content = {
       { label: 'Janela 4K', value: '19 ms' },
       { label: 'Taxa de quadros', value: '82 a 84 fps' },
     ],
+  },
+  invite: {
+    title: 'Invite: compartilhar por link',
+    lede: 'Clique em Invite para gerar um link. Cada pessoa que abre o link digita um nome, e você permite ou nega a entrada no aplicativo. Quem for aprovado vê no navegador o que o aplicativo mostra, em branco durante a pausa.',
+    previewLabel: 'Prévia',
+    previewTitle: 'Não está na versão atual',
+    previewBody:
+      'A versão 2.0.0 não tem o Invite. Ele ainda está em construção e precisa de um pequeno serviço de handshake que ainda não foi publicado, então não há nada para baixar ou experimentar hoje.',
+    bullets: [
+      'A imagem vai diretamente do seu computador para o do espectador, criptografada (WebRTC).',
+      'Nada escuta nem se conecta antes de você clicar em Invite.',
+      'Stop sharing encerra todos os espectadores e o link.',
+      'Sem áudio, chat, contas nem gravação.',
+      'Na conexão direta, você e cada espectador aprovado veem o endereço IP público um do outro.',
+    ],
+    licenceTitle: 'Aviso de licença',
+    licenceBody:
+      'O Invite usa a biblioteca SIPSorcery. A licença dela é BSD-3-Clause com uma restrição adicional sobre uso, modificação e distribuição em uma região específica, que o restante do Capture Manager não tem. Vale para quem usa ou redistribui uma versão que contém o Invite.',
+    licenceLink: 'Leia o texto completo em THIRD-PARTY-NOTICES.md',
   },
   privacy: {
     title: 'O que ele nunca faz',

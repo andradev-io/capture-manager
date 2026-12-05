@@ -2,7 +2,7 @@ import { existsSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import { CONTENT, LINKS, REPO, detectLanguage, isLanguage } from './index'
+import { CONTENT, LINKS, RELEASE, REPO, detectLanguage, isLanguage } from './index'
 import type { Content } from './types'
 
 const media = resolve(dirname(fileURLToPath(import.meta.url)), '../../../docs/images')
@@ -52,10 +52,42 @@ describe('content', () => {
   })
 
   it('links are https and point at the repository', () => {
-    for (const link of [LINKS.installer, LINKS.portable, LINKS.releases, LINKS.issues, LINKS.license]) {
+    for (const link of [LINKS.installer, LINKS.portable, LINKS.releases, LINKS.issues, LINKS.license, LINKS.thirdPartyNotices]) {
       expect(link.startsWith(`${REPO}/`)).toBe(true)
       expect(link.startsWith('https://')).toBe(true)
     }
+  })
+
+  it('Invite is marked as a preview that is not in the current release, in both languages', () => {
+    for (const content of Object.values(CONTENT)) {
+      const { previewLabel, previewTitle, previewBody } = content.invite
+      expect(previewLabel.length).toBeGreaterThan(0)
+      expect(previewTitle.length).toBeGreaterThan(0)
+      expect(previewBody).toContain(RELEASE)
+    }
+  })
+
+  it('Invite offers no download and no call to action', () => {
+    for (const content of Object.values(CONTENT)) {
+      const text = JSON.stringify(content.invite).toLowerCase()
+      expect(text).not.toMatch(/https?:|\binstall|\binstale|\bbaixe|\bdownload the|\bget it/)
+    }
+  })
+
+  it('the Invite licence notice states the facts without quoting or judging the clause', () => {
+    expect(LINKS.thirdPartyNotices.endsWith('/THIRD-PARTY-NOTICES.md')).toBe(true)
+    for (const content of Object.values(CONTENT)) {
+      const notice = `${content.invite.licenceBody} ${content.invite.licenceLink}`
+      expect(notice).toContain('SIPSorcery')
+      expect(notice).toContain('BSD-3-Clause')
+      expect(notice).toContain('THIRD-PARTY-NOTICES.md')
+      expect(JSON.stringify(content)).not.toMatch(/apartheid|Israel|Palestin|BDS|boycott/i)
+    }
+  })
+
+  it('Invite tells that viewers and presenter see each other’s public IP address', () => {
+    expect(CONTENT.en.invite.bullets.join(' ')).toMatch(/public IP address/)
+    expect(CONTENT.pt.invite.bullets.join(' ')).toMatch(/IP público/)
   })
 
   it('detects Portuguese browsers, defaults to English', () => {

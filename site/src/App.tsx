@@ -7,12 +7,13 @@ import { Features } from './components/sections/Features'
 import { Hero } from './components/sections/Hero'
 import { How } from './components/sections/How'
 import { Install } from './components/sections/Install'
+import { Invite } from './components/sections/Invite'
 import { Privacy } from './components/sections/Privacy'
 import { States } from './components/sections/States'
 import { Tour } from './components/sections/Tour'
 import { WebViewer } from './components/sections/WebViewer'
 
-/** Single-page product site: working demonstration, how it works, features, web viewer, privacy, install. */
+/** Single-page product site: working demonstration, how it works, features, web viewer, Invite preview, privacy, install. */
 export default function App() {
   return (
     <Box sx={{ minHeight: '100dvh', display: 'flex', flexDirection: 'column' }}>
@@ -24,6 +25,7 @@ export default function App() {
         <Features />
         <Tour />
         <WebViewer />
+        <Invite />
         <Privacy />
         <Install />
         <Faq />

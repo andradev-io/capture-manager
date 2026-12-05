@@ -11,6 +11,7 @@ export const en: Content = {
     how: 'How it works',
     features: 'Features',
     viewer: 'Web viewer',
+    invite: 'Invite',
     privacy: 'Privacy',
     install: 'Install',
     github: 'Capture Manager on GitHub',
@@ -169,6 +170,25 @@ export const en: Content = {
       { label: '4K window', value: '19 ms' },
       { label: 'Frame rate', value: '82 to 84 fps' },
     ],
+  },
+  invite: {
+    title: 'Invite: share by link',
+    lede: 'Press Invite to get a link. Each person who opens it types a name, and you allow or deny them in the app. Approved viewers see in their browser what the app shows, blank while it is paused.',
+    previewLabel: 'Preview',
+    previewTitle: 'Not in the current release',
+    previewBody:
+      'Version 2.0.0 does not have Invite. It is still being built, and it needs a small hand-shake service that is not deployed yet, so there is nothing to download or try today.',
+    bullets: [
+      'The picture goes directly from your computer to the viewer\u2019s, encrypted (WebRTC).',
+      'Nothing listens or connects until you press Invite.',
+      'Stop sharing ends every viewer and the link.',
+      'No audio, chat, accounts or recording.',
+      'With a direct connection, you and each approved viewer see each other\u2019s public IP address.',
+    ],
+    licenceTitle: 'Licence notice',
+    licenceBody:
+      'Invite uses the SIPSorcery library. Its licence is BSD-3-Clause plus an additional restriction on use, modification and distribution in a named region, which the rest of Capture Manager does not have. It applies to anyone who uses or redistributes a build that contains Invite.',
+    licenceLink: 'Read the full text in THIRD-PARTY-NOTICES.md',
   },
   privacy: {
     title: 'What it never does',

@@ -28,6 +28,7 @@ export interface Content {
     how: string
     features: string
     viewer: string
+    invite: string
     privacy: string
     install: string
     github: string
@@ -69,6 +70,18 @@ export interface Content {
     measuredNote: string
     columns: [string, string]
     rows: { label: string; value: string }[]
+  }
+  /** Preview of a feature that is not in the current release: what it is, why it cannot be tried, the licence notice. */
+  invite: {
+    title: string
+    lede: string
+    previewLabel: string
+    previewTitle: string
+    previewBody: string
+    bullets: string[]
+    licenceTitle: string
+    licenceBody: string
+    licenceLink: string
   }
   /** `never` is the word every item title continues from ("Never" + "captures a window..."). */
   privacy: { title: string; lede: string; never: string; items: Item[] }
