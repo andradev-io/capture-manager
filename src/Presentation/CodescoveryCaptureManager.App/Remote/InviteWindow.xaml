@@ -86,7 +86,7 @@
                 <TextBlock Text="People" Style="{StaticResource SectionText}" Margin="0,18,0,8" />
                 <TextBlock Name="NoViewersText" Style="{StaticResource MutedText}" Text="Nobody has asked to join yet."
                            AutomationProperties.AutomationId="InviteNoViewers" />
-                <ItemsControl Name="ViewerList" AutomationProperties.AutomationId="InviteViewerList"
+                <ItemsControl Name="ViewerList" Focusable="True" AutomationProperties.AutomationId="InviteViewerList"
                               AutomationProperties.Name="People">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
@@ -110,6 +110,8 @@
                                                    AutomationProperties.AutomationId="ViewerName" />
                                         <TextBlock Text="{Binding StatusText}" Style="{StaticResource MutedText}"
                                                    AutomationProperties.AutomationId="ViewerStatus" />
+                                        <TextBlock Text="{Binding AskedText}" Style="{StaticResource MutedText}"
+                                                   AutomationProperties.AutomationId="ViewerAsked" />
                                         <TextBlock Text="{Binding ReasonText}" Style="{StaticResource MutedText}"
                                                    Foreground="{StaticResource WarningBrush}"
                                                    Visibility="{Binding ShowFullReason, Converter={StaticResource BoolToVisibility}}"

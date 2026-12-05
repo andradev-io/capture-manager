@@ -72,7 +72,7 @@ namespace CodescoveryCaptureManager.App.Windows
             InitializeComponent();
             if (remoteShare != null)
             {
-                Invite = new InviteController(remoteShare, Dispatcher);
+                Invite = new InviteController(remoteShare, Dispatcher, () => new WindowInteropHelper(this).Handle);
                 Invite.Updated += UpdateInviteStatus;
             }
             UpdateInviteStatus();

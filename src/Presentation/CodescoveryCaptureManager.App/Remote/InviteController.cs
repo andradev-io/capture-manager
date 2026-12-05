@@ -11,9 +11,14 @@ using CodescoveryCaptureManager.Domain.Remote;
 
 namespace CodescoveryCaptureManager.App.Remote
 {
-    /// <summary>One person in the Invite lists. Record equality lets the lists skip redraws when nothing changed.</summary>
-    internal sealed record ViewerRow(string Id, string Name, RemoteViewerStatus Status, bool IsFull)
+    /// <summary>One person in the Invite lists (a snapshot; <see cref="ViewerItem"/> shows it in place). Order = first seen.</summary>
+    internal sealed record ViewerRow(string Id, string Name, RemoteViewerStatus Status, bool IsFull, int Order, DateTimeOffset At)
     {
+        /// <summary>When the request arrived (local time), so two people with the same name can be told apart.</summary>
+        public string TimeText => At.ToLocalTime().ToString("HH:mm:ss");
+
+        public string AskedText => $"Asked at {TimeText}";
+
         public bool IsWaiting => Status == RemoteViewerStatus.Waiting;
 
         public bool IsAllowed => !IsWaiting;
@@ -36,7 +41,7 @@ namespace CodescoveryCaptureManager.App.Remote
         public string RemoveName => $"Remove {Name}";
 
         // What screen readers and UI Automation read for a list row (the default would print every field, id included).
-        public override string ToString() => $"{Name}, {StatusText}";
+        public override string ToString() => $"{Name}, {StatusText}, asked at {TimeText}";
 
         public string ReasonText => "Viewer limit reached. Remove a viewer first.";
     }
@@ -56,10 +61,15 @@ namespace CodescoveryCaptureManager.App.Remote
         private RemoteShareState _lastState = RemoteShareState.Off;
         private int _stopRequested;
         private bool _disposed;
+        private readonly Func<IntPtr> _anchorWindow;
+        private bool _wasLive;
         private JoinPromptWindow _prompt;
+        private readonly Dictionary<string, (int Order, DateTimeOffset At)> _seen = new();
+        private int _nextOrder;
 
-        public InviteController(IRemoteShareService service, Dispatcher dispatcher)
+        public InviteController(IRemoteShareService service, Dispatcher dispatcher, Func<IntPtr> anchorWindow = null)
         {
+            _anchorWindow = anchorWindow;
             _service = service ?? throw new ArgumentNullException(nameof(service));
             _dispatcher = dispatcher;
             _service.Changed += OnServiceChanged;
@@ -99,9 +109,12 @@ namespace CodescoveryCaptureManager.App.Remote
         public IReadOnlyList<ViewerRow> Rows()
         {
             var full = IsFull;
-            return _service.Viewers
-                .OrderBy(viewer => viewer.Since)
-                .Select(viewer => new ViewerRow(viewer.Id, Clean(viewer.Name), viewer.Status, full))
+            var viewers = _service.Viewers;
+            foreach (var viewer in viewers.Where(viewer => !_seen.ContainsKey(viewer.Id)))
+                _seen[viewer.Id] = (_nextOrder++, viewer.Since);
+            return viewers
+                .Select(viewer => new ViewerRow(viewer.Id, Clean(viewer.Name), viewer.Status, full, _seen[viewer.Id].Order, _seen[viewer.Id].At))
+                .OrderBy(row => row.Order)
                 .ToList();
         }
 
@@ -132,7 +145,8 @@ namespace CodescoveryCaptureManager.App.Remote
             try
             {
                 var result = await _service.StartAsync();
-                if (!result.Succeeded) StartError = DescribeStartError(result.Error);
+                if (result.Succeeded) _wasLive = true;
+                else StartError = DescribeStartError(result.Error);
             }
             catch (OperationCanceledException)
             {
@@ -205,23 +219,35 @@ namespace CodescoveryCaptureManager.App.Remote
         private void OnServiceChanged() => Marshal(() =>
         {
             var state = _service.State;
+            if (state is RemoteShareState.Live or RemoteShareState.Reconnecting) _wasLive = true;
             if (_lastState != RemoteShareState.Off && state == RemoteShareState.Off)
             {
                 Interlocked.Exchange(ref _stopRequested, 0);
-                Notice = DescribeEnd(_service.LastEndReason) ?? Notice;
+                // A failed start also ends in Off with an end reason: only a share that was live gets an "ended" notice.
+                if (_wasLive) Notice = DescribeEnd(_service.LastEndReason) ?? Notice;
+                _wasLive = false;
+                _seen.Clear();
+                _nextOrder = 0;
             }
             _lastState = state;
             Raise();
         });
 
-        private void OnJoinRequested(RemoteJoinRequest request) => Marshal(Raise);
+        private void OnJoinRequested(RemoteJoinRequest request) => Marshal(() =>
+        {
+            if (!_seen.ContainsKey(request.ViewerId)) _seen[request.ViewerId] = (_nextOrder++, request.RequestedAt);
+            Raise();
+        });
 
         private void OnViewerConnectFailed(RemoteViewer viewer)
         {
             var name = Clean(viewer.Name);
+            var wasWatching = viewer.Status == RemoteViewerStatus.Watching;
             Marshal(() =>
             {
-                Notice = $"{name} could not connect directly. Share this app's window in your meeting tool instead.";
+                Notice = wasWatching
+                    ? $"{name} lost the connection. They can ask to join again."
+                    : $"{name} could not connect directly. Share this app's window in your meeting tool instead.";
                 Raise();
             });
         }
@@ -250,7 +276,7 @@ namespace CodescoveryCaptureManager.App.Remote
                 _prompt?.Hide();
                 return;
             }
-            _prompt ??= new JoinPromptWindow(this);
+            _prompt ??= new JoinPromptWindow(this, _anchorWindow);
             _prompt.Show(waiting);
         }
 
@@ -268,7 +294,7 @@ namespace CodescoveryCaptureManager.App.Remote
         public static string DescribeEnd(RemoteShareEndReason reason) => reason switch
         {
             RemoteShareEndReason.Expired => "The link expired. Sharing by link stopped.",
-            RemoteShareEndReason.ServiceLost => "Lost the connection to the hand-shake service. Sharing by link stopped.",
+            RemoteShareEndReason.ServiceLost => "The hand-shake service restarted or went away. Sharing by link stopped. Start a new link.",
             RemoteShareEndReason.ServiceRefused => "The hand-shake service ended the link. Sharing by link stopped.",
             RemoteShareEndReason.DisabledByPolicy => "Invite was turned off by your administrator. Sharing by link stopped.",
             _ => null,
