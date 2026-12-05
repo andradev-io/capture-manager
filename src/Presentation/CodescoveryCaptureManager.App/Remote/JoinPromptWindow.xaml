@@ -23,6 +23,8 @@
                                 <StackPanel>
                                     <TextBlock Text="{Binding Name}" Style="{StaticResource SectionText}" TextTrimming="CharacterEllipsis"
                                                AutomationProperties.AutomationId="PromptName" />
+                                    <TextBlock Text="{Binding AskedText}" Style="{StaticResource MutedText}"
+                                               AutomationProperties.AutomationId="PromptAsked" />
                                     <TextBlock Text="{Binding ReasonText}" Style="{StaticResource MutedText}" Margin="0,4,0,0"
                                                Foreground="{StaticResource WarningBrush}"
                                                Visibility="{Binding ShowFullReason, Converter={StaticResource BoolToVisibility}}"

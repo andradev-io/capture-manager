@@ -1,8 +1,12 @@
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Media;
 using System.Windows.Threading;
 using CodescoveryCaptureManager.App.Helpers;
 using CodescoveryCaptureManager.Domain.Remote;
@@ -16,12 +20,13 @@ namespace CodescoveryCaptureManager.App.Remote
 
         private readonly InviteController _controller;
         private readonly DispatcherTimer _clock = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
-        private IReadOnlyList<ViewerRow> _rows = Array.Empty<ViewerRow>();
+        private readonly ObservableCollection<ViewerItem> _items = new();
 
         internal InviteWindow(InviteController controller)
         {
             InitializeComponent();
             _controller = controller;
+            ViewerList.ItemsSource = _items;
             _clock.Tick += (_, _) => ShowTimeLeft();
             _controller.Updated += Refresh;
             Closed += (_, _) =>
@@ -57,17 +62,46 @@ namespace CodescoveryCaptureManager.App.Remote
             StopButton.IsEnabled = state != RemoteShareState.Stopping;
 
             var rows = _controller.Rows();
-            if (!_rows.SequenceEqual(rows))
-            {
-                _rows = rows;
-                ViewerList.ItemsSource = rows;
-            }
+            var focusedId = FocusedRowId();
+            ViewerItem.Sync(_items, rows);
+            RestoreFocus(focusedId);
             NoViewersText.Visibility = VisibleWhen(rows.Count == 0);
             ViewerCountText.Text = info == null ? string.Empty : $"{_controller.WatchingCount} watching, limit {info.MaxViewers}";
 
             ShowTimeLeft();
             if (live) _clock.Start();
             else _clock.Stop();
+        }
+
+        // Rows are updated in place. If keyboard focus was on a row's button, keep it on that row's first usable button
+        // (a status change swaps Allow / Deny for Remove); when the row is gone, focus moves to the list itself.
+        private string FocusedRowId()
+        {
+            if (!ViewerList.IsKeyboardFocusWithin) return null;
+            return (Keyboard.FocusedElement as FrameworkElement)?.DataContext is ViewerItem item ? item.Id : null;
+        }
+
+        private void RestoreFocus(string rowId)
+        {
+            if (rowId == null) return;
+            Dispatcher.BeginInvoke(() =>
+            {
+                var item = _items.FirstOrDefault(candidate => candidate.Id == rowId);
+                var container = item == null ? null : ViewerList.ItemContainerGenerator.ContainerFromItem(item) as DependencyObject;
+                var button = container == null ? null : FindButtons(container).FirstOrDefault(candidate => candidate.IsVisible && candidate.IsEnabled);
+                if (button != null) button.Focus();
+                else ViewerList.Focus();
+            }, DispatcherPriority.Loaded);
+        }
+
+        private static IEnumerable<Button> FindButtons(DependencyObject parent)
+        {
+            for (var i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++)
+            {
+                var child = VisualTreeHelper.GetChild(parent, i);
+                if (child is Button button) yield return button;
+                foreach (var nested in FindButtons(child)) yield return nested;
+            }
         }
 
         private void ShowTimeLeft()
@@ -104,17 +138,17 @@ namespace CodescoveryCaptureManager.App.Remote
 
         private void Allow_OnClick(object sender, RoutedEventArgs e)
         {
-            if (((FrameworkElement)sender).DataContext is ViewerRow row) _controller.Allow(row.Id);
+            if (((FrameworkElement)sender).DataContext is ViewerItem row) _controller.Allow(row.Id);
         }
 
         private void Deny_OnClick(object sender, RoutedEventArgs e)
         {
-            if (((FrameworkElement)sender).DataContext is ViewerRow row) _controller.Deny(row.Id);
+            if (((FrameworkElement)sender).DataContext is ViewerItem row) _controller.Deny(row.Id);
         }
 
         private void Remove_OnClick(object sender, RoutedEventArgs e)
         {
-            if (((FrameworkElement)sender).DataContext is ViewerRow row) _controller.Remove(row.Id);
+            if (((FrameworkElement)sender).DataContext is ViewerItem row) _controller.Remove(row.Id);
         }
     }
 }
