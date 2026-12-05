@@ -1,0 +1,20 @@
+{
+  "name": "capture-manager-invite-worker",
+  "private": true,
+  "type": "module",
+  "description": "Hand-shake service and viewer page of the Capture Manager Invite feature",
+  "scripts": {
+    "build:viewer": "node scripts/build-viewer.mjs",
+    "dev": "npm run build:viewer && wrangler dev --ip 127.0.0.1 --port 8787",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.viewer.json",
+    "test": "npm run build:viewer && vitest run"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-pool-workers": "0.23.0",
+    "@cloudflare/workers-types": "5.20261203.1",
+    "esbuild": "0.28.2",
+    "typescript": "5.9.3",
+    "vitest": "4.1.12",
+    "wrangler": "4.171.0"
+  }
+}
