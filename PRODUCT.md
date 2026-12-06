@@ -9,7 +9,7 @@ web
 ## Stack
 
 - Web viewer (exists): React 18 + TypeScript + Vite in `src/Web/CodescoveryCaptureManager.Web`, built by the desktop app's build and served by the app itself at `http://127.0.0.1:47800/`.
-- Product site (`site/`): delegated to the agent, which chose React 19 + MUI 9 + Emotion + Vite 8, the stack of the sibling andradev.io tool sites whose theme the owner asked to keep. Published with GitHub Pages; planned address `cm.andradev.io` (`app.andradev.io/capture-manager` also named by the owner, not decided).
+- Product site (`site/`): delegated to the agent, which chose React 19 + MUI 9 + Emotion + Vite 8, the stack of the sibling andradev.io tool sites whose theme the owner asked to keep. Published with GitHub Pages; address `cm.site.andradev.io` (owner, live 2026-12-06).
 
 ## Users
 
