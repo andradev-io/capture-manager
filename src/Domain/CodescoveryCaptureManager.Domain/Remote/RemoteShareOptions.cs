@@ -9,9 +9,12 @@ namespace CodescoveryCaptureManager.Domain.Remote
     /// </summary>
     public sealed class RemoteShareOptions
     {
+        /// <summary>The owner's hand-shake service (src/Remote/invite-worker, deployed by the "deploy invite worker" workflow).</summary>
+        public const string DefaultServiceUrl = "https://cm.wk.andradev.io/";
+
         /// <summary>
-        /// PLACEHOLDER: the production hand-shake service is not deployed. The .invalid TLD never resolves, so
-        /// nothing is called by accident; StartAsync reports ServiceNotConfigured while this is the address.
+        /// Stands for "no service": used when <see cref="ServiceUrlVariable"/> is set to something that is not a URL.
+        /// The .invalid TLD never resolves, so nothing is called by accident; StartAsync reports ServiceNotConfigured.
         /// </summary>
         public const string PlaceholderServiceUrl = "https://invite.capture-manager.invalid/";
 
@@ -31,7 +34,7 @@ namespace CodescoveryCaptureManager.Domain.Remote
         public const int MinLinkLifetimeMinutes = 5;
         public const int MaxLinkLifetimeMinutes = 480;
 
-        public Uri ServiceUrl { get; set; } = new Uri(PlaceholderServiceUrl);
+        public Uri ServiceUrl { get; set; } = new Uri(DefaultServiceUrl);
 
         public IReadOnlyList<string> StunServers { get; set; } = new[] { DefaultStunServer };
 
@@ -54,7 +57,8 @@ namespace CodescoveryCaptureManager.Domain.Remote
         public TimeSpan PingInterval { get; set; } = TimeSpan.FromSeconds(25);
 
         /// <summary>
-        /// Service URL from <see cref="ServiceUrlVariable"/> (placeholder when unset or not an absolute URL; https is
+        /// Service URL from <see cref="ServiceUrlVariable"/> (<see cref="DefaultServiceUrl"/> when unset or blank, the
+        /// placeholder when set but not an absolute URL, so a mistyped value never falls back to the public service; https is
         /// checked at StartAsync) and STUN servers from <see cref="StunServersVariable"/> (only <c>stun:</c> URLs; default Cloudflare).
         /// </summary>
         public static RemoteShareOptions FromEnvironment() => FromEnvironment(Environment.GetEnvironmentVariable);
@@ -64,7 +68,8 @@ namespace CodescoveryCaptureManager.Domain.Remote
             var options = new RemoteShareOptions();
 
             var url = variable(ServiceUrlVariable)?.Trim();
-            if (!string.IsNullOrEmpty(url) && Uri.TryCreate(url, UriKind.Absolute, out var serviceUrl)) options.ServiceUrl = serviceUrl;
+            if (!string.IsNullOrEmpty(url))
+                options.ServiceUrl = Uri.TryCreate(url, UriKind.Absolute, out var serviceUrl) ? serviceUrl : new Uri(PlaceholderServiceUrl);
 
             var stun = new List<string>();
             foreach (var part in (variable(StunServersVariable) ?? string.Empty).Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))

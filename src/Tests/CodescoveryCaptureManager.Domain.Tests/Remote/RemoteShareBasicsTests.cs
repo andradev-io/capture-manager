@@ -87,11 +87,12 @@ namespace CodescoveryCaptureManager.Domain.Tests.Remote
             => RemoteShareOptions.FromEnvironment(name => name == RemoteShareOptions.ServiceUrlVariable ? url : name == RemoteShareOptions.StunServersVariable ? stun : null);
 
         [Fact]
-        public void FromEnvironment_Unset_UsesPlaceholderAndCloudflareStun()
+        public void FromEnvironment_Unset_UsesTheOwnersServiceAndCloudflareStun()
         {
             var options = From();
 
-            Assert.Equal(new Uri(RemoteShareOptions.PlaceholderServiceUrl), options.ServiceUrl);
+            Assert.Equal(new Uri("https://cm.wk.andradev.io/"), options.ServiceUrl);
+            Assert.True(InviteServiceAddress.IsUsable(options.ServiceUrl));
             Assert.Equal(new[] { RemoteShareOptions.DefaultStunServer }, options.StunServers);
         }
 
@@ -100,7 +101,11 @@ namespace CodescoveryCaptureManager.Domain.Tests.Remote
             => Assert.Equal(new Uri("http://127.0.0.1:8787"), From(" http://127.0.0.1:8787 ").ServiceUrl);
 
         [Fact]
-        public void FromEnvironment_NotAUrl_KeepsPlaceholder()
+        public void FromEnvironment_Blank_UsesTheOwnersService()
+            => Assert.Equal(new Uri(RemoteShareOptions.DefaultServiceUrl), From("   ").ServiceUrl);
+
+        [Fact]
+        public void FromEnvironment_NotAUrl_IsThePlaceholder()
             => Assert.Equal(new Uri(RemoteShareOptions.PlaceholderServiceUrl), From("not a url").ServiceUrl);
 
         [Fact]

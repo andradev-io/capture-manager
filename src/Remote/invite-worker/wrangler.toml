@@ -2,6 +2,13 @@ name = "capture-manager-invite"
 main = "src/index.ts"
 compatibility_date = "2026-08-01"
 
+# One public address: the owner's host. The Cloudflare zone andradev.io must be on the account that deploys;
+# the deploy creates the DNS record and the certificate. The workers.dev address is turned off.
+workers_dev = false
+routes = [
+  { pattern = "cm.wk.andradev.io", custom_domain = true }
+]
+
 # The hand-shake service never logs payloads, addresses or codes; dashboards and tail stay empty on purpose.
 [observability]
 enabled = false
