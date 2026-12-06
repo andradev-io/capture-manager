@@ -1,6 +1,6 @@
 # Plan: Invite (watch my window by link)
 
-Status: **built 2026-12-05, merged to `main`, not released; hand-shake Worker deployed once at `workers.dev`, host `cm.wk.andradev.io` configured but not deployed yet** (plan
+Status: **built 2026-12-05, merged to `main`, not released; hand-shake Worker live at `cm.wk.andradev.io` since 2026-12-05, no share run through it yet** (plan
 written 2026-12-04). Listed in [docs/roadmap.md](../docs/roadmap.md).
 - Done: A (sender in the app), C (hand-shake Worker, runs locally with `wrangler dev`), E (WPF UI), F (viewer page), the
   "could not connect" message (part D's first-version item), the policy switch, key-frame requests through `RequestLimiter`.
