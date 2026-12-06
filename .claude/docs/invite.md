@@ -38,7 +38,7 @@ Reconnect: socket lost -> Reconnecting (watchers keep watching; `Allow`/`Deny` r
 |---|---|---|
 | Viewer limit | `AppSettings.InviteViewerLimit` | 5, clamped 1..10 (also by the service's answer) |
 | Link lifetime | `AppSettings.InviteLinkLifetimeMinutes` | 120, clamped 5..480 |
-| Service URL | `CAPTURE_MANAGER_INVITE_URL` | placeholder `https://invite.capture-manager.invalid/` -> `ServiceNotConfigured`. https required, http only on loopback; no query, fragment or user info; `.invalid` hosts refused |
+| Service URL | `CAPTURE_MANAGER_INVITE_URL` | unset or blank: `https://cm.wk.andradev.io/` (`DefaultServiceUrl`, the owner's Worker). Set but not a URL: placeholder `https://invite.capture-manager.invalid/` -> `ServiceNotConfigured` (a mistyped value never falls back to the public service). https required, http only on loopback; no query, fragment or user info; `.invalid` hosts refused |
 | STUN | `CAPTURE_MANAGER_STUN` (comma list, only `stun:` kept) | `stun:stun.cloudflare.com:3478` |
 | Policy | HKLM `SOFTWARE\Policies\Codescovery\CaptureManager` DWORD `DisableInvite` = 1 | `IsAvailable` false, `StartAsync` -> `DisabledByPolicy`; while live re-read on every join and every 60 s (`TimeProvider` timer): set -> share ends `DisabledByPolicy`. HKCU ignored |
 

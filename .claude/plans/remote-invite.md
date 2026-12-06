@@ -1,6 +1,6 @@
 # Plan: Invite (watch my window by link)
 
-Status: **built 2026-12-05 on branch `feat/remote-invite`: not merged, not released, hand-shake service not deployed** (plan
+Status: **built 2026-12-05, merged to `main`, not released; hand-shake Worker deployed once at `workers.dev`, host `cm.wk.andradev.io` configured but not deployed yet** (plan
 written 2026-12-04). Listed in [docs/roadmap.md](../docs/roadmap.md).
 - Done: A (sender in the app), C (hand-shake Worker, runs locally with `wrangler dev`), E (WPF UI), F (viewer page), the
   "could not connect" message (part D's first-version item), the policy switch, key-frame requests through `RequestLimiter`.
@@ -8,7 +8,7 @@ written 2026-12-04). Listed in [docs/roadmap.md](../docs/roadmap.md).
   more networks and devices, trial with real people (phase 6), site text.
 - Tested live on one machine only, through two fix rounds (last run 2026-12-05: local Worker, real app, headless Edge 158; results
   in docs/invite.md). Open findings: docs/known-issues.md, Invite section. Until the Worker is deployed and the app gets its
-  address, the feature says "not set up" (default service URL is a `.invalid` placeholder).
+  address, the feature says "not set up" (superseded 2026-12-05: the app defaults to `https://cm.wk.andradev.io/`).
 - SIPSorcery licence: decided 2026-12-05, kept and disclosed (README, release notes, `THIRD-PARTY-NOTICES.md`; decisions.md).
 - Needed from the owner: a Cloudflare account and DNS for the
   hand-shake service, the STUN server choice, tests from other networks and devices (another carrier, Android, office Wi-Fi, phones).
