@@ -1,6 +1,6 @@
 # Product site (`site/`)
 
-Public landing page for Capture Manager, published to GitHub Pages. Planned address: `https://cm.andradev.io/` (the owner also named `app.andradev.io/capture-manager` as a possibility; not decided).
+Public landing page for Capture Manager, published to GitHub Pages. Address chosen by the owner on 2026-12-06: `https://cm.site.andradev.io/` (first asked for `cm.andradev.io`, then changed). Not active yet: the host has no DNS record, so the site is still served at `https://andradev-io.github.io/capture-manager/`.
 
 ## Stack
 React 19 + MUI 9 + Emotion + Vite 8, TypeScript, no Tailwind. This is the "React/MUI+Emotion (Dev)" profile of the andradev.io design system, the same as the sibling sites `arcade.nvim.andradev.io` and `envmgr.cli.andradev.io`; the scaffolding (tsconfig, eslint, vite config, `main.tsx`, `CodeBlock`, `useClipboard`, the Pages workflow) was copied from the envmgr site. The owner delegated the stack choice; this one was taken because the requested visual identity is literally this theme file.
@@ -40,7 +40,7 @@ npm run preview
 
 One-time steps only the owner can do:
 1. Repository Settings > Pages > Source = **GitHub Actions**.
-2. For `cm.andradev.io`: a DNS `CNAME` record `cm` -> `codescovery.github.io` (or the new owner's `<org>.github.io` after a repository move), then set the custom domain in Settings > Pages. `site/public/CNAME` already carries `cm.andradev.io`; delete that file to use the default `github.io` address instead.
+2. For `cm.site.andradev.io`: a DNS `CNAME` record `cm.site` -> `andradev-io.github.io` in the `andradev.io` zone (owner, Cloudflare), then the custom domain on the repository's Pages settings (`gh api -X PUT repos/andradev-io/capture-manager/pages -f cname=cm.site.andradev.io`). Set the domain only after the record resolves: with the domain set, the `github.io` address redirects to it. With the Actions build type the setting decides the address; `site/public/CNAME` only mirrors it. `cm.andradev.io` already has a proxied Cloudflare record pointing at GitHub Pages (seen 2026-12-06, answers GitHub's 404); it was set on Pages for a few minutes on 2026-12-06 and removed.
 3. If the address ends up different, update `og:url`, `og:image` and the canonical link in `site/index.html`.
 
 ## Not verified
