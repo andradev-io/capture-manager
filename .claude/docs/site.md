@@ -1,6 +1,6 @@
 # Product site (`site/`)
 
-Public landing page for Capture Manager, published to GitHub Pages. Address chosen by the owner on 2026-12-06: `https://cm.site.andradev.io/` (first asked for `cm.andradev.io`, then changed). Not active yet: the host has no DNS record, so the site is still served at `https://andradev-io.github.io/capture-manager/`.
+Public landing page for Capture Manager, published to GitHub Pages. Address chosen by the owner on 2026-12-06: `https://cm.site.andradev.io/` (first asked for `cm.andradev.io`, then changed). Live since 2026-12-06: DNS record created by the owner (DNS only, not proxied), custom domain set on Pages, GitHub certificate issued in about a minute, HTTPS enforcement on. `https://andradev-io.github.io/capture-manager/` redirects there.
 
 ## Stack
 React 19 + MUI 9 + Emotion + Vite 8, TypeScript, no Tailwind. This is the "React/MUI+Emotion (Dev)" profile of the andradev.io design system, the same as the sibling sites `arcade.nvim.andradev.io` and `envmgr.cli.andradev.io`; the scaffolding (tsconfig, eslint, vite config, `main.tsx`, `CodeBlock`, `useClipboard`, the Pages workflow) was copied from the envmgr site. The owner delegated the stack choice; this one was taken because the requested visual identity is literally this theme file.
