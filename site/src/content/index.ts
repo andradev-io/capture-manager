@@ -6,7 +6,7 @@ import type { Content, Language } from './types'
 export type { Content, Language } from './types'
 
 /** The release the page announces; update it with each release. */
-export const RELEASE = '2.0.0'
+export const RELEASE = '1.0.0'
 
 export const REPO = 'https://github.com/andradev-io/capture-manager'
 export const OWNER_URL = 'https://andradev.io/'

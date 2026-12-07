@@ -178,7 +178,7 @@ export const pt: Content = {
     previewLabel: 'Prévia',
     previewTitle: 'Não está na versão atual',
     previewBody:
-      'A versão 2.0.0 não tem o Invite. Ele ainda está em construção e precisa de um pequeno serviço de handshake que ainda não foi publicado, então não há nada para baixar ou experimentar hoje.',
+      'O Invite não está em nenhuma versão publicada, e a v1.0.0, a primeira, ainda não saiu. Ele ainda está em construção e em testes, então não há nada para baixar ou experimentar hoje.',
     bullets: [
       'A imagem vai diretamente do seu computador para o do espectador, criptografada (WebRTC).',
       'Nada escuta nem se conecta antes de você clicar em Invite.',
@@ -214,7 +214,7 @@ export const pt: Content = {
       },
       {
         title: 'esconde a busca por atualizações',
-        body: 'Depois de iniciar, o aplicativo instalado pergunta ao GitHub se existe uma versão mais nova, e o GitHub vê o seu endereço IP. A versão depois da v2.0.0 traz uma opção em Settings para desligar isso.',
+        body: 'Depois de iniciar, o aplicativo instalado pergunta ao GitHub se existe uma versão mais nova, e o GitHub vê o seu endereço IP. A partir da v1.0.0, uma opção em Settings desliga isso.',
       },
     ],
   },

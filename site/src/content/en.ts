@@ -177,7 +177,7 @@ export const en: Content = {
     previewLabel: 'Preview',
     previewTitle: 'Not in the current release',
     previewBody:
-      'Version 2.0.0 does not have Invite. It is still being built, and it needs a small hand-shake service that is not deployed yet, so there is nothing to download or try today.',
+      'Invite is not in any published release, and v1.0.0, the first one, is not out yet. Invite is still being built and tested, so there is nothing to download or try today.',
     bullets: [
       'The picture goes directly from your computer to the viewer\u2019s, encrypted (WebRTC).',
       'Nothing listens or connects until you press Invite.',
@@ -213,7 +213,7 @@ export const en: Content = {
       },
       {
         title: 'hides its update check',
-        body: 'After it starts, the installed app asks GitHub whether a newer version exists, and GitHub sees your IP address. The version after v2.0.0 adds a switch in Settings to turn that off.',
+        body: 'After it starts, the installed app asks GitHub whether a newer version exists, and GitHub sees your IP address. From v1.0.0, a switch in Settings turns that off.',
       },
     ],
   },
