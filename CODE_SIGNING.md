@@ -2,15 +2,11 @@
 
 ## Status
 
-Releases up to and including v2.0.0 are not signed. Code signing is being set up and the signing service is not chosen yet (candidates: SignPath Foundation, Azure Artifact Signing); this page describes the policy that will apply once releases are signed.
+Releases up to and including v2.0.0 are not signed. Signing is being set up with a Certum Open Source Code Signing certificate, issued to the maintainer as an individual; the certificate is not issued yet, so no release is signed. This page describes the policy that will apply once releases are signed.
 
-## Attribution
+Signed files will show the publisher "Open Source Developer" followed by the maintainer's name.
 
-If the SignPath Foundation certificate is used, its terms require this line, and it will then appear here and on the project's home page:
-
-Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org)
-
-It is not yet true of any release.
+A later move to a SignPath Foundation certificate is possible; its terms would then require an attribution line on this page. It is not used today.
 
 ## Team roles
 
@@ -23,7 +19,7 @@ Outside contributions come by pull request and are reviewed by the maintainer be
 
 ## What gets signed
 
-Only binaries built by the public GitHub Actions release workflow ([`.github/workflows/release.yml`](.github/workflows/release.yml)) from this repository's source. Each release signing request is approved by hand.
+Only binaries built by the public GitHub Actions release workflow ([`.github/workflows/release.yml`](.github/workflows/release.yml)) from this repository's source, at the commit of the release tag. The signing key is kept by the certificate authority and can only be used from the maintainer's computer, so the workflow builds and the maintainer signs: [`packaging/sign-release.ps1`](packaging/sign-release.ps1) downloads the workflow's build, checks it comes from the tag's commit, signs, verifies the signatures and publishes the release. Each release is signed and approved by hand.
 
 ## Privacy policy
 
