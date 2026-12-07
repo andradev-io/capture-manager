@@ -50,9 +50,9 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  SETUP_ASSET: CodescoveryCaptureManager-win-Setup.exe
+  SETUP_ASSET: andradev-io.capture-manager-win-Setup.exe
   CHOCO_ID: capture-manager
-  WINGET_ID: andradev.CaptureManager
+  WINGET_ID: andradev-io.capture-manager
 
 jobs:
   prepare:
@@ -178,7 +178,7 @@ jobs:
           version: ${{ needs.prepare.outputs.version }}
           release-tag: ${{ needs.prepare.outputs.tag }}
           release-repository: ${{ github.repository }}
-          installers-regex: 'CodescoveryCaptureManager-win-Setup\.exe$'
+          installers-regex: 'andradev-io\.capture-manager-win-Setup\.exe$'
           fork-user: ${{ vars.WINGET_FORK_USER || github.repository_owner }}
           token: ${{ secrets.WINGET_TOKEN }}
 

@@ -9,7 +9,7 @@ permissions:
 
 env:
   REPO_URL: https://github.com/andradev-io/capture-manager
-  PACK_ID: CodescoveryCaptureManager
+  PACK_ID: andradev-io.capture-manager
   VPK_VERSION: 1.2.161
 
 jobs:
@@ -37,7 +37,7 @@ jobs:
 
       - name: Publish (self-contained, single file)
         run: >
-          dotnet publish src/Presentation/CodescoveryCaptureManager.App
+          dotnet publish src/Presentation/CaptureManager.App
           --configuration Release
           --runtime win-x64
           --self-contained true
@@ -79,10 +79,10 @@ jobs:
           --packVersion ${{ steps.version.outputs.value }}
           --packDir artifacts/publish
           --runtime win-x64
-          --mainExe CodescoveryCaptureManager.App.exe
-          --packTitle "Codescovery Capture Manager"
-          --packAuthors "Codescovery"
-          --icon src/Presentation/CodescoveryCaptureManager.App/Assets/icon.ico
+          --mainExe CaptureManager.exe
+          --packTitle "Capture Manager"
+          --packAuthors "andradev.io"
+          --icon src/Presentation/CaptureManager.App/Assets/icon.ico
 
       - name: Upload to GitHub release
         if: ${{ vars.LOCAL_SIGNING != 'true' }}

@@ -2,7 +2,7 @@ $ErrorActionPreference = 'Stop'
 
 # The Velopack installer is per-user: its uninstall entry is in HKCU of the
 # account that ran the install. Missing entry or Update.exe = already removed.
-$key = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\CodescoveryCaptureManager'
+$key = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\andradev-io.capture-manager'
 $updateExe = $null
 $entry = Get-ItemProperty -LiteralPath $key -ErrorAction SilentlyContinue
 if ($entry) {
@@ -23,7 +23,7 @@ if (-not $updateExe -or -not (Test-Path -LiteralPath $updateExe)) {
 
 $packageArgs = @{
   packageName    = $env:ChocolateyPackageName
-  softwareName   = 'Codescovery Capture Manager'
+  softwareName   = 'Capture Manager'
   fileType       = 'exe'
   file           = $updateExe
   silentArgs     = '--uninstall --silent'

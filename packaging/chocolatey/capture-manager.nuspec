@@ -10,10 +10,10 @@
     <packageSourceUrl>https://github.com/andradev-io/capture-manager/tree/main/packaging/chocolatey</packageSourceUrl>
     <docsUrl>https://github.com/andradev-io/capture-manager#readme</docsUrl>
     <bugTrackerUrl>https://github.com/andradev-io/capture-manager/issues</bugTrackerUrl>
-    <iconUrl>https://cdn.jsdelivr.net/gh/andradev-io/capture-manager@main/src/Presentation/CodescoveryCaptureManager.App/Assets/icon.png</iconUrl>
+    <iconUrl>https://cdn.jsdelivr.net/gh/andradev-io/capture-manager@main/src/Presentation/CaptureManager.App/Assets/icon.png</iconUrl>
     <licenseUrl>https://github.com/andradev-io/capture-manager/blob/main/LICENSE</licenseUrl>
     <requireLicenseAcceptance>false</requireLicenseAcceptance>
-    <copyright>Copyright (c) 2021 Codescovery</copyright>
+    <copyright>Copyright (c) 2021 Codescovery, 2026 Vinicius Andrade (andradev.io)</copyright>
     <releaseNotes>https://github.com/andradev-io/capture-manager/releases/tag/v__VERSION__</releaseNotes>
     <tags>capture-manager screen-sharing window-capture streaming obs teams privacy foss</tags>
     <summary>Share one window instead of your whole screen, and still switch between apps.</summary>
@@ -32,9 +32,9 @@ You pick the windows you are willing to show. Capture Manager displays, inside i
 
 ## Package notes
 
-- The installer is per-user: the app is installed to `%LocalAppData%\CodescoveryCaptureManager` of the account that runs Chocolatey. In Programs and Features it is listed as "Codescovery Capture Manager".
+- The installer is per-user: the app is installed to `%LocalAppData%\andradev-io.capture-manager` of the account that runs Chocolatey. In Programs and Features it is listed as "Capture Manager" (publisher andradev.io).
 - The app updates itself from GitHub releases. This package may lag behind until its next version is published.
-- Uninstalling leaves settings, profiles and logs in `%AppData%\CodescoveryCaptureManager`.
+- Uninstalling leaves settings, profiles and logs in `%AppData%\andradev-io.capture-manager`.
 - Requires Windows 10 version 2004 or later, 64-bit.
 ]]></description>
   </metadata>
