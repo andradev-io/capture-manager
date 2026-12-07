@@ -23,7 +23,7 @@ It is separate from `src/Web` (the viewer page the desktop app serves): differen
 - Language: `?lang=en|pt`, then the stored choice, then the browser language (Portuguese browsers get Portuguese). `<html lang>`, title and description follow.
 - Media comes from `docs/images` (the READMEs use the same files); `scripts/copy-media.mjs` copies it to `public/media` before `dev` and `build`. Each language uses its own GIF (captions are in the picture). Every GIF has a PNG of the same name: `Shot` serves it instead of the loop to visitors who prefer reduced motion, and every picture links to its file at full size. `app-live.png`, `app-standby.png`, `app-paused.png` are the app window alone; `picker.png`, `profile-save.png`, `app-clean-view.png`, `settings-general.png`, `settings-focus.png` come from the recorder's `tour` scene.
 - JetBrains Mono is self-hosted (`@fontsource-variable/jetbrains-mono`): the page makes no request to a font host.
-- **Update `RELEASE` in `src/content/index.ts` with each release.** Download buttons use `releases/latest/download/<asset>`, so they follow the newest release by themselves.
+- **Update `RELEASE` in `src/content/index.ts` with each release.** Download buttons use `releases/latest/download/<asset>`, so they follow the newest release by themselves. GitHub's "latest" ignores prereleases: while only release candidates (`v1.0.0-rcN`) exist the buttons are 404 (release-and-distribution.md "Release candidates"); do not point them at an rc.
 - Claims on the page must stay true to `PRODUCT.md` "Evidence on Hand": no testimonials, counts or comparisons; the latency numbers carry their one-machine caveat.
 
 ## Commands (run in `site/`)
