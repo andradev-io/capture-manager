@@ -62,7 +62,7 @@ Undecided:
 
 - Animations of the real product in `docs/images` (English and Portuguese): focus following (`focus.*.gif`), pause (`pause.*.gif`), web viewer (`web.*.gif`). Recorded by `.claude/scripts/demo-recorder` from demo windows with made-up content.
 - User documentation: `README.md`, `README.pt-BR.md`.
-- Public release with installer and portable zip: `v2.0.0` on GitHub.
+- Public release with installer and portable zip: none at the moment (`v2.0.0` was withdrawn with the rename; the next is `v1.0.0`, not published yet).
 - Measured on one machine (RTX 5060 Ti, 164 Hz display; method and limits in `.claude/docs/stream-testing.md`): web viewer delay from window paint to decoded frame, median 12 ms at 720p, 14 to 16 ms at 1080p, 19 ms for a 4K window; 82 to 84 frames per second; three simultaneous viewers without decode errors. These are one-machine numbers with trivial picture content, not a general performance claim.
 
 Not available, and not to be invented: testimonials, user or download counts, customer names, press, comparisons measured against other products, security audits or certifications, a published roadmap, pricing (the product is free).
