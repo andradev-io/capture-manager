@@ -9,6 +9,7 @@ import Tooltip from '@mui/material/Tooltip'
 import Typography from '@mui/material/Typography'
 import useMediaQuery from '@mui/material/useMediaQuery'
 import { useEffect, useState } from 'react'
+import type { ReactNode } from 'react'
 import { DEMO_WINDOWS } from '../../content/demo'
 import type { DemoWindow, DemoWindowId } from '../../content/demo'
 import { useLanguage } from '../../i18n'
@@ -75,18 +76,40 @@ export function Simulator() {
               </IconButton>
             </Tooltip>
           </Stack>
+          {/* Every possible content sits in the same grid cell, so the stage is always as tall as the tallest one
+              and switching windows never moves the page below it. Only the current one is visible. */}
           <Box sx={{ flex: 1, display: 'grid', placeItems: 'center', p: { xs: 2, md: 3 }, minHeight: { xs: 232, md: 380 } }}>
-            <Box key={`${status}-${focusedId}`} sx={{ width: '100%', maxWidth: 560, ...(reducedMotion ? {} : ENTER) }}>
-              {status === 'live' && focused.id !== 'chat' && <DemoScreen id={focused.id} title={focused.title} />}
-              {status === 'standby' && <Blank icon="hidden" title={text.standbyTitle} body={text.standbyText} />}
-              {status === 'paused' && <Blank icon="paused" title={text.pausedTitle} body={text.pausedText} />}
-            </Box>
+            {SCREENS.map((window) => (
+              <Layer key={window.id} shown={status === 'live' && focused.id === window.id} animate={!reducedMotion}>
+                <DemoScreen id={window.id} title={window.title} />
+              </Layer>
+            ))}
+            <Layer shown={status === 'standby'} animate={!reducedMotion}>
+              <Blank icon="hidden" title={text.standbyTitle} body={text.standbyText} />
+            </Layer>
+            <Layer shown={status === 'paused'} animate={!reducedMotion}>
+              <Blank icon="paused" title={text.pausedTitle} body={text.pausedText} />
+            </Layer>
           </Box>
           <Typography aria-live="polite" sx={{ px: 1.75, py: 1, fontSize: 12.5, color: FRAME.muted, borderTop: `1px solid ${FRAME.border}` }}>
             {status === 'live' ? `${text.showing} ${focused.title}` : text.nothing}
           </Typography>
         </Box>
       </Stack>
+    </Box>
+  )
+}
+
+type ScreenWindow = DemoWindow & { id: Exclude<DemoWindowId, 'chat'> }
+const SCREENS = DEMO_WINDOWS.filter((window): window is ScreenWindow => window.picked && window.id !== 'chat')
+
+function Layer({ shown, animate, children }: { shown: boolean; animate: boolean; children: ReactNode }) {
+  return (
+    <Box
+      aria-hidden={!shown}
+      sx={{ gridArea: '1 / 1', width: '100%', maxWidth: 560, visibility: shown ? 'visible' : 'hidden', ...(shown && animate ? ENTER : {}) }}
+    >
+      {children}
     </Box>
   )
 }
