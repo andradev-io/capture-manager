@@ -36,6 +36,10 @@ Download `CodescoveryCaptureManager-win-Setup.exe` from the [latest release](htt
 
 Packages for winget (`Codescovery.CaptureManager`) and Chocolatey (`codescovery-capture-manager`) are prepared in `packaging/` but not published yet.
 
+### Code signing policy
+
+Releases up to and including v2.0.0 are not signed. Code signing is being set up. The policy that will apply once releases are signed is in [CODE_SIGNING.md](CODE_SIGNING.md); what the program sends to other systems is in [PRIVACY.md](PRIVACY.md).
+
 ## Use
 
 1. Start Capture Manager and choose **Windows** to pick what you want to expose.
@@ -79,6 +83,7 @@ Being built; not part of v2.0.0 or any release. Press **Invite** to get a link; 
 
 - Only windows you picked are ever captured, and only while they have focus (or while you chose to keep one visible).
 - The web viewer listens on the loopback address; nothing is sent to another machine.
+- The installed app checks GitHub for updates after it starts. Settings > "Check for updates automatically" turns this off (versions after v2.0.0). Full list of what is sent, and when: [PRIVACY.md](PRIVACY.md).
 - The log file (Settings > About > Open logs folder) records program names and window handles, never window titles.
 
 ## Problems

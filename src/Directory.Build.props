@@ -1,0 +1,11 @@
+<Project>
+  <!--
+    Product metadata shared by the shipped binaries (app exe and Domain dll), so every signed file carries the same
+    product name. The version comes from one place: the release build passes -p:Version=X.Y.Z, which flows to the
+    referenced Domain project. Product is display metadata only: the Velopack package id, install folder,
+    %AppData% folder, registry names and mutex names are literals in code and in release.yml, not derived from it.
+  -->
+  <PropertyGroup Condition="!$(MSBuildProjectName.EndsWith('.Tests'))">
+    <Product>Capture Manager</Product>
+  </PropertyGroup>
+</Project>

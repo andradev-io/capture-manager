@@ -91,6 +91,8 @@ export interface Content {
     download: string
     portable: string
     notPublished: string
+    signing: string
+    signingLink: string
     requirementsTitle: string
     requirements: string[]
     shareTitle: string
@@ -101,6 +103,6 @@ export interface Content {
     sourceNote: string
   }
   faq: { title: string; items: { question: string; answer: string }[] }
-  footer: { by: string; source: string; releases: string; issues: string; license: string; docs: string }
+  footer: { by: string; source: string; releases: string; issues: string; license: string; docs: string; signing: string; privacy: string }
   copy: { copy: string; copied: string; enlarge: string; enlargeStill: string }
 }

@@ -14,6 +14,7 @@ namespace CodescoveryCaptureManager.App.Helpers
         public const string IssuesUrl = RepositoryUrl + "/issues";
         public const string ReleasesUrl = RepositoryUrl + "/releases";
         public const string LicenseUrl = RepositoryUrl + "/blob/main/LICENSE";
+        public const string PrivacyUrl = "https://github.com/andradev-io/capture-manager/blob/main/PRIVACY.md";
 
         public static string Version => AppVersion.Current;
 
