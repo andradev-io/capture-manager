@@ -15,7 +15,7 @@ namespace CcmDemo
     // (three demo windows with made-up content, Capture Manager, a throwaway browser window): the screen is never
     // captured, so nothing else on the desktop can end up in a GIF.
     //
-    //   ccm-demo --scene focus|pause|web|stills|tour --lang en|pt --app <CodescoveryCaptureManager.App.exe> --out <frames dir>
+    //   ccm-demo --scene focus|pause|web|stills|tour --lang en|pt --app <CaptureManager.exe> --out <frames dir>
     internal static class Program
     {
         [STAThread]

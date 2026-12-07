@@ -47,7 +47,7 @@ function Focus-Window([IntPtr]$h) {
 
 $alpha = Join-Path $env:TEMP "alpha-test.txt"; "alpha" | Set-Content $alpha
 Start-Process notepad $alpha; Start-Sleep 3
-$exe = Join-Path $PSScriptRoot "..\..\src\Presentation\CodescoveryCaptureManager.App\bin\Debug\net10.0-windows10.0.19041.0\CodescoveryCaptureManager.App.exe"
+$exe = Join-Path $PSScriptRoot "..\..\src\Presentation\CaptureManager.App\bin\Debug\net10.0-windows10.0.19041.0\CaptureManager.exe"
 $app = Start-Process $exe -PassThru
 $appPid = $app.Id
 $main = $null
