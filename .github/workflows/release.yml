@@ -8,7 +8,7 @@ permissions:
   contents: write
 
 env:
-  REPO_URL: https://github.com/codescovery/capture-manager
+  REPO_URL: https://github.com/andradev-io/capture-manager
   PACK_ID: CodescoveryCaptureManager
   VPK_VERSION: 1.2.161
 
@@ -49,11 +49,33 @@ jobs:
           -p:Version=${{ steps.version.outputs.value }}
           --output artifacts/publish
 
+      # Repository variable LOCAL_SIGNING=true: CI only builds. The owner's PC
+      # signs, packs and uploads with packaging/sign-release.ps1 (the signing
+      # key is only reachable there). Any other value: CI packs and publishes.
+      - name: Upload publish folder (local signing)
+        if: ${{ vars.LOCAL_SIGNING == 'true' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: publish-${{ steps.version.outputs.value }}
+          path: artifacts/publish
+          retention-days: 14
+          if-no-files-found: error
+
+      - name: Waiting for local signing
+        if: ${{ vars.LOCAL_SIGNING == 'true' }}
+        shell: pwsh
+        run: |
+          "Release ${{ github.ref_name }} is built but not published: it waits for local signing with ``packaging/sign-release.ps1 -Tag ${{ github.ref_name }}``." >> $env:GITHUB_STEP_SUMMARY
+
       - name: Download previous release (for delta packages)
+        if: ${{ vars.LOCAL_SIGNING != 'true' }}
         continue-on-error: true
         run: vpk download github --repoUrl ${{ env.REPO_URL }} --token ${{ secrets.GITHUB_TOKEN }}
 
+      # packaging/sign-release.ps1 reads the arguments of this step (it finds
+      # it by the name "Pack" and the folded "run: >" block); keep that shape.
       - name: Pack
+        if: ${{ vars.LOCAL_SIGNING != 'true' }}
         run: >
           vpk pack
           --packId ${{ env.PACK_ID }}
@@ -66,6 +88,7 @@ jobs:
           --icon src/Presentation/CodescoveryCaptureManager.App/Assets/icon.ico
 
       - name: Upload to GitHub release
+        if: ${{ vars.LOCAL_SIGNING != 'true' }}
         run: >
           vpk upload github
           --repoUrl ${{ env.REPO_URL }}
@@ -76,13 +99,14 @@ jobs:
 
       - name: Setup checksum
         id: setup
+        if: ${{ vars.LOCAL_SIGNING != 'true' }}
         shell: pwsh
         run: |
           $hash = (Get-FileHash "Releases/${{ env.PACK_ID }}-win-Setup.exe" -Algorithm SHA256).Hash
           "sha256=$hash" >> $env:GITHUB_OUTPUT
 
       - name: Chocolatey pack and push
-        if: ${{ env.CHOCO_API_KEY != '' }}
+        if: ${{ vars.LOCAL_SIGNING != 'true' && env.CHOCO_API_KEY != '' }}
         shell: pwsh
         run: |
           $dir = 'packaging/chocolatey'
@@ -94,7 +118,7 @@ jobs:
           choco push "artifacts/codescovery-capture-manager.${{ steps.version.outputs.value }}.nupkg" --source https://push.chocolatey.org/ --api-key $env:CHOCO_API_KEY
 
       - name: Winget update
-        if: ${{ env.WINGET_TOKEN != '' }}
+        if: ${{ vars.LOCAL_SIGNING != 'true' && env.WINGET_TOKEN != '' }}
         uses: vedantmgoyal9/winget-releaser@v2
         with:
           identifier: Codescovery.CaptureManager
