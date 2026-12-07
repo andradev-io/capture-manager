@@ -1,6 +1,7 @@
 import DownloadIcon from '@mui/icons-material/Download'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
+import Link from '@mui/material/Link'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 import type { ReactNode } from 'react'
@@ -22,6 +23,10 @@ export function Install() {
         <Button variant="outlined" color="inherit" size="large" href={LINKS.portable}>{text.portable}</Button>
       </Stack>
       <Typography color="text.secondary" sx={{ fontSize: 13, mt: 1.5, maxWidth: '72ch' }}>{text.notPublished}</Typography>
+      <Typography color="text.secondary" sx={{ fontSize: 13, mt: 0.75, maxWidth: '72ch' }}>
+        <Link href={LINKS.codeSigning} target="_blank" rel="noopener noreferrer" color="inherit" underline="always">{text.signingLink}</Link>
+        {': '}{text.signing}
+      </Typography>
       <Box sx={{ display: 'grid', columnGap: 6, rowGap: 4, mt: { xs: 4, md: 5 }, gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' } }}>
         <Block title={text.shareTitle}>
           <Box component="ol" sx={LIST}>

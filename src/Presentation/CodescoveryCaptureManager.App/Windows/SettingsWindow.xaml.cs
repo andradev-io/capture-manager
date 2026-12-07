@@ -11,6 +11,7 @@ using CodescoveryCaptureManager.Domain.Interfaces;
 using CodescoveryCaptureManager.Domain.Remote;
 using CodescoveryCaptureManager.Domain.Services;
 using CodescoveryCaptureManager.Domain.Structs;
+using CodescoveryCaptureManager.Domain.Updates;
 
 namespace CodescoveryCaptureManager.App.Windows
 {
@@ -70,6 +71,7 @@ namespace CodescoveryCaptureManager.App.Windows
             ShareTitle.Text = _captureWindow.ShareTitle;
             RunInTray.IsChecked = !_profileService.Settings.ExitOnClose;
             StartWithWindows.IsChecked = StartupRegistration.IsEnabled();
+            CheckForUpdates.IsChecked = UpdateCheckPolicy.ShouldCheck(_profileService.Settings);
             VirtualDesktopCard.Visibility = VisibleWhen(_captureWindow.CanUseVirtualDesktop);
             UpdateVirtualDesktopButton();
             ShowPauseHotkey(_captureWindow.IsPauseHotkeyActive);
@@ -154,6 +156,13 @@ namespace CodescoveryCaptureManager.App.Windows
 
         private void StartWithWindows_OnClick(object sender, RoutedEventArgs e)
             => StartupRegistration.SetEnabled(StartWithWindows.IsChecked == true);
+
+        // Read at the next start: turning it on does not check now, turning it off stops future checks.
+        private void CheckForUpdates_OnClick(object sender, RoutedEventArgs e)
+        {
+            var checkForUpdates = CheckForUpdates.IsChecked == true;
+            _profileService.UpdateSettings(settings => settings with { CheckForUpdates = checkForUpdates });
+        }
 
         private void VirtualDesktop_OnClick(object sender, RoutedEventArgs e)
         {
@@ -301,6 +310,8 @@ namespace CodescoveryCaptureManager.App.Windows
         private void OpenLogs_OnClick(object sender, RoutedEventArgs e) => AppInfo.OpenLogsFolder();
 
         private void Releases_OnClick(object sender, RoutedEventArgs e) => AppInfo.OpenInBrowser(AppInfo.ReleasesUrl);
+
+        private void Privacy_OnClick(object sender, RoutedEventArgs e) => AppInfo.OpenInBrowser(AppInfo.PrivacyUrl);
 
         private void License_OnClick(object sender, RoutedEventArgs e) => AppInfo.OpenInBrowser(AppInfo.LicenseUrl);
     }

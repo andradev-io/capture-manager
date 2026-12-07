@@ -16,6 +16,8 @@ export function Footer() {
     { label: text.docs, href: LINKS.docs[language] },
     { label: text.issues, href: LINKS.issues },
     { label: text.license, href: LINKS.license },
+    { label: text.signing, href: LINKS.codeSigning },
+    { label: text.privacy, href: LINKS.privacy },
   ]
   return (
     <Box component="footer" sx={{ borderTop: 1, borderColor: 'divider', mt: { xs: 8, md: 12 } }}>

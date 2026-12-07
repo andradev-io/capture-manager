@@ -212,6 +212,10 @@ export const pt: Content = {
         title: 'relata mais do que você vê',
         body: 'O relato de problema já preenchido leva a versão do aplicativo e a do Windows (o navegador, quando enviado pelo viewer web), nada mais.',
       },
+      {
+        title: 'esconde a busca por atualizações',
+        body: 'Depois de iniciar, o aplicativo instalado pergunta ao GitHub se existe uma versão mais nova, e o GitHub vê o seu endereço IP. Há uma opção em Settings para desligar isso.',
+      },
     ],
   },
   install: {
@@ -220,6 +224,8 @@ export const pt: Content = {
     download: 'Baixar o instalador',
     portable: 'Zip portátil',
     notPublished: 'Os pacotes para winget e Chocolatey estão preparados, mas ainda não publicados. O instalador não tem assinatura de código, então o Windows pode pedir confirmação.',
+    signing: 'Os downloads ainda não são assinados.',
+    signingLink: 'Code signing policy',
     requirementsTitle: 'Requisitos',
     requirements: [
       'Windows 10 versão 2004 ou superior, 64 bits',
@@ -268,6 +274,8 @@ export const pt: Content = {
     issues: 'Relatar um problema',
     license: 'Licença MIT',
     docs: 'Documentação',
+    signing: 'Code signing policy',
+    privacy: 'Privacidade',
   },
   copy: { copy: 'Copiar', copied: 'Copiado', enlarge: 'Abrir em tamanho real', enlargeStill: 'Abrir em tamanho real' },
 }

@@ -9,7 +9,6 @@
 	  <SignAssembly>false</SignAssembly>
 	  <Authors>Vinicius Andrade</Authors>
 	  <Company>Codescovery</Company>
-	  <Product>CodescoveryCaptureManager</Product>
 	  <PackageId>CodescoveryCaptureManager</PackageId>
 	  <PackageIcon>icon32.png</PackageIcon>
 	  <RepositoryUrl>https://github.com/codescovery/capture-manager</RepositoryUrl>

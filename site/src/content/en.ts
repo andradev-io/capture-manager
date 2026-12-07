@@ -211,6 +211,10 @@ export const en: Content = {
         title: 'reports more than you see',
         body: 'The pre-filled issue report carries the app version and your Windows version (your browser, when sent from the web viewer), nothing else.',
       },
+      {
+        title: 'hides its update check',
+        body: 'After it starts, the installed app asks GitHub whether a newer version exists, and GitHub sees your IP address. Settings has a switch to turn that off.',
+      },
     ],
   },
   install: {
@@ -219,6 +223,8 @@ export const en: Content = {
     download: 'Download the installer',
     portable: 'Portable zip',
     notPublished: 'winget and Chocolatey packages are prepared but not published yet. The installer is not code-signed, so Windows may ask you to confirm.',
+    signing: 'Downloads are not signed yet.',
+    signingLink: 'Code signing policy',
     requirementsTitle: 'Requirements',
     requirements: [
       'Windows 10 version 2004 or later, 64-bit',
@@ -267,6 +273,8 @@ export const en: Content = {
     issues: 'Report an issue',
     license: 'MIT license',
     docs: 'Documentation',
+    signing: 'Code signing policy',
+    privacy: 'Privacy',
   },
   copy: { copy: 'Copy', copied: 'Copied', enlarge: 'Open at full size', enlargeStill: 'Open at full size' },
 }

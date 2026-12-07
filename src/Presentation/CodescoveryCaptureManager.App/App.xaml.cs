@@ -49,13 +49,14 @@ namespace CodescoveryCaptureManager.App
         {
             var provider = _startup.ServiceProvider;
             var mainWindow = provider.GetRequiredService<CapturedWindows>();
-            _tray = new TrayIconController(mainWindow, provider.GetRequiredService<IProfileService>(), provider.GetRequiredService<IFocusBridge>(), Exit);
+            var profileService = provider.GetRequiredService<IProfileService>();
+            _tray = new TrayIconController(mainWindow, profileService, provider.GetRequiredService<IFocusBridge>(), Exit);
             _singleInstance.ListenForShowRequests(() => Dispatcher.Invoke(mainWindow.ShowFromTray));
 
             if (e.Args.Contains(StartupRegistration.TrayArgument)) mainWindow.StartHidden();
             else mainWindow.Show();
 
-            _ = new UpdateService().StageUpdateAsync();
+            _ = new UpdateService().StageUpdateAsync(profileService.Settings);
         }
 
         private void Exit()

@@ -139,6 +139,23 @@
                     </Border>
 
                     <Border Style="{StaticResource SettingCard}">
+                        <DockPanel>
+                            <ToggleButton Name="CheckForUpdates" DockPanel.Dock="Right" Style="{StaticResource SettingSwitch}"
+                                          Click="CheckForUpdates_OnClick"
+                                          AutomationProperties.AutomationId="CheckForUpdates"
+                                          AutomationProperties.Name="Check for updates automatically" />
+                            <StackPanel>
+                                <TextBlock Text="Check for updates automatically" Style="{StaticResource BodyText}" />
+                                <TextBlock Style="{StaticResource MutedText}" Margin="0,2,0,0">
+                                    <Run Text="When off, the app never contacts GitHub to look for a new version." />
+                                    <Hyperlink Click="Privacy_OnClick" Foreground="{StaticResource BrandBrush}"
+                                               AutomationProperties.Name="Privacy">Privacy</Hyperlink>
+                                </TextBlock>
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource SettingCard}">
                         <StackPanel>
                             <TextBlock Text="Pause hotkey" Style="{StaticResource BodyText}" />
                             <TextBlock Style="{StaticResource MutedText}" Margin="0,2,0,10"

@@ -16,9 +16,11 @@ namespace CodescoveryCaptureManager.Domain.Profiles
     /// <c>PauseHotkey</c>: text form of a <see cref="Hotkeys.Hotkey"/>; empty = no hotkey.
     /// <c>InviteViewerLimit</c> / <c>InviteLinkLifetimeMinutes</c>: "Invite" settings, read when a share starts and
     /// clamped to the ranges in <see cref="Remote.RemoteShareOptions"/>.
+    /// <c>CheckForUpdates</c>: look for a new version on GitHub after start (see <see cref="Updates.UpdateCheckPolicy"/>).
+    /// Defaults to true, so a settings file written before this field existed keeps checking.
     /// </summary>
     public sealed record AppSettings(Guid? LastProfileId = null, string FallbackMode = "Message", bool ExitOnClose = false, string WindowTitle = null, string PauseHotkey = AppSettings.DefaultPauseHotkey,
-        int InviteViewerLimit = Remote.RemoteShareOptions.DefaultViewerLimit, int InviteLinkLifetimeMinutes = Remote.RemoteShareOptions.DefaultLinkLifetimeMinutes)
+        int InviteViewerLimit = Remote.RemoteShareOptions.DefaultViewerLimit, int InviteLinkLifetimeMinutes = Remote.RemoteShareOptions.DefaultLinkLifetimeMinutes, bool CheckForUpdates = true)
     {
         public const string DefaultPauseHotkey = "Ctrl+Alt+P";
     }

@@ -36,6 +36,10 @@ Baixe `CodescoveryCaptureManager-win-Setup.exe` da [versão mais recente](https:
 
 Pacotes para winget (`Codescovery.CaptureManager`) e Chocolatey (`codescovery-capture-manager`) estão preparados em `packaging/`, mas ainda não foram publicados.
 
+### Code signing policy (política de assinatura de código)
+
+As versões até a v2.0.0, inclusive, não são assinadas. A assinatura de código está sendo preparada. A política que valerá quando as versões forem assinadas está em [CODE_SIGNING.md](CODE_SIGNING.md) (em inglês); o que o programa envia a outros sistemas está em [PRIVACY.md](PRIVACY.md) (em inglês).
+
 ## Como usar
 
 1. Abra o Capture Manager e clique em **Windows** para escolher o que deseja expor.
@@ -79,6 +83,7 @@ Em construção; não faz parte da v2.0.0 nem de outra versão publicada. Clique
 
 - Somente as janelas que você escolheu são capturadas, e só enquanto estão em foco (ou enquanto você optou por manter uma visível).
 - O viewer web escuta no endereço de loopback; nada é enviado para outra máquina.
+- O aplicativo instalado consulta o GitHub em busca de atualizações depois de iniciar. Settings > "Check for updates automatically" desliga isso. A lista completa do que é enviado, e quando: [PRIVACY.md](PRIVACY.md) (em inglês).
 - O arquivo de log (Settings > About > Open logs folder) registra nomes de programas e identificadores de janela, nunca títulos de janela.
 
 ## Problemas

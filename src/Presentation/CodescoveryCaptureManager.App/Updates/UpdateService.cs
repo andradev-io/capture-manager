@@ -4,6 +4,8 @@ using System.Threading;
 using System.Threading.Tasks;
 using CodescoveryCaptureManager.App.Helpers;
 using CodescoveryCaptureManager.Domain.Diagnostics;
+using CodescoveryCaptureManager.Domain.Profiles;
+using CodescoveryCaptureManager.Domain.Updates;
 using Velopack;
 using Velopack.Sources;
 
@@ -17,10 +19,21 @@ namespace CodescoveryCaptureManager.App.Updates
         /// </summary>
         public const string UpdateSourceVariable = "CAPTURE_MANAGER_UPDATE_SOURCE";
 
-        private readonly UpdateManager _updateManager = new(CreateSource());
+        private UpdateManager _updateManager;
 
-        public async Task StageUpdateAsync(CancellationToken cancellationToken = default)
+        /// <summary>
+        /// Checks for, downloads and stages an update. Does nothing (no network call, no update source created) when
+        /// the user turned "Check for updates automatically" off.
+        /// </summary>
+        public async Task StageUpdateAsync(AppSettings settings, CancellationToken cancellationToken = default)
         {
+            if (!UpdateCheckPolicy.ShouldCheck(settings))
+            {
+                AppLog.Info("Updates are off: turned off in Settings.");
+                return;
+            }
+
+            _updateManager = new UpdateManager(CreateSource());
             if (!_updateManager.IsInstalled)
             {
                 AppLog.Info("Updates are off: not installed with the setup program.");

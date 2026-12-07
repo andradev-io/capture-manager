@@ -21,6 +21,8 @@ export const LINKS = {
   license: `${REPO}/blob/main/LICENSE`,
   docs: { en: `${REPO}#readme`, pt: `${REPO}/blob/main/README.pt-BR.md` },
   thirdPartyNotices: `${REPO}/blob/main/THIRD-PARTY-NOTICES.md`,
+  codeSigning: `${REPO}/blob/main/CODE_SIGNING.md`,
+  privacy: `${REPO}/blob/main/PRIVACY.md`,
   streamTesting: `${REPO}/blob/main/.claude/docs/stream-testing.md`,
 } as const
 
