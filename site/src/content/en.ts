@@ -213,7 +213,7 @@ export const en: Content = {
       },
       {
         title: 'hides its update check',
-        body: 'After it starts, the installed app asks GitHub whether a newer version exists, and GitHub sees your IP address. Settings has a switch to turn that off.',
+        body: 'After it starts, the installed app asks GitHub whether a newer version exists, and GitHub sees your IP address. The version after v2.0.0 adds a switch in Settings to turn that off.',
       },
     ],
   },

@@ -214,7 +214,7 @@ export const pt: Content = {
       },
       {
         title: 'esconde a busca por atualizações',
-        body: 'Depois de iniciar, o aplicativo instalado pergunta ao GitHub se existe uma versão mais nova, e o GitHub vê o seu endereço IP. Há uma opção em Settings para desligar isso.',
+        body: 'Depois de iniciar, o aplicativo instalado pergunta ao GitHub se existe uma versão mais nova, e o GitHub vê o seu endereço IP. A versão depois da v2.0.0 traz uma opção em Settings para desligar isso.',
       },
     ],
   },
