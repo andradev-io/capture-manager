@@ -8,7 +8,7 @@ Você escolhe as janelas que aceita mostrar. O Capture Manager exibe, dentro da 
 
 ![Duas janelas escolhidas acompanham o foco; uma janela não escolhida não mostra nada](docs/images/focus.pt.gif)
 
-Por [Codescovery](https://github.com/codescovery). Somente Windows. A interface do aplicativo está em inglês.
+Por [andradev.io](https://andradev.io/). Somente Windows. A interface do aplicativo está em inglês.
 
 ## Recursos
 
@@ -30,15 +30,15 @@ Por [Codescovery](https://github.com/codescovery). Somente Windows. A interface 
 
 ## Instalação
 
-Baixe `CodescoveryCaptureManager-win-Setup.exe` da [versão mais recente](https://github.com/codescovery/capture-manager/releases/latest) e execute. A instalação é feita para o usuário atual, sem direitos de administrador.
+Nenhuma versão está publicada no momento (a anterior foi retirada quando o projeto mudou de nome); até a próxima, compile a partir do código-fonte (abaixo). Quando ela sair: baixe `andradev-io.capture-manager-win-Setup.exe` da [versão mais recente](https://github.com/andradev-io/capture-manager/releases/latest) e execute. A instalação é feita para o usuário atual, sem direitos de administrador.
 
-`CodescoveryCaptureManager-win-Portable.zip`, na mesma versão, roda sem instalar.
+`andradev-io.capture-manager-win-Portable.zip`, na mesma versão, roda sem instalar.
 
-Pacotes para winget (`Codescovery.CaptureManager`) e Chocolatey (`codescovery-capture-manager`) estão preparados em `packaging/`, mas ainda não foram publicados.
+Pacotes para winget (`andradev-io.capture-manager`) e Chocolatey (`capture-manager`) estão preparados em `packaging/`, mas ainda não foram publicados.
 
 ### Code signing policy (política de assinatura de código)
 
-As versões até a v2.0.0, inclusive, não são assinadas. A assinatura de código está sendo preparada. A política que valerá quando as versões forem assinadas está em [CODE_SIGNING.md](CODE_SIGNING.md) (em inglês); o que o programa envia a outros sistemas está em [PRIVACY.md](PRIVACY.md) (em inglês).
+Nenhuma versão é assinada ainda. A assinatura de código está sendo preparada. A política que valerá quando as versões forem assinadas está em [CODE_SIGNING.md](CODE_SIGNING.md) (em inglês); o que o programa envia a outros sistemas está em [PRIVACY.md](PRIVACY.md) (em inglês).
 
 ## Como usar
 
@@ -64,11 +64,11 @@ Abra `http://127.0.0.1:47800/` no Chrome ou no Edge (use `127.0.0.1`, não `loca
 
 ### Invite (prévia, ainda não está em nenhuma versão)
 
-Em construção; não faz parte da v2.0.0 nem de outra versão publicada. Clique em **Invite** para gerar um link; quem abre o link digita um nome e pede para entrar, e você escolhe **Allow** ou **Deny** para cada pessoa no aplicativo. Quem for aprovado vê no navegador o que o aplicativo mostra (em branco durante a pausa), enviado diretamente do seu computador para o dela, criptografado (WebRTC). Nada escuta nem se conecta antes de você clicar em Invite, e **Stop sharing** encerra todos os espectadores e o link.
+Em construção; não faz parte de nenhuma versão publicada. Clique em **Invite** para gerar um link; quem abre o link digita um nome e pede para entrar, e você escolhe **Allow** ou **Deny** para cada pessoa no aplicativo. Quem for aprovado vê no navegador o que o aplicativo mostra (em branco durante a pausa), enviado diretamente do seu computador para o dela, criptografado (WebRTC). Nada escuta nem se conecta antes de você clicar em Invite, e **Stop sharing** encerra todos os espectadores e o link.
 
 - Na conexão direta, você e cada espectador aprovado veem o endereço IP público um do outro.
 - O recurso precisa de um pequeno serviço de handshake que repassa a preparação da conexão entre o aplicativo e o navegador (nunca a imagem). Esse serviço roda em `cm.wk.andradev.io` (código em `src/Remote/invite-worker`); ainda não foi testado com compartilhamentos reais.
-- Administradores podem remover o recurso: registro `HKLM\SOFTWARE\Policies\Codescovery\CaptureManager`, DWORD `DisableInvite` = `1`.
+- Administradores podem remover o recurso: registro `HKLM\SOFTWARE\Policies\andradev-io\capture-manager`, DWORD `DisableInvite` = `1`.
 - **Aviso de licença.** O Invite usa a biblioteca SIPSorcery. A licença dela é BSD-3-Clause com uma restrição de uso adicional que o restante do Capture Manager não tem. A restrição vale para quem usa ou redistribui uma versão que contém o Invite. A seção 2 da licença diz (texto original, em inglês):
 
   > This software **must not be used** to further the apartheid policies of the state of Israel. Use, modification, or distribution **inside** Israel and the Occupied Territories is not permitted until the demands of the Boycott, Divestment and Sanctions (BDS) movement have been met:
@@ -83,7 +83,7 @@ Em construção; não faz parte da v2.0.0 nem de outra versão publicada. Clique
 
 - Somente as janelas que você escolheu são capturadas, e só enquanto estão em foco (ou enquanto você optou por manter uma visível).
 - O viewer web escuta no endereço de loopback; nada é enviado para outra máquina.
-- O aplicativo instalado consulta o GitHub em busca de atualizações depois de iniciar. Settings > "Check for updates automatically" desliga isso (versões depois da v2.0.0). A lista completa do que é enviado, e quando: [PRIVACY.md](PRIVACY.md) (em inglês).
+- O aplicativo instalado consulta o GitHub em busca de atualizações depois de iniciar. Settings > "Check for updates automatically" desliga isso. A lista completa do que é enviado, e quando: [PRIVACY.md](PRIVACY.md) (em inglês).
 - O arquivo de log (Settings > About > Open logs folder) registra nomes de programas e identificadores de janela, nunca títulos de janela.
 
 ## Problemas
@@ -95,9 +95,9 @@ Settings > About > **Report an issue** abre uma issue no GitHub já preenchida c
 Requer o SDK do .NET 10 e o Node 22 (o build compila o viewer web).
 
 ```bash
-dotnet build src/Codescovery.CaptureManager.sln
-dotnet test  src/Codescovery.CaptureManager.sln
-dotnet run --project src/Presentation/CodescoveryCaptureManager.App
+dotnet build src/CaptureManager.sln
+dotnet test  src/CaptureManager.sln
+dotnet run --project src/Presentation/CaptureManager.App
 ```
 
 `-p:SkipWebBuild=true` compila sem o Node; o aplicativo funciona, mas a página do viewer web não é servida.

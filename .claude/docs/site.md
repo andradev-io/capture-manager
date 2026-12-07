@@ -49,4 +49,4 @@ One-time steps only the owner can do:
 - The build was reviewed by an independent finish reviewer; see decisions.md for the outcome.
 - The Pages workflow has never run, and nothing is published yet.
 - Real phones and Safari / Firefox (checked in an embedded Chromium at 1440 and 390 px wide).
-- The download links against a future release (they resolve to the assets of v2.0.0 today by name).
+- The download links against a real release: they point to `releases/latest/download/andradev-io.capture-manager-win-*`, and no release exists since v2.0.0 was deleted with the rename (2026-12-07), so they answer 404 until the next one. `RELEASE` in `site/src/content/index.ts` still says 2.0.0 (its release link is dead too); set it with the next release.

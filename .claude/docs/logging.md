@@ -1,7 +1,7 @@
 # Logging and crash handling
 
 ## Where
-- Files: `<data dir>\logs\capture-manager.log`, data dir = `%AppData%\CodescoveryCaptureManager` (or `CAPTURE_MANAGER_DATA_DIR`), same root as profiles/settings.
+- Files: `<data dir>\logs\capture-manager.log`, data dir = `%AppData%\andradev-io.capture-manager` (or `CAPTURE_MANAGER_DATA_DIR`), same root as profiles/settings.
 - Rotation by size: 1 MB per file, 5 files (`capture-manager.log`, then `capture-manager.1.log` newest .. `.4.log` oldest). Worst case about 5 MB.
 - User reaches it from Settings > About > **Open logs folder** (`AppInfo.OpenLogsFolder`). The pre-filled GitHub issue only tells the user to attach the file: the path is not put in the URL (it holds the Windows user name).
 

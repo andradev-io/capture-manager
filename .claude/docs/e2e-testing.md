@@ -5,7 +5,7 @@
 Run (Debug build, no other app instance running, Edge open for the focus script):
 
 ```bash
-dotnet build src/Codescovery.CaptureManager.sln
+dotnet build src/CaptureManager.sln
 powershell -File .claude/scripts/e2e-focus.ps1
 ```
 
@@ -30,7 +30,7 @@ Expected output: `0) … BLANK + NoFocus message` (nothing shown right after App
 Drives the Invite UI against the DEBUG-only `FakeRemoteShareService` (no network, no Worker). Debug build only: the fake is compiled out of Release.
 
 ```bash
-dotnet build src/Codescovery.CaptureManager.sln -p:SkipWebBuild=true
+dotnet build src/CaptureManager.sln -p:SkipWebBuild=true
 powershell -File .claude/scripts/e2e-invite.ps1
 ```
 
@@ -41,6 +41,6 @@ Other fake switches (manual): `CAPTURE_MANAGER_FAKE_INVITE_AVAILABLE=0` (feature
 
 Gotchas: the script assumes a mostly idle desktop. If you switch windows while it runs, the focus checks can fail (it retries focusing the app for a few seconds). The join prompt is a separate top-level window named `Join request` (not owned by the main window); the Invite panel is an owned window named `Invite`. Row buttons are found by name (`Allow Ana`, `Deny Ana`, `Remove Ana`), the status bar button's name is its text (`Invite` or `Shared by link: N watching`).
 
-Unit tests: `dotnet test src/Codescovery.CaptureManager.sln` (xUnit, `src/Tests`).
+Unit tests: `dotnet test src/CaptureManager.sln` (xUnit, `src/Tests`).
 
 - Settings are a window now (`SettingsButton` -> owned window `Settings`; nav items `GeneralNav` / `FocusNav` / `WebViewerNav` / `AboutNav`, fallback radios by name). `e2e-focus.ps1` was updated for it but NOT re-run after the change. The scripts start Notepad: Windows 11 Notepad restores its previous session, so close private files first.

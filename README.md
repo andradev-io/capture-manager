@@ -8,7 +8,7 @@ You pick the windows you are willing to show. Capture Manager displays, inside i
 
 ![Two picked windows follow the focus; a window that was not picked shows nothing](docs/images/focus.en.gif)
 
-By [Codescovery](https://github.com/codescovery). Windows only.
+By [andradev.io](https://andradev.io/). Windows only.
 
 ## Features
 
@@ -30,15 +30,15 @@ By [Codescovery](https://github.com/codescovery). Windows only.
 
 ## Install
 
-Download `CodescoveryCaptureManager-win-Setup.exe` from the [latest release](https://github.com/codescovery/capture-manager/releases/latest) and run it. It installs for the current user, without administrator rights.
+No release is published right now (the earlier one was withdrawn when the project was renamed); until the next one, build from source (below). Once it is out: download `andradev-io.capture-manager-win-Setup.exe` from the [latest release](https://github.com/andradev-io/capture-manager/releases/latest) and run it. It installs for the current user, without administrator rights.
 
-`CodescoveryCaptureManager-win-Portable.zip` in the same release runs without installing.
+`andradev-io.capture-manager-win-Portable.zip` in the same release runs without installing.
 
-Packages for winget (`Codescovery.CaptureManager`) and Chocolatey (`codescovery-capture-manager`) are prepared in `packaging/` but not published yet.
+Packages for winget (`andradev-io.capture-manager`) and Chocolatey (`capture-manager`) are prepared in `packaging/` but not published yet.
 
 ### Code signing policy
 
-Releases up to and including v2.0.0 are not signed. Code signing is being set up. The policy that will apply once releases are signed is in [CODE_SIGNING.md](CODE_SIGNING.md); what the program sends to other systems is in [PRIVACY.md](PRIVACY.md).
+No release is signed yet. Code signing is being set up. The policy that will apply once releases are signed is in [CODE_SIGNING.md](CODE_SIGNING.md); what the program sends to other systems is in [PRIVACY.md](PRIVACY.md).
 
 ## Use
 
@@ -64,11 +64,11 @@ Open `http://127.0.0.1:47800/` in Chrome or Edge (use `127.0.0.1`, not `localhos
 
 ### Invite (preview, not in a release yet)
 
-Being built; not part of v2.0.0 or any release. Press **Invite** to get a link; people who open it type a name and ask to join, and you **Allow** or **Deny** each one in the app. Approved viewers see in their browser what the app shows (blank while paused), sent directly from your computer to theirs, encrypted (WebRTC). Nothing listens or connects until you press Invite, and **Stop sharing** ends every viewer and the link.
+Being built; not part of any release. Press **Invite** to get a link; people who open it type a name and ask to join, and you **Allow** or **Deny** each one in the app. Approved viewers see in their browser what the app shows (blank while paused), sent directly from your computer to theirs, encrypted (WebRTC). Nothing listens or connects until you press Invite, and **Stop sharing** ends every viewer and the link.
 
 - A direct connection means you and each approved viewer see each other's public IP address.
 - It needs a small hand-shake service that passes the connection set-up between the app and the browser (never the picture). That service runs at `cm.wk.andradev.io` (source in `src/Remote/invite-worker`); it has not been tried with real shares yet.
-- Administrators can remove the feature: registry `HKLM\SOFTWARE\Policies\Codescovery\CaptureManager`, DWORD `DisableInvite` = `1`.
+- Administrators can remove the feature: registry `HKLM\SOFTWARE\Policies\andradev-io\capture-manager`, DWORD `DisableInvite` = `1`.
 - **Licence notice.** Invite uses the SIPSorcery library. Its licence is BSD-3-Clause plus an additional use restriction that the rest of Capture Manager does not have. The restriction applies to anyone who uses or redistributes a build that contains Invite. Section 2 of its licence says:
 
   > This software **must not be used** to further the apartheid policies of the state of Israel. Use, modification, or distribution **inside** Israel and the Occupied Territories is not permitted until the demands of the Boycott, Divestment and Sanctions (BDS) movement have been met:
@@ -83,7 +83,7 @@ Being built; not part of v2.0.0 or any release. Press **Invite** to get a link; 
 
 - Only windows you picked are ever captured, and only while they have focus (or while you chose to keep one visible).
 - The web viewer listens on the loopback address; nothing is sent to another machine.
-- The installed app checks GitHub for updates after it starts. Settings > "Check for updates automatically" turns this off (versions after v2.0.0). Full list of what is sent, and when: [PRIVACY.md](PRIVACY.md).
+- The installed app checks GitHub for updates after it starts. Settings > "Check for updates automatically" turns this off. Full list of what is sent, and when: [PRIVACY.md](PRIVACY.md).
 - The log file (Settings > About > Open logs folder) records program names and window handles, never window titles.
 
 ## Problems
@@ -95,9 +95,9 @@ Settings > About > **Report an issue** opens a GitHub issue pre-filled with your
 Needs the .NET 10 SDK and Node 22 (the build compiles the web viewer).
 
 ```bash
-dotnet build src/Codescovery.CaptureManager.sln
-dotnet test  src/Codescovery.CaptureManager.sln
-dotnet run --project src/Presentation/CodescoveryCaptureManager.App
+dotnet build src/CaptureManager.sln
+dotnet test  src/CaptureManager.sln
+dotnet run --project src/Presentation/CaptureManager.App
 ```
 
 `-p:SkipWebBuild=true` builds without Node; the desktop app works, the web viewer page is then not served.

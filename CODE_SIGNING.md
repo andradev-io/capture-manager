@@ -2,7 +2,7 @@
 
 ## Status
 
-Releases up to and including v2.0.0 are not signed. Signing is being set up with a Certum Open Source Code Signing certificate, issued to the maintainer as an individual; the certificate is not issued yet, so no release is signed. This page describes the policy that will apply once releases are signed.
+No release is signed yet. Signing is being set up with a Certum Open Source Code Signing certificate, issued to the maintainer as an individual; the certificate is not issued yet, so no release is signed. This page describes the policy that will apply once releases are signed.
 
 Signed files will show the publisher "Open Source Developer" followed by the maintainer's name.
 

@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project purpose
 
-CodescoveryCaptureManager: Windows WPF app for streamers/presenters. User picks which top-level windows to expose; the app captures them (Windows Graphics Capture) and renders only the **currently focused picked window** inside its own single window. In Teams/OBS/etc. you share *this one app window* instead of the whole screen, so unpicked windows never leak. Goal now: make it more resilient and functional.
+Capture Manager (code: `CaptureManager.*`, machine id `andradev-io.capture-manager`): Windows WPF app for streamers/presenters. User picks which top-level windows to expose; the app captures them (Windows Graphics Capture) and renders only the **currently focused picked window** inside its own single window. In Teams/OBS/etc. you share *this one app window* instead of the whole screen, so unpicked windows never leak. Goal now: make it more resilient and functional.
 
 ## Docs are source of truth (mandatory workflow)
 
@@ -15,19 +15,19 @@ CodescoveryCaptureManager: Windows WPF app for streamers/presenters. User picks 
 
 ## Commands
 
-Run from `src/`. Solution: `Codescovery.CaptureManager.sln`. Target `net10.0-windows10.0.19041.0`, Windows only (WPF, CsWinRT-projected WinRT, user32); needs .NET 10 SDK and Node 22 (the Domain build runs `npm` for `src/Web`, the React UI the app serves at `http://127.0.0.1:47800/`; skip with `-p:SkipWebBuild=true`, see docs/web-ui.md). xUnit tests in `src/Tests` (profile logic), no linter; CI = `.github/workflows/ci.yml` (build + test). A running app instance locks `bin\Debug` DLLs: close it before building. UI behaviour is checked with the UI Automation scripts in `.claude/scripts` (see docs/e2e-testing.md).
+Run from `src/`. Solution: `CaptureManager.sln`. Target `net10.0-windows10.0.19041.0`, Windows only (WPF, CsWinRT-projected WinRT, user32); needs .NET 10 SDK and Node 22 (the Domain build runs `npm` for `src/Web`, the React UI the app serves at `http://127.0.0.1:47800/`; skip with `-p:SkipWebBuild=true`, see docs/web-ui.md). xUnit tests in `src/Tests` (profile logic), no linter; CI = `.github/workflows/ci.yml` (build + test). A running app instance locks `bin\Debug` DLLs: close it before building. UI behaviour is checked with the UI Automation scripts in `.claude/scripts` (see docs/e2e-testing.md).
 
 ```bash
-dotnet restore src/Codescovery.CaptureManager.sln
-dotnet build   src/Codescovery.CaptureManager.sln
-dotnet test    src/Codescovery.CaptureManager.sln
-dotnet test    src/Tests/CodescoveryCaptureManager.Domain.Tests --filter "FullyQualifiedName~WindowRuleMatcherTests"   # single test class
-dotnet run --project src/Presentation/CodescoveryCaptureManager.App
+dotnet restore src/CaptureManager.sln
+dotnet build   src/CaptureManager.sln
+dotnet test    src/CaptureManager.sln
+dotnet test    src/Tests/CaptureManager.Domain.Tests --filter "FullyQualifiedName~WindowRuleMatcherTests"   # single test class
+dotnet run --project src/Presentation/CaptureManager.App
 cd src/Remote/invite-worker && npm ci && npm test   # Invite hand-shake Worker (vitest, Miniflare); second CI job
 cd src/Remote/invite-worker && npm run dev          # Worker on http://127.0.0.1:8787; app: CAPTURE_MANAGER_INVITE_URL=http://127.0.0.1:8787
 ```
 
-Debug start project: `Presentation/CodescoveryCaptureManager.App`.
+Debug start project: `Presentation/CaptureManager.App`.
 
 ## Architecture (short; full map in docs)
 
@@ -40,7 +40,7 @@ Non-obvious things:
 - `Startup.ServiceProvider` is cached (one provider); Scoped services are effectively singletons from the root. `IProfileService`, `IFocusBridge` are singletons.
 - `CapturableWindowsMonitoringService` and `WindowsProcessServices` are `internal`; only reachable via DI interfaces. `WindowCaptureService` is public and `new`ed by the UI, not injected.
 - The web page is a viewer: `Domain/Streaming` hardware-encodes the shown window (H.264) and `FocusBridgeService` streams it (docs/web-ui.md). Media Foundation calls that SharpDX cannot do go through raw vtables in `MediaFoundationNative`; keep them off RCW marshaling (apartment problems).
-- Invite (share by link, WebRTC via SIPSorcery, `Domain/Remote` + `src/Remote/invite-worker`; docs/invite.md, docs/invite-worker.md): nothing listens or calls out until Invite is pressed; remote viewers never touch `FocusBridgeService` (frames from `FrameEncoded`, state via `SharedViewStateChanged`); service URL defaults to `https://cm.wk.andradev.io/` (owner's Worker, deployed by hand with the `deploy invite worker` workflow), `CAPTURE_MANAGER_INVITE_URL` overrides; HKLM `SOFTWARE\Policies\Codescovery\CaptureManager` DWORD `DisableInvite`=1 removes it.
+- Invite (share by link, WebRTC via SIPSorcery, `Domain/Remote` + `src/Remote/invite-worker`; docs/invite.md, docs/invite-worker.md): nothing listens or calls out until Invite is pressed; remote viewers never touch `FocusBridgeService` (frames from `FrameEncoded`, state via `SharedViewStateChanged`); service URL defaults to `https://cm.wk.andradev.io/` (owner's Worker, deployed by hand with the `deploy invite worker` workflow), `CAPTURE_MANAGER_INVITE_URL` overrides; HKLM `SOFTWARE\Policies\andradev-io\capture-manager` DWORD `DisableInvite`=1 removes it.
 - Windows are bound by HWND. With an active profile, `ProfileService.FollowActiveProfile` rebinds on focus (restarted apps come back, windows whose title stops matching are released); hand-picked windows are not rebound (see known-issues).
 
 ## Doc index

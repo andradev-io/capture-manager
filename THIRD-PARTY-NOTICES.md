@@ -1,7 +1,7 @@
 # Third-party notices
 
 Capture Manager includes the following third-party software. Each is used under the terms quoted or named below.
-Versions are the ones the app is built with (`src/Domain/CodescoveryCaptureManager.Domain/CodescoveryCaptureManager.Domain.csproj`
+Versions are the ones the app is built with (`src/Domain/CaptureManager.Domain/CaptureManager.Domain.csproj`
 and its NuGet restore). Used by the Invite feature (WebRTC sending, not in a release yet).
 
 ## SIPSorcery 10.0.21 and SIPSorceryMedia.Abstractions 10.0.21
