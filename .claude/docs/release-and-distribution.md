@@ -1,6 +1,6 @@
 # Release & distribution
 
-> **Rename, 2026-12-07.** The owner renamed everything from Codescovery to the current scheme as a clean break: code `CaptureManager.*` (exe `CaptureManager.exe`), machine id `andradev-io.capture-manager` (Velopack package id, install folder, uninstall key, %AppData% folder, Run value, mutex), policy key `SOFTWARE\Policies\andradev-io\capture-manager`, winget `andradev-io.capture-manager`, Chocolatey `capture-manager`, title "Capture Manager", publisher "andradev.io" (decisions.md). Release v2.0.0 and the tags `v2.0.0` and `1.0.0` were deleted (remote and local), so **no download exists until the next release**. Old installs (`CodescoveryCaptureManager`) do not update and nothing is migrated. The paths, ids and asset names in the historical sections below ("Tested locally on 2026-11-18", "First real release: v2.0.0", dated test notes) are the pre-rename names.
+> **Rename, 2026-12-07.** The owner renamed everything from the previous brand to the current scheme as a clean break: code `CaptureManager.*` (exe `CaptureManager.exe`), machine id `andradev-io.capture-manager` (Velopack package id, install folder, uninstall key, %AppData% folder, Run value, mutex), policy key `SOFTWARE\Policies\andradev-io\capture-manager`, winget `andradev-io.capture-manager`, Chocolatey `capture-manager`, title "Capture Manager", publisher "andradev.io" (decisions.md). Release v2.0.0 and the tags `v2.0.0` and `1.0.0` were deleted (remote and local), so **no download exists until the next release**. Old installs (pre-rename package id) do not update and nothing is migrated. The paths, ids and asset names in the historical sections below ("Tested locally on 2026-11-18", "First real release: v2.0.0", dated test notes) are the pre-rename names.
 
 - **CI** `.github/workflows/ci.yml`: build on push to main + PRs (windows-latest, .NET 10 SDK). Second job `invite-worker` (ubuntu-latest, Node 22): `npm ci`, `npm run typecheck`, `npm test` in `src/Remote/invite-worker`.
 - **Invite hand-shake Worker** is not part of the release: it is deployed to the owner's Cloudflare account by the workflow `deploy invite worker`, started by hand from `main` (invite-worker.md, "Deploy"); no push or release deploys it. Live at `https://cm.wk.andradev.io` since 2026-12-05 (app default); no release includes Invite yet. Notices: `THIRD-PARTY-NOTICES.md`. **A release that contains Invite must repeat the SIPSorcery licence notice (BSD-3-Clause plus its additional use restriction, as in the README "Licence notice") in its release notes** (owner decision 2026-12-05, known-issues 21).
@@ -19,12 +19,12 @@
 - `global.json` pins SDK 10.0.401 temporarily because the .NET 11 RC SDK install needs a reboot; remove it when retargeting to net11 (and update ci/release `dotnet-version`).
 
 ## Tested locally on 2026-11-18 (same publish and pack commands as the workflow, vpk 1.2.161)
-- `Setup.exe --silent`: exit 0, installs to `%LocalAppData%\CodescoveryCaptureManager` (`current\`, `Update.exe`), desktop + Start menu shortcuts, uninstall entry under HKCU (`DisplayName` Codescovery Capture Manager, `QuietUninstallString` = `Update.exe --uninstall --silent`). The app is **not** started by a silent install.
+- `Setup.exe --silent`: exit 0, installs to `%LocalAppData%\<pre-rename package id>` (`current\`, `Update.exe`), desktop + Start menu shortcuts, uninstall entry under HKCU (`DisplayName` was the old name, `QuietUninstallString` = `Update.exe --uninstall --silent`). The app is **not** started by a silent install.
 - Installed app runs (version from the package, web viewer answers 200).
 - Update: 1.9.0 -> 1.9.1 through a 190 KB delta, and 1.9.1 -> 1.9.3 skipping a version. Downloaded at start, applied after the process ends, uninstall entry version updated.
 - Against the real GitHub releases (only the 2021 release exists): "No update available", no error.
 - Portable zip: runs, and checks for updates too.
-- `Update.exe --uninstall --silent`: folder, shortcuts and uninstall entry removed; the Run entry is removed by our hook. `%AppData%\CodescoveryCaptureManager` (profiles, settings, logs) is left in place.
+- `Update.exe --uninstall --silent`: folder, shortcuts and uninstall entry removed; the Run entry is removed by our hook. The old %AppData% folder (profiles, settings, logs) is left in place.
 - `choco pack` of `packaging/chocolatey` with version and hash filled in: package built. `winget validate` of `packaging/winget` (three files): passes.
 
 Single-file compression, measured (working set a few seconds after a hidden start):
@@ -40,8 +40,8 @@ Compression only saved disk space (the Velopack package is compressed anyway) an
 Found and fixed by the test: the app reopened itself (window visible) after quitting when an update was pending; package marked x86; uninstall left the Run entry; publisher shown as the package id; winget template was one file and failed validation.
 
 ## First real release: v2.0.0 (2026-11-18)
-- PR codescovery/capture-manager#1 merged into `main` (CI green on the PR and on `main`), then tag `v2.0.0` pushed on the merge commit. Chosen as 2.0.0, not 1.1.0: the app was largely rewritten since the 2021 release.
-- Release workflow passed on its first run (run 44333731538): publish, `vpk download github` (nothing usable to download, step still green), pack, `vpk upload github --publish`, checksum. Release is public and marked Latest with `CodescoveryCaptureManager-win-Setup.exe` (86.9 MB), `-win-Portable.zip` (79.4 MB), `CodescoveryCaptureManager-2.0.0-full.nupkg`, `releases.win.json`, `RELEASES`.
+- PR andradev-io/capture-manager#1 merged into `main` (CI green on the PR and on `main`), then tag `v2.0.0` pushed on the merge commit. Chosen as 2.0.0, not 1.1.0: the app was largely rewritten since the 2021 release.
+- Release workflow passed on its first run (run 44333731538): publish, `vpk download github` (nothing usable to download, step still green), pack, `vpk upload github --publish`, checksum. Release is public and marked Latest with the pre-rename package id assets `<id>-win-Setup.exe` (86.9 MB), `-win-Portable.zip` (79.4 MB), `<id>-2.0.0-full.nupkg`, `releases.win.json`, `RELEASES`.
 - Chocolatey and winget steps were skipped: the repository has no `CHOCO_API_KEY` / `WINGET_TOKEN` secrets.
 - Workflow warnings, not failures: `actions/checkout@v4`, `setup-dotnet@v4`, `setup-node@v4` target the deprecated Node 20 runtime (same in `ci.yml`); `App.Exit()` hides `Application.Exit` (`App.xaml.cs`).
 - `main` requires one approving review and verified commit signatures (classic branch protection, admins not enforced). The branch commits were unsigned; the PR was merged by the repository admin.

@@ -13,7 +13,7 @@
     <iconUrl>https://cdn.jsdelivr.net/gh/andradev-io/capture-manager@main/src/Presentation/CaptureManager.App/Assets/icon.png</iconUrl>
     <licenseUrl>https://github.com/andradev-io/capture-manager/blob/main/LICENSE</licenseUrl>
     <requireLicenseAcceptance>false</requireLicenseAcceptance>
-    <copyright>Copyright (c) 2021 Codescovery, 2026 Vinicius Andrade (andradev.io)</copyright>
+    <copyright>Copyright (c) 2021-2026 Vinicius Andrade (andradev.io)</copyright>
     <releaseNotes>https://github.com/andradev-io/capture-manager/releases/tag/v__VERSION__</releaseNotes>
     <tags>capture-manager screen-sharing window-capture streaming obs teams privacy foss</tags>
     <summary>Share one window instead of your whole screen, and still switch between apps.</summary>

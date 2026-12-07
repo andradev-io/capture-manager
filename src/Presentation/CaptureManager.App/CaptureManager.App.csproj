@@ -15,7 +15,7 @@
 	  <PackageIcon>icon32.png</PackageIcon>
 	  <RepositoryUrl>https://github.com/andradev-io/capture-manager</RepositoryUrl>
 	  <RepositoryType>git</RepositoryType>
-	  <Copyright>Copyright (c) 2021 Codescovery, 2026 Vinicius Andrade (andradev.io)</Copyright>
+	  <Copyright>Copyright (c) 2021-2026 Vinicius Andrade (andradev.io)</Copyright>
 	  <PackageLicenseExpression>MIT</PackageLicenseExpression>
 	  <Description>Multiple window capture application, that will display the focused windows only.</Description>
   </PropertyGroup>

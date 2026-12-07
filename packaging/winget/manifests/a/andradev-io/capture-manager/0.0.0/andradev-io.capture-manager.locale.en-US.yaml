@@ -12,7 +12,7 @@ PackageName: Capture Manager
 PackageUrl: https://cm.site.andradev.io/
 License: MIT
 LicenseUrl: https://github.com/andradev-io/capture-manager/blob/main/LICENSE
-Copyright: Copyright (c) 2021 Codescovery, 2026 Vinicius Andrade (andradev.io)
+Copyright: Copyright (c) 2021-2026 Vinicius Andrade (andradev.io)
 ShortDescription: Share one window instead of your whole screen, and still switch between apps.
 Description: |-
   You pick the windows you are willing to show. Capture Manager displays, inside its own window, only the picked window that currently has focus.
