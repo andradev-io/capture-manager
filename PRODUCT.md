@@ -8,7 +8,7 @@ web
 
 ## Stack
 
-- Web viewer (exists): React 18 + TypeScript + Vite in `src/Web/CodescoveryCaptureManager.Web`, built by the desktop app's build and served by the app itself at `http://127.0.0.1:47800/`.
+- Web viewer (exists): React 18 + TypeScript + Vite in `src/Web/CaptureManager.Web`, built by the desktop app's build and served by the app itself at `http://127.0.0.1:47800/`.
 - Product site (`site/`): delegated to the agent, which chose React 19 + MUI 9 + Emotion + Vite 8, the stack of the sibling andradev.io tool sites whose theme the owner asked to keep. Published with GitHub Pages; address `cm.site.andradev.io` (owner, live 2026-12-06).
 
 ## Users
@@ -43,11 +43,10 @@ Sharing a single window in a meeting tool locks the audience to that window; sha
 - The web viewer page is seen by the audience when the presenter shares that tab. Anything on it that is not the picture is visible to them unless "Output only" is on.
 - Privacy rules that hold across the product: only picked windows are captured; the web viewer listens on loopback; logs record program names and window handles, never window titles; a pre-filled issue report carries app version and environment only.
 - The app's interface is in English only. User documentation exists in English and Brazilian Portuguese (`README.md`, `README.pt-BR.md`).
-- Free and open source, MIT license. Self-contained installer, portable zip, self-update. Current version 2.0.0.
+- Free and open source, MIT license. Self-contained installer, portable zip, self-update. No release is published at the moment (v2.0.0 was withdrawn with the rename on 2026-12-07).
 - Terminology in use: "picked" / "selected" windows, "focus", "Live", "Standby" (picked windows exist, none focused), "Paused" (the user's pause), "Waiting" (profile active, window not open yet), "profile", "web viewer", "clean view", "Output only".
 
 Undecided:
-- Migration of repository, links and package identifiers from Codescovery to andradev.io (see Brand Commitments).
 - Whether the current logo stays.
 - Final address of the product site.
 - winget and Chocolatey packages are prepared but not published; the installer is not code-signed.
@@ -55,9 +54,9 @@ Undecided:
 ## Brand Commitments
 
 - Product name: **Capture Manager**. Fixed.
-- Signature: **Capture Manager by andradev.io**. andradev.io is now the owner of the project. Existing material still says Codescovery: the GitHub repository (`codescovery/capture-manager`), in-app links, README byline, installer publisher, package ids (`Codescovery.CaptureManager`, `codescovery-capture-manager`). Changing those is an open migration, not done.
+- Signature: **Capture Manager by andradev.io**. andradev.io is the owner of the project. Repository `andradev-io/capture-manager`, publisher "andradev.io", machine and package id `andradev-io.capture-manager` (winget; Chocolatey `capture-manager`), code namespaces `CaptureManager.*` (renamed from the old brand on 2026-12-07, clean break).
 - Brand color: green `#8DC63F`. Fixed.
-- Logo: a monogram "C" holding a window (`src/Presentation/CodescoveryCaptureManager.App/Assets/icon.svg`) is in use in the app, the installer and the web viewer. The owner did not mark it as fixed; treat it as current, not as a commitment.
+- Logo: a monogram "C" holding a window (`src/Presentation/CaptureManager.App/Assets/icon.svg`) is in use in the app, the installer and the web viewer. The owner did not mark it as fixed; treat it as current, not as a commitment.
 
 ## Evidence on Hand
 

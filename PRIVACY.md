@@ -12,7 +12,7 @@ Capture Manager runs on your computer. This page lists everything the program se
 
 After it starts, the installed app asks GitHub (the releases of this repository) whether a newer version exists, and downloads it if there is one. GitHub sees your IP address and the request itself, as with any download from GitHub. The update is applied when you close the app.
 
-Versions after v2.0.0 have a switch in Settings, "Check for updates automatically". Turn it off and the app does not contact GitHub for updates. v2.0.0 has no such switch. GitHub's privacy statement: https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement
+The app has a switch in Settings, "Check for updates automatically". Turn it off and the app does not contact GitHub for updates. (v2.0.0, an earlier release that is no longer published, had no such switch.) GitHub's privacy statement: https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement
 
 ## Web viewer
 

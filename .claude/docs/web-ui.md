@@ -1,4 +1,4 @@
-# Web UI (`src/Web/CodescoveryCaptureManager.Web`)
+# Web UI (`src/Web/CaptureManager.Web`)
 
 React 18 + TypeScript + Vite app, part of the solution tree. **It is a viewer of the desktop app**: Capture Manager captures, hardware-encodes to H.264 and streams the window it is showing; the page decodes with WebCodecs and paints it. The desktop app builds the page, embeds it in the Domain assembly and serves it at `http://127.0.0.1:47800/` (same server as the focus bridge). Open that URL in Chrome/Edge (use `127.0.0.1`, not `localhost`: `HttpListener` matches the Host header to its prefix).
 
@@ -54,11 +54,11 @@ Client -> server: the text `key` = request a key frame (only message accepted).
 
 ## Serving and build
 - `StaticSiteResponder` reads resources `web/<path>` from the Domain assembly; unknown path without extension -> `index.html` (SPA).
-- `CodescoveryCaptureManager.Domain.csproj` target `BuildWebUi`: `npm ci` if needed, `npm run build` (`tsc --noEmit && vite build`), `dist/**` -> `EmbeddedResource` `LogicalName="web/<path>"` (backslashes normalized). Needs Node 22; `-p:SkipWebBuild=true` skips it (page then not served). CI/release run `actions/setup-node@v4`.
+- `CaptureManager.Domain.csproj` target `BuildWebUi`: `npm ci` if needed, `npm run build` (`tsc --noEmit && vite build`), `dist/**` -> `EmbeddedResource` `LogicalName="web/<path>"` (backslashes normalized). Needs Node 22; `-p:SkipWebBuild=true` skips it (page then not served). CI/release run `actions/setup-node@v4`.
 
 ## Dev loop
 ```bash
-cd src/Web/CodescoveryCaptureManager.Web
+cd src/Web/CaptureManager.Web
 npm install
 npm run dev     # Vite :5173, connects to the running desktop app at ws://127.0.0.1:47800
 npm test        # vitest: lib/focus.ts, lib/annexb.ts

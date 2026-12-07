@@ -58,7 +58,7 @@ try {
   Check 'toolbar shows active profile name' ($null -ne (ByName $main 'E2E Profile'))
 }
 finally {
-  Get-Process CodescoveryCaptureManager.App -ErrorAction SilentlyContinue | Stop-Process -Force
+  Get-Process CaptureManager -ErrorAction SilentlyContinue | Stop-Process -Force
   Get-Process notepad -ErrorAction SilentlyContinue | ? { $_.MainWindowTitle -like '*alpha-profile-test*' } | Stop-Process -Force
   Remove-Item $alpha -ErrorAction SilentlyContinue
   Remove-Item $dataDir -Recurse -ErrorAction SilentlyContinue

@@ -1,7 +1,7 @@
 # Renders the monogram logo (same geometry as Assets/icon.svg) to icon.png (512) and a multi-size icon.ico.
 # Run after changing the logo: powershell -File .claude/scripts/make-icon.ps1
 Add-Type -AssemblyName System.Drawing
-$assets = Join-Path $PSScriptRoot '..\..\src\Presentation\CodescoveryCaptureManager.App\Assets'
+$assets = Join-Path $PSScriptRoot '..\..\src\Presentation\CaptureManager.App\Assets'
 
 function Add-RoundedRect($path, [single]$x, [single]$y, [single]$w, [single]$h, [single]$r) {
   $d = 2 * $r

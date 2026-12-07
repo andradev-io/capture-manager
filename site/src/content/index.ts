@@ -8,13 +8,13 @@ export type { Content, Language } from './types'
 /** The release the page announces; update it with each release. */
 export const RELEASE = '2.0.0'
 
-export const REPO = 'https://github.com/codescovery/capture-manager'
+export const REPO = 'https://github.com/andradev-io/capture-manager'
 export const OWNER_URL = 'https://andradev.io/'
 
 const LATEST = `${REPO}/releases/latest/download`
 export const LINKS = {
-  installer: `${LATEST}/CodescoveryCaptureManager-win-Setup.exe`,
-  portable: `${LATEST}/CodescoveryCaptureManager-win-Portable.zip`,
+  installer: `${LATEST}/andradev-io.capture-manager-win-Setup.exe`,
+  portable: `${LATEST}/andradev-io.capture-manager-win-Portable.zip`,
   releases: `${REPO}/releases`,
   release: `${REPO}/releases/tag/v${RELEASE}`,
   issues: `${REPO}/issues`,
@@ -28,7 +28,7 @@ export const LINKS = {
 
 export const SOURCE_SNIPPET = `git clone ${REPO}.git
 cd capture-manager
-dotnet run --project src/Presentation/CodescoveryCaptureManager.App`
+dotnet run --project src/Presentation/CaptureManager.App`
 
 export const CONTENT: Record<Language, Content> = { en, pt }
 export const LANGUAGES: Language[] = ['en', 'pt']

@@ -17,11 +17,11 @@ jobs:
         with:
           dotnet-version: 10.0.x
       - name: Restore
-        run: dotnet restore src/Codescovery.CaptureManager.sln
+        run: dotnet restore src/CaptureManager.sln
       - name: Build
-        run: dotnet build src/Codescovery.CaptureManager.sln --configuration Release --no-restore
+        run: dotnet build src/CaptureManager.sln --configuration Release --no-restore
       - name: Test
-        run: dotnet test src/Codescovery.CaptureManager.sln --configuration Release --no-build
+        run: dotnet test src/CaptureManager.sln --configuration Release --no-build
 
   invite-worker:
     runs-on: ubuntu-latest

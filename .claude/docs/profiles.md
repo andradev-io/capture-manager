@@ -9,7 +9,7 @@ Saved sets of windows, re-applied in one click. Design rationale and later phase
 - `WindowRuleFactory.FromWindow`: process + `Contains` title (leading `*`/`●` dirty markers stripped). Empty title → `Any` with auto-attach off.
 
 ## Persistence
-`JsonProfileStore`: `%AppData%\CodescoveryCaptureManager\profiles.json` and `settings.json` (camelCase, enums as strings). Override directory with env var `CAPTURE_MANAGER_DATA_DIR` (used by e2e tests). Atomic write (temp + move). Missing file → empty; corrupt file → empty and the bad file is copied to `*.bak`.
+`JsonProfileStore`: `%AppData%\andradev-io.capture-manager\profiles.json` and `settings.json` (camelCase, enums as strings). Override directory with env var `CAPTURE_MANAGER_DATA_DIR` (used by e2e tests). Atomic write (temp + move). Missing file → empty; corrupt file → empty and the bad file is copied to `*.bak`.
 
 Fallback mode is persisted for `Message`/`KeepLast` only; "Always show: <window>" is a live handle and resets to message on restart.
 
@@ -22,4 +22,4 @@ Fallback mode is persisted for `Message`/`KeepLast` only; "Always show: <window>
 - A profile can only ever expose windows its rules match, and the picker/profile menu is the only way windows join the monitored set.
 
 ## Verification
-Unit tests in `src/Tests/CodescoveryCaptureManager.Domain.Tests`; UI flow in `.claude/scripts/e2e-profiles.ps1` (see [e2e-testing.md](e2e-testing.md)).
+Unit tests in `src/Tests/CaptureManager.Domain.Tests`; UI flow in `.claude/scripts/e2e-profiles.ps1` (see [e2e-testing.md](e2e-testing.md)).

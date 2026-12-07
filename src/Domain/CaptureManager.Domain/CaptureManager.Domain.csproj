@@ -1,0 +1,45 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.11" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.11" />
+    <PackageReference Include="SIPSorcery" Version="10.0.21" />
+    <PackageReference Include="SharpDX" Version="4.2.0" />
+    <PackageReference Include="SharpDX.D3DCompiler" Version="4.2.0" />
+    <PackageReference Include="SharpDX.Direct3D11" Version="4.2.0" />
+    <PackageReference Include="SharpDX.MediaFoundation" Version="4.2.0" />
+    <PackageReference Include="VirtualDesktop" Version="4.0.1" />
+    <PackageReference Include="VirtualDesktop.WPF" Version="4.0.1" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <WebProjectDir>$(MSBuildThisFileDirectory)..\..\Web\CaptureManager.Web\</WebProjectDir>
+    <WebDistDir>$(WebProjectDir)dist\</WebDistDir>
+  </PropertyGroup>
+
+  <!-- React UI embedded as resources `web/...`, served by FocusBridgeService. Pass -p:SkipWebBuild=true to build without Node. -->
+  <Target Name="BuildWebUi" BeforeTargets="AssignTargetPaths" Condition="'$(SkipWebBuild)' != 'true'">
+    <Exec Command="npm ci --no-audit --no-fund" WorkingDirectory="$(WebProjectDir)" Condition="!Exists('$(WebProjectDir)node_modules')" ContinueOnError="true" />
+    <Exec Command="npm run build" WorkingDirectory="$(WebProjectDir)" ContinueOnError="true" />
+    <ItemGroup>
+      <WebUiFile Include="$(WebDistDir)**\*" />
+      <EmbeddedResource Include="@(WebUiFile)" LogicalName="web/$([System.String]::new('%(RecursiveDir)').Replace('\','/'))%(Filename)%(Extension)" />
+    </ItemGroup>
+    <Warning Condition="'@(WebUiFile)' == ''" Text="Web UI not built (is Node installed?). The desktop app works, but http://127.0.0.1:47800/ will not serve a page." />
+  </Target>
+
+  <ItemGroup>
+    <Folder Include="Constants\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="CaptureManager.Domain.Tests" />
+  </ItemGroup>
+
+</Project>

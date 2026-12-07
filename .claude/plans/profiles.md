@@ -18,7 +18,7 @@ WindowRule { ProcessName, TitleMatch (Any | Contains | Exact | Regex), TitlePatt
 
 ## Architecture (Domain, no WPF)
 - `CaptureProfile`, `WindowRule` (records) + `WindowRuleMatcher` (pure, unit-testable).
-- `IProfileStore` → `JsonProfileStore`: `%AppData%\CodescoveryCaptureManager\profiles.json`, `System.Text.Json`, atomic write (temp + move), tolerate corrupt/missing file (start empty, keep a `.bak`).
+- `IProfileStore` → `JsonProfileStore`: `%AppData%\andradev-io.capture-manager\profiles.json`, `System.Text.Json`, atomic write (temp + move), tolerate corrupt/missing file (start empty, keep a `.bak`).
 - `IProfileService`: `Profiles`, `Active`, `Apply(profile)`, `SaveCurrentAs(name)`, `Delete`, events. `Apply` diffs resolved windows against the monitoring service (`Add/RemoveMonitoringWindow`), then `StopCapture` + `SyncWithForegroundWindow` (never shows an unfocused window).
 - Live rebind: while a profile is active, rescan every ~2 s (not the 10 ms focus poll) and attach newly matching windows / drop vanished ones (already handled by `PruneClosedWindows`).
 - App settings in the same folder (`settings.json`): last profile, fallback mode (fixes known-issue 17).

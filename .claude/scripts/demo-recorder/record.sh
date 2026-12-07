@@ -17,8 +17,8 @@ OUT="$REPO/docs/images"
 SCENES="${*:-focus pause web stills tour}"
 
 # The app is single-instance: with one already running, a second launch only shows the first. Never kill it here.
-# tasklist cuts image names at 25 characters ("CodescoveryCaptureManager"), so match the name without its extension.
-if tasklist 2>/dev/null | grep -qi "CodescoveryCaptureManager"; then
+# Match the image name of the app exe (CaptureManager.exe).
+if tasklist 2>/dev/null | grep -qi "^CaptureManager\.exe"; then
   echo "Capture Manager is running. Quit it from the tray icon first, then run this again."
   exit 1
 fi
@@ -28,8 +28,8 @@ if [ -n "$APP_EXE" ]; then
   APP="$APP_EXE"
 else
   VERSION="$(git -C "$REPO" describe --tags --abbrev=0 2>/dev/null | sed 's/^v//')"
-  dotnet build "$REPO/src/Presentation/CodescoveryCaptureManager.App" -o "$WORK/app" -p:Version="${VERSION:-1.0.0}" --nologo -v q | grep -E " error |Web UI not built" | sort -u
-  APP="$(cygpath -w "$WORK/app/CodescoveryCaptureManager.App.exe")"
+  dotnet build "$REPO/src/Presentation/CaptureManager.App" -o "$WORK/app" -p:Version="${VERSION:-1.0.0}" --nologo -v q | grep -E " error |Web UI not built" | sort -u
+  APP="$(cygpath -w "$WORK/app/CaptureManager.exe")"
 fi
 dotnet build "$HERE" -o "$WORK/rec" --nologo -v q | grep -E " error " | sort -u
 

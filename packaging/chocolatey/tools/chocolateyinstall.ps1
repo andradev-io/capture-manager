@@ -2,12 +2,13 @@ $ErrorActionPreference = 'Stop'
 
 $packageArgs = @{
   packageName    = $env:ChocolateyPackageName
+  softwareName   = 'Capture Manager'
   fileType       = 'exe'
-  silentArgs     = '--silent'
-  validExitCodes = @(0)
-  url64bit       = 'https://github.com/codescovery/capture-manager/releases/download/v__VERSION__/CodescoveryCaptureManager-win-Setup.exe'
+  url64bit       = 'https://github.com/andradev-io/capture-manager/releases/download/v__VERSION__/andradev-io.capture-manager-win-Setup.exe'
   checksum64     = '__SHA256__'
   checksumType64 = 'sha256'
+  silentArgs     = '--silent'
+  validExitCodes = @(0)
 }
 
 Install-ChocolateyPackage @packageArgs

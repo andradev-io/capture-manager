@@ -19,7 +19,7 @@ public static class Native {
 $script:UIA = [System.Windows.Automation.AutomationElement]
 $script:Tree = [System.Windows.Automation.TreeScope]
 $script:root = $script:UIA::RootElement
-$script:AppExe = Join-Path $PSScriptRoot "..\..\src\Presentation\CodescoveryCaptureManager.App\bin\Debug\net10.0-windows10.0.19041.0\CodescoveryCaptureManager.App.exe"
+$script:AppExe = Join-Path $PSScriptRoot "..\..\src\Presentation\CaptureManager.App\bin\Debug\net10.0-windows10.0.19041.0\CaptureManager.exe"
 
 function Fg { [Native]::Title([Native]::GetForegroundWindow()) }
 function Prop($p, $v) { New-Object System.Windows.Automation.PropertyCondition($p, $v) }

@@ -93,7 +93,7 @@ Stop sharing: app closes all peers, sends `end`, closes socket; DO sends `ended`
 - Non-trickle ICE (full SDP once): fewer messages, POC-proven; costs <= 3 s on join.
 - Viewer socket kept for the whole session: reliable removed/ended signal without adding fields to the `{show,paused}` channel.
 - Service URL from `CAPTURE_MANAGER_INVITE_URL`; default is a `.invalid` placeholder (never resolves); https required except loopback.
-- Policy HKLM `SOFTWARE\Policies\Codescovery\CaptureManager` DWORD `DisableInvite`=1: under `Policies`, so users cannot write it.
+- Policy HKLM `SOFTWARE\Policies\andradev-io\capture-manager` DWORD `DisableInvite`=1: under `Policies`, so users cannot write it.
 - Rejected: secret in path/query (sent to Worker, logged, previewed); app-generated codes (client chooses entropy); KV/D1 storage
   (persists); hibernation API (needs serialized state); WebSocket video relay (Worker would see video); `allow everyone`.
 
@@ -226,12 +226,12 @@ after allow 15 s; answer after offer 30 s; connect 10 s (app and page); ping eve
   - No log line contains link, secret, token, code, SDP, names or IPs (AppLog privacy rule, logging.md).
   - (AC9) `dotnet build ... -p:SkipWebBuild=true` and `dotnet test` green, 81 old tests + new ones.
 - Out of scope: second encoder (part B), TURN, UI, Worker.
-- Verify with: `dotnet build src/Codescovery.CaptureManager.sln -p:SkipWebBuild=true`; `dotnet test src/Codescovery.CaptureManager.sln --filter "FullyQualifiedName~Remote"`; manual: `wrangler dev` + `CAPTURE_MANAGER_INVITE_URL=http://127.0.0.1:8787` + a tiny console harness or the integrated app.
+- Verify with: `dotnet build src/CaptureManager.sln -p:SkipWebBuild=true`; `dotnet test src/CaptureManager.sln --filter "FullyQualifiedName~Remote"`; manual: `wrangler dev` + `CAPTURE_MANAGER_INVITE_URL=http://127.0.0.1:8787` + a tiny console harness or the integrated app.
 
 ### WP-C: WPF UI
 - Stack / task: WPF/XAML, C#, MaterialDesign + `Themes/Theme.xaml` styles -> skills: `develop:dotnet8`, `design-philosophy`; follow `DESIGN.md`.
 - Goal: Invite controls, join prompt, viewer list, Stop sharing, status bar + tray state, settings, policy-hidden UI.
-- Owns: `Presentation/CodescoveryCaptureManager.App/**` (Startup.cs, Windows/*, Tray/*, Themes/*, new `Remote/*` views and a
+- Owns: `Presentation/CaptureManager.App/**` (Startup.cs, Windows/*, Tray/*, Themes/*, new `Remote/*` views and a
   `#if DEBUG` `FakeRemoteShareService` used when `CAPTURE_MANAGER_FAKE_INVITE=1`), `.claude/scripts/e2e-invite.ps1` (UI Automation).
 - Contracts used: `IRemoteShareService`, models, `AppSettings.InviteViewerLimit` / `InviteLinkLifetimeMinutes`, `RemoteShareOptions` ranges.
 - Depends on: contracts only. Registers the DEBUG fake in `Startup.cs`; orchestrator swaps in `services.AddRemoteShare()`.
@@ -248,7 +248,7 @@ after allow 15 s; answer after offer 30 s; connect 10 s (app and page); ping eve
   - All event handlers marshal to the Dispatcher; app exit calls `StopAsync(AppClosing)` (bounded wait <= 2 s).
   - UI text mentions that viewers learn your public IP address (WebRTC).
 - Out of scope: Domain code, Worker, README text (give notes to the orchestrator).
-- Verify with: `dotnet build src/Codescovery.CaptureManager.sln -p:SkipWebBuild=true`; run with `CAPTURE_MANAGER_FAKE_INVITE=1` and
+- Verify with: `dotnet build src/CaptureManager.sln -p:SkipWebBuild=true`; run with `CAPTURE_MANAGER_FAKE_INVITE=1` and
   drive the fake (join, allow, deny, remove, stop); `pwsh .claude/scripts/e2e-invite.ps1`.
 
 ## Integration (orchestrator)
@@ -267,7 +267,7 @@ MITM, no TURN, 80 fps / 4 Mbps until part B), roadmap status. 5. Third-party not
 - Connect timeout: block UDP (Windows firewall rule for the app) -> both sides show "could not connect" in ~10 s, slot freed.
 - Viewer tab closed / network lost: viewer removed from the list; encoder stops when no local or remote viewer remains.
 - Worker restart mid-share: app goes Reconnecting, watchers keep the picture, after 30 s share ends with ServiceLost.
-- Policy: set `HKLM\SOFTWARE\Policies\Codescovery\CaptureManager\DisableInvite`=1 (admin) -> no button; also check HKCU is ignored.
+- Policy: set `HKLM\SOFTWARE\Policies\andradev-io\capture-manager\DisableInvite`=1 (admin) -> no button; also check HKCU is ignored.
 - Names: 40+ chars, emoji, RTL override, control chars, HTML: shown as plain text, truncated/refused consistently on both sides.
 - Logs: grep the app log and `wrangler dev` output for the code, secret, token, names, `a=candidate`, IP addresses: none.
 - Nothing before Invite: `netstat -ano` for the app shows only the loopback bridge; no DNS for the service until Invite.

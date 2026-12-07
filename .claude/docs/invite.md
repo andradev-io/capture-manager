@@ -40,7 +40,7 @@ Reconnect: socket lost -> Reconnecting (watchers keep watching; `Allow`/`Deny` r
 | Link lifetime | `AppSettings.InviteLinkLifetimeMinutes` | 120, clamped 5..480 |
 | Service URL | `CAPTURE_MANAGER_INVITE_URL` | unset or blank: `https://cm.wk.andradev.io/` (`DefaultServiceUrl`, the owner's Worker). Set but not a URL: placeholder `https://invite.capture-manager.invalid/` -> `ServiceNotConfigured` (a mistyped value never falls back to the public service). https required, http only on loopback; no query, fragment or user info; `.invalid` hosts refused |
 | STUN | `CAPTURE_MANAGER_STUN` (comma list, only `stun:` kept) | `stun:stun.cloudflare.com:3478` |
-| Policy | HKLM `SOFTWARE\Policies\Codescovery\CaptureManager` DWORD `DisableInvite` = 1 | `IsAvailable` false, `StartAsync` -> `DisabledByPolicy`; while live re-read on every join and every 60 s (`TimeProvider` timer): set -> share ends `DisabledByPolicy`. HKCU ignored |
+| Policy | HKLM `SOFTWARE\Policies\andradev-io\capture-manager` DWORD `DisableInvite` = 1 | `IsAvailable` false, `StartAsync` -> `DisabledByPolicy`; while live re-read on every join and every 60 s (`TimeProvider` timer): set -> share ends `DisabledByPolicy`. HKCU ignored |
 
 Timeouts (from `RemoteShareOptions`): connect 10 s, handshake 30 s, ICE gathering 2.5 s, reconnect grace 30 s, key frame requests 1/s, ping 25 s.
 
@@ -52,9 +52,9 @@ Lifecycle lines prefixed `Invite:` (share live with limit and minutes, someone a
 
 ## Run against a local Worker
 1. Worker: `cd src/Remote/invite-worker && npm ci && npm run dev` (http://127.0.0.1:8787; see invite-worker.md for why not plain `npx wrangler dev`).
-2. App: `set CAPTURE_MANAGER_INVITE_URL=http://127.0.0.1:8787` (optionally `CAPTURE_MANAGER_STUN=...`), then `dotnet run --project src/Presentation/CodescoveryCaptureManager.App` (`Startup.cs` calls `services.AddRemoteShare()`; in a Debug build `CAPTURE_MANAGER_FAKE_INVITE=1` swaps in the fake instead).
+2. App: `set CAPTURE_MANAGER_INVITE_URL=http://127.0.0.1:8787` (optionally `CAPTURE_MANAGER_STUN=...`), then `dotnet run --project src/Presentation/CaptureManager.App` (`Startup.cs` calls `services.AddRemoteShare()`; in a Debug build `CAPTURE_MANAGER_FAKE_INVITE=1` swaps in the fake instead).
 3. Pick a window, Invite, copy the link, open it in Chromium (`http://127.0.0.1:8787` is a secure context), type a name, Allow in the app. Measured on one machine: picture 190 to 320 ms after Allow (about 1.9 s for the first viewer of a session, encoder start); Pause blanks it; Stop ends it.
-4. Check the log (`%AppData%\CodescoveryCaptureManager\logs\capture-manager.log`): only `Invite:` lifecycle lines, no code / name / `a=candidate` / addresses.
+4. Check the log (`%AppData%\andradev-io.capture-manager\logs\capture-manager.log`): only `Invite:` lifecycle lines, no code / name / `a=candidate` / addresses.
 
 ## Protocol vector note
 Fixed 2026-12-05: `SEAL_TEST_VECTOR.cases[1]` (purpose `offer`) in protocol.ts now has the 17-character plaintext with literal backslash escapes and the matching sealed value; `InviteSealTests` uses the same text. Both sides reproduce both cases.

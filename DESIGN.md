@@ -138,7 +138,7 @@ components:
 
 # Design System: Capture Manager
 
-Scope: the product site in `site/` (React 19, MUI 9, Emotion, Vite). Tokens live in `site/src/theme.ts`; browser-level surfaces (selection, scrollbar, focus outline) in `site/src/index.css`. The in-app web viewer page in `src/Web/CodescoveryCaptureManager.Web` is a different surface with its own tokens (plain CSS, Segoe UI, `src/styles.css`) and does not follow this document.
+Scope: the product site in `site/` (React 19, MUI 9, Emotion, Vite). Tokens live in `site/src/theme.ts`; browser-level surfaces (selection, scrollbar, focus outline) in `site/src/index.css`. The in-app web viewer page in `src/Web/CaptureManager.Web` is a different surface with its own tokens (plain CSS, Segoe UI, `src/styles.css`) and does not follow this document.
 
 ## Overview
 
