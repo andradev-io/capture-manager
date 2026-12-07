@@ -83,7 +83,7 @@ Em construção; não faz parte da v2.0.0 nem de outra versão publicada. Clique
 
 - Somente as janelas que você escolheu são capturadas, e só enquanto estão em foco (ou enquanto você optou por manter uma visível).
 - O viewer web escuta no endereço de loopback; nada é enviado para outra máquina.
-- O aplicativo instalado consulta o GitHub em busca de atualizações depois de iniciar. Settings > "Check for updates automatically" desliga isso. A lista completa do que é enviado, e quando: [PRIVACY.md](PRIVACY.md) (em inglês).
+- O aplicativo instalado consulta o GitHub em busca de atualizações depois de iniciar. Settings > "Check for updates automatically" desliga isso (versões depois da v2.0.0). A lista completa do que é enviado, e quando: [PRIVACY.md](PRIVACY.md) (em inglês).
 - O arquivo de log (Settings > About > Open logs folder) registra nomes de programas e identificadores de janela, nunca títulos de janela.
 
 ## Problemas
