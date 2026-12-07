@@ -14,6 +14,11 @@ name: Packages
 # Each target runs only when its secret is set: CHOCO_API_KEY (Chocolatey),
 # WINGET_TOKEN (winget, classic PAT; the package must already exist in
 # microsoft/winget-pkgs). Drafts and prereleases are skipped.
+#
+# Prereleases (tag vX.Y.Z-<suffix>, e.g. v1.0.0-rc1, or a release marked
+# prerelease) never reach a store: a "release" event for one skips the
+# prepare job (and with it everything); workflow_dispatch / workflow_call
+# with such a tag fails in "Resolve release" with an error.
 
 on:
   release:
@@ -56,6 +61,11 @@ env:
 
 jobs:
   prepare:
+    # Release event: skip prereleases and drafts, by flag and by tag name.
+    if: >-
+      ${{ github.event_name != 'release' ||
+      (!github.event.release.prerelease && !github.event.release.draft &&
+      !contains(github.event.release.tag_name, '-')) }}
     runs-on: windows-latest
     outputs:
       tag: ${{ steps.release.outputs.tag }}
@@ -72,6 +82,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ inputs.tag || github.event.release.tag_name }}
         run: |
+          if ($env:TAG.Contains('-')) {
+            $msg = "Tag '$env:TAG' is a prerelease: prereleases are never sent to Chocolatey or winget."
+            "::error::$msg"
+            $msg >> $env:GITHUB_STEP_SUMMARY
+            exit 1
+          }
           if ($env:TAG -notmatch '^v(\d+\.\d+\.\d+)$') {
             "Tag '$env:TAG' is not vX.Y.Z: nothing published." >> $env:GITHUB_STEP_SUMMARY
             "publish=false" >> $env:GITHUB_OUTPUT

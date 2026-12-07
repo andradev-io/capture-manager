@@ -1,5 +1,9 @@
 name: Release
 
+# Tag vX.Y.Z: stable release, also sent to Chocolatey and winget.
+# Tag vX.Y.Z-<suffix> (e.g. v1.0.0-rc1): GitHub prerelease only. A tag is a
+# prerelease when its name contains '-'; every guard below decides from
+# github.ref_name, not from step outputs.
 on:
   push:
     tags: ['v*']
@@ -31,6 +35,9 @@ jobs:
         run: |
           $version = "${{ github.ref_name }}".TrimStart('v')
           "value=$version" >> $env:GITHUB_OUTPUT
+          if ($version.Contains('-')) {
+            "Tag ${{ github.ref_name }} is a prerelease: GitHub prerelease only, not sent to Chocolatey or winget." >> $env:GITHUB_STEP_SUMMARY
+          }
 
       - name: Install vpk
         run: dotnet tool install --global vpk --version ${{ env.VPK_VERSION }}
@@ -84,6 +91,8 @@ jobs:
           --packAuthors "andradev.io"
           --icon src/Presentation/CaptureManager.App/Assets/icon.ico
 
+      # --pre for a prerelease tag: the release is not marked Latest, and
+      # installs (GithubSource with prerelease=false) do not see it.
       - name: Upload to GitHub release
         if: ${{ vars.LOCAL_SIGNING != 'true' }}
         run: >
@@ -91,6 +100,7 @@ jobs:
           --repoUrl ${{ env.REPO_URL }}
           --token ${{ secrets.GITHUB_TOKEN }}
           --publish
+          ${{ contains(github.ref_name, '-') && '--pre' || '' }}
           --releaseName "v${{ steps.version.outputs.value }}"
           --tag ${{ github.ref_name }}
 
@@ -99,9 +109,11 @@ jobs:
   # GITHUB_TOKEN, which fires no "release" event. With LOCAL_SIGNING=true the
   # owner's token publishes it and its "release: published" event starts
   # packages.yml instead. Either way it runs once per release.
+  # Never for a prerelease tag (name contains '-'); packages.yml refuses
+  # those as well.
   packages:
     needs: release
-    if: ${{ vars.LOCAL_SIGNING != 'true' }}
+    if: ${{ vars.LOCAL_SIGNING != 'true' && !contains(github.ref_name, '-') }}
     permissions:
       contents: read
     uses: ./.github/workflows/packages.yml

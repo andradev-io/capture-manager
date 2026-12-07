@@ -21,7 +21,8 @@
       7. Verifies signature and timestamp of Setup.exe and of the main exe and
          Update.exe inside the portable zip.
       8. Prints the SHA256 of Setup.exe, asks for the tag, then uploads and
-         publishes with "vpk upload github --publish".
+         publishes with "vpk upload github --publish" (plus --pre for a
+         prerelease tag vX.Y.Z-<suffix>, e.g. v1.0.0-rc1).
       9. Prints a summary.
 
     -DryRun does everything that does not need the certificate: no signing, no
@@ -29,7 +30,7 @@
     folder under %TEMP%), never into the repository.
 
 .PARAMETER Tag
-    Release tag, for example v2.1.0.
+    Release tag, for example v2.1.0, or v1.0.0-rc1 for a prerelease.
 
 .PARAMETER Thumbprint
     SHA1 thumbprint of the signing certificate in Cert:\CurrentUser\My.
@@ -389,10 +390,13 @@ function Test-SignedFile {
 $token = $null
 try {
     if ($Tag -notmatch '^v(\d+\.\d+\.\d+)(-[0-9A-Za-z][0-9A-Za-z.-]*)?$') {
-        throw "Tag must look like vX.Y.Z (got '$Tag')."
+        throw "Tag must look like vX.Y.Z or vX.Y.Z-<suffix> (got '$Tag')."
     }
     $numericVersion = $Matches[1]
     $version = $Tag.Substring(1)
+    # vX.Y.Z-<suffix> (e.g. v1.0.0-rc1): uploaded as a GitHub prerelease (--pre),
+    # same test as release.yml (the tag contains '-').
+    $isPrerelease = $Tag.Contains('-')
     $repoUrl = 'https://github.com/' + $Repo
 
     if ($PublishDir -and -not $DryRun) {
@@ -421,6 +425,9 @@ try {
         Write-Host "DRY RUN: nothing is signed, verified or uploaded." -ForegroundColor Yellow
     }
     Write-Host ("Tag {0}, version {1}, repo {2}" -f $Tag, $version, $Repo)
+    if ($isPrerelease) {
+        Write-Host 'Prerelease tag: uploaded with --pre (not Latest; never sent to Chocolatey or winget).' -ForegroundColor Yellow
+    }
     Write-Host ("WorkDir: " + $WorkDir)
 
     # 1 ---------------------------------------------------------------------
@@ -566,6 +573,7 @@ try {
     $releaseUrl = $null
     if ($DryRun) {
         Write-Info 'Dry run: nothing uploaded, no confirmation asked.'
+        if ($isPrerelease) { Write-Info 'A real run uploads with --publish --pre (GitHub prerelease).' }
     }
     else {
         Assert-NoPublishedRelease -RepoName $Repo -TagName $Tag -IsDryRun $false
@@ -575,8 +583,10 @@ try {
             Write-Host ("Signed packages are in " + $releasesDir)
             exit 1
         }
-        Invoke-Native -Exe $vpk -Arguments @('upload', 'github', '--repoUrl', $repoUrl, '--token', $token, '--publish',
-            '--releaseName', ('v' + $version), '--tag', $Tag, '--outputDir', $releasesDir) -Secret $token -What 'vpk upload github' | Out-Null
+        $uploadArgs = @('upload', 'github', '--repoUrl', $repoUrl, '--token', $token, '--publish')
+        if ($isPrerelease) { $uploadArgs += '--pre' }
+        $uploadArgs += @('--releaseName', ('v' + $version), '--tag', $Tag, '--outputDir', $releasesDir)
+        Invoke-Native -Exe $vpk -Arguments $uploadArgs -Secret $token -What 'vpk upload github' | Out-Null
         $rel = Get-ExistingRelease -RepoName $Repo -TagName $Tag
         if ($rel) { $releaseUrl = $rel.url }
     }
