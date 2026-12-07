@@ -1,0 +1,33 @@
+# Chocolatey
+
+Package id `capture-manager`, title "Capture Manager". The package holds no binaries: `tools/chocolateyinstall.ps1` downloads `CodescoveryCaptureManager-win-Setup.exe` from the GitHub release, checks its SHA256 and runs it with `--silent`. `tools/chocolateyuninstall.ps1` runs `Update.exe --uninstall --silent` from the HKCU uninstall entry `CodescoveryCaptureManager` and does nothing if the app is already gone.
+
+`__VERSION__` and `__SHA256__` are placeholders filled by `.github/workflows/packages.yml` in a copy before `choco pack`; never commit filled values.
+
+The installer is per-user: the app lands in `%LocalAppData%\CodescoveryCaptureManager` and HKCU of the account that runs `choco` (with UAC elevation of your own account that is you; from another admin account, SYSTEM or a management agent it is that account). Uninstall must run as the same account.
+
+## Owner setup (once)
+
+1. Create an account on [community.chocolatey.org](https://community.chocolatey.org/) (the account that pushes becomes the package maintainer).
+2. Copy the API key from the account page.
+3. Add it as the repository secret `CHOCO_API_KEY`.
+4. First push: run the Packages workflow by hand (Actions > Packages > Run workflow, tag `v2.0.0`, targets `chocolatey`), or wait for the next release. The first version goes through the automated validator and verifier and then human moderation, which can take days; follow the package page and answer the moderator there.
+
+Later versions are pushed by `packages.yml` for every published, non-prerelease `vX.Y.Z` release; they are moderated too until the package is trusted.
+
+## Test locally
+
+```powershell
+$work = Join-Path $env:TEMP 'choco-test'
+Copy-Item packaging/chocolatey "$work/src" -Recurse
+Remove-Item "$work/src/README.md"
+$hash = (Get-FileHash <downloaded Setup.exe> -Algorithm SHA256).Hash
+Get-ChildItem "$work/src" -Recurse -Include *.nuspec, *.ps1 | ForEach-Object {
+  (Get-Content $_.FullName -Raw).Replace('__VERSION__', '2.0.0').Replace('__SHA256__', $hash) |
+    Set-Content $_.FullName -NoNewline
+}
+choco pack "$work/src/capture-manager.nuspec" --outputdirectory "$work/out"
+# Elevated shell, installs for the current account:
+choco install capture-manager --source "$work/out" -y
+choco uninstall capture-manager -y
+```

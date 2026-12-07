@@ -1,0 +1,190 @@
+name: Packages
+
+# Publishes a GitHub release to Chocolatey and winget.
+#
+# Started by:
+# - release.yml (workflow_call) when CI published the release itself
+#   (LOCAL_SIGNING not 'true'). That release was published with
+#   GITHUB_TOKEN, which fires no "release" event, so this is the only run.
+# - "release: published" when the owner's token published it
+#   (packaging/sign-release.ps1, LOCAL_SIGNING=true). release.yml does not
+#   call this workflow in that mode, so this is the only run.
+# - By hand (workflow_dispatch) for an existing release, e.g. a retry.
+#
+# Each target runs only when its secret is set: CHOCO_API_KEY (Chocolatey),
+# WINGET_TOKEN (winget, classic PAT; the package must already exist in
+# microsoft/winget-pkgs). Drafts and prereleases are skipped.
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag (vX.Y.Z)
+        required: true
+        type: string
+      targets:
+        description: Package managers to publish to
+        required: true
+        default: both
+        type: choice
+        options: [both, chocolatey, winget]
+  workflow_call:
+    inputs:
+      tag:
+        description: Release tag (vX.Y.Z)
+        required: true
+        type: string
+    secrets:
+      CHOCO_API_KEY:
+        required: false
+      WINGET_TOKEN:
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: packages-${{ inputs.tag || github.event.release.tag_name }}
+  cancel-in-progress: false
+
+env:
+  SETUP_ASSET: CodescoveryCaptureManager-win-Setup.exe
+  CHOCO_ID: capture-manager
+  WINGET_ID: andradev.CaptureManager
+
+jobs:
+  prepare:
+    runs-on: windows-latest
+    outputs:
+      tag: ${{ steps.release.outputs.tag }}
+      version: ${{ steps.release.outputs.version }}
+      publish: ${{ steps.release.outputs.publish }}
+      sha256: ${{ steps.setup.outputs.sha256 }}
+      chocolatey: ${{ steps.targets.outputs.chocolatey }}
+      winget: ${{ steps.targets.outputs.winget }}
+    steps:
+      - name: Resolve release
+        id: release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag || github.event.release.tag_name }}
+        run: |
+          if ($env:TAG -notmatch '^v(\d+\.\d+\.\d+)$') {
+            "Tag '$env:TAG' is not vX.Y.Z: nothing published." >> $env:GITHUB_STEP_SUMMARY
+            "publish=false" >> $env:GITHUB_OUTPUT
+            exit 0
+          }
+          $version = $Matches[1]
+          $info = gh release view $env:TAG --repo $env:GITHUB_REPOSITORY --json isDraft,isPrerelease | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0) { throw "Release $env:TAG not found." }
+          if ($info.isDraft -or $info.isPrerelease) {
+            "Release $env:TAG is a draft or prerelease: nothing published." >> $env:GITHUB_STEP_SUMMARY
+            "publish=false" >> $env:GITHUB_OUTPUT
+            exit 0
+          }
+          "tag=$env:TAG" >> $env:GITHUB_OUTPUT
+          "version=$version" >> $env:GITHUB_OUTPUT
+          "publish=true" >> $env:GITHUB_OUTPUT
+
+      - name: Setup checksum
+        id: setup
+        if: ${{ steps.release.outputs.publish == 'true' }}
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.release.outputs.tag }}
+        run: |
+          $dir = Join-Path $env:RUNNER_TEMP 'setup'
+          gh release download $env:TAG --repo $env:GITHUB_REPOSITORY --pattern $env:SETUP_ASSET --dir $dir
+          if ($LASTEXITCODE -ne 0) { throw "Could not download $env:SETUP_ASSET from $env:TAG." }
+          $hash = (Get-FileHash (Join-Path $dir $env:SETUP_ASSET) -Algorithm SHA256).Hash
+          $assets = (gh release view $env:TAG --repo $env:GITHUB_REPOSITORY --json assets | ConvertFrom-Json).assets
+          $digest = ($assets | Where-Object { $_.name -eq $env:SETUP_ASSET }).digest
+          if ($digest -and $digest -ne ('sha256:' + $hash.ToLowerInvariant())) {
+            throw "SHA256 $hash does not match the release asset digest $digest."
+          }
+          "sha256=$hash" >> $env:GITHUB_OUTPUT
+          "$env:SETUP_ASSET ($env:TAG) SHA256: ``$hash``" >> $env:GITHUB_STEP_SUMMARY
+
+      - name: Targets
+        id: targets
+        if: ${{ steps.release.outputs.publish == 'true' }}
+        shell: pwsh
+        env:
+          HAS_CHOCO: ${{ secrets.CHOCO_API_KEY != '' }}
+          HAS_WINGET: ${{ secrets.WINGET_TOKEN != '' }}
+          WANT_CHOCO: ${{ inputs.targets != 'winget' }}
+          WANT_WINGET: ${{ inputs.targets != 'chocolatey' }}
+        run: |
+          $choco = $env:HAS_CHOCO -eq 'true' -and $env:WANT_CHOCO -eq 'true'
+          $winget = $env:HAS_WINGET -eq 'true' -and $env:WANT_WINGET -eq 'true'
+          if ($env:WANT_CHOCO -ne 'true') { "Chocolatey: not selected." >> $env:GITHUB_STEP_SUMMARY }
+          elseif (-not $choco) { "Chocolatey: skipped, secret ``CHOCO_API_KEY`` is not set." >> $env:GITHUB_STEP_SUMMARY }
+          if ($env:WANT_WINGET -ne 'true') { "winget: not selected." >> $env:GITHUB_STEP_SUMMARY }
+          elseif (-not $winget) { "winget: skipped, secret ``WINGET_TOKEN`` is not set." >> $env:GITHUB_STEP_SUMMARY }
+          "chocolatey=$($choco.ToString().ToLowerInvariant())" >> $env:GITHUB_OUTPUT
+          "winget=$($winget.ToString().ToLowerInvariant())" >> $env:GITHUB_OUTPUT
+
+  chocolatey:
+    needs: prepare
+    if: ${{ needs.prepare.outputs.publish == 'true' && needs.prepare.outputs.chocolatey == 'true' }}
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Chocolatey pack
+        shell: pwsh
+        env:
+          VERSION: ${{ needs.prepare.outputs.version }}
+          SHA256: ${{ needs.prepare.outputs.sha256 }}
+        run: |
+          $src = Join-Path $env:RUNNER_TEMP 'choco-src'
+          $out = Join-Path $env:RUNNER_TEMP 'choco-out'
+          New-Item -ItemType Directory -Force $out | Out-Null
+          Copy-Item packaging/chocolatey $src -Recurse
+          Remove-Item (Join-Path $src 'README.md') -ErrorAction SilentlyContinue
+          Get-ChildItem $src -Recurse -File -Include *.nuspec, *.ps1 | ForEach-Object {
+            $text = (Get-Content $_.FullName -Raw).Replace('__VERSION__', $env:VERSION).Replace('__SHA256__', $env:SHA256)
+            if ($text -match '__[A-Z0-9]+__') { throw "Unfilled placeholder in $($_.Name)." }
+            Set-Content -LiteralPath $_.FullName -Value $text -NoNewline -Encoding utf8NoBOM
+          }
+          choco pack (Join-Path $src "$env:CHOCO_ID.nuspec") --outputdirectory $out
+          if ($LASTEXITCODE -ne 0) { throw 'choco pack failed.' }
+
+      - name: Chocolatey push
+        shell: pwsh
+        env:
+          VERSION: ${{ needs.prepare.outputs.version }}
+          CHOCO_API_KEY: ${{ secrets.CHOCO_API_KEY }}
+        run: |
+          $nupkg = Join-Path $env:RUNNER_TEMP "choco-out/$env:CHOCO_ID.$env:VERSION.nupkg"
+          choco push $nupkg --source https://push.chocolatey.org/ --api-key $env:CHOCO_API_KEY
+          if ($LASTEXITCODE -ne 0) { throw 'choco push failed.' }
+          "Chocolatey: pushed $env:CHOCO_ID $env:VERSION (goes through community moderation)." >> $env:GITHUB_STEP_SUMMARY
+
+  winget:
+    needs: prepare
+    if: ${{ needs.prepare.outputs.publish == 'true' && needs.prepare.outputs.winget == 'true' }}
+    runs-on: windows-latest
+    steps:
+      - name: Winget update
+        id: winget
+        uses: vedantmgoyal9/winget-releaser@v2
+        with:
+          identifier: ${{ env.WINGET_ID }}
+          version: ${{ needs.prepare.outputs.version }}
+          release-tag: ${{ needs.prepare.outputs.tag }}
+          release-repository: ${{ github.repository }}
+          installers-regex: 'CodescoveryCaptureManager-win-Setup\.exe$'
+          fork-user: ${{ vars.WINGET_FORK_USER || github.repository_owner }}
+          token: ${{ secrets.WINGET_TOKEN }}
+
+      - name: Summary
+        shell: pwsh
+        env:
+          PR_URL: ${{ steps.winget.outputs.pr-url }}
+        run: |
+          "winget: pull request $env:PR_URL" >> $env:GITHUB_STEP_SUMMARY

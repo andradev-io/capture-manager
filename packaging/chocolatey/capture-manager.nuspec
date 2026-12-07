@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<package xmlns="http://schemas.microsoft.com/packaging/2015/06/nuspec.xsd">
+  <metadata>
+    <id>capture-manager</id>
+    <version>__VERSION__</version>
+    <title>Capture Manager</title>
+    <authors>Vinicius Andrade</authors>
+    <projectUrl>https://cm.site.andradev.io/</projectUrl>
+    <projectSourceUrl>https://github.com/andradev-io/capture-manager</projectSourceUrl>
+    <packageSourceUrl>https://github.com/andradev-io/capture-manager/tree/main/packaging/chocolatey</packageSourceUrl>
+    <docsUrl>https://github.com/andradev-io/capture-manager#readme</docsUrl>
+    <bugTrackerUrl>https://github.com/andradev-io/capture-manager/issues</bugTrackerUrl>
+    <iconUrl>https://cdn.jsdelivr.net/gh/andradev-io/capture-manager@main/src/Presentation/CodescoveryCaptureManager.App/Assets/icon.png</iconUrl>
+    <licenseUrl>https://github.com/andradev-io/capture-manager/blob/main/LICENSE</licenseUrl>
+    <requireLicenseAcceptance>false</requireLicenseAcceptance>
+    <copyright>Copyright (c) 2021 Codescovery</copyright>
+    <releaseNotes>https://github.com/andradev-io/capture-manager/releases/tag/v__VERSION__</releaseNotes>
+    <tags>capture-manager screen-sharing window-capture streaming obs teams privacy foss</tags>
+    <summary>Share one window instead of your whole screen, and still switch between apps.</summary>
+    <description><![CDATA[Capture Manager lets you share one window instead of your whole screen, and still switch between apps.
+
+You pick the windows you are willing to show. Capture Manager displays, inside its own window, only the picked window that currently has focus. In Teams, Meet, OBS or any other tool you share the Capture Manager window: whatever you did not pick never reaches your viewers.
+
+## Features
+
+- Pick windows from a list with live thumbnails; change the selection at any time.
+- Follows your focus: the shown window switches as you switch apps.
+- Pause with a button, the tray menu or a global hotkey.
+- Profiles: save a set of windows as rules and bring it back later.
+- Web viewer on the same computer, so you can share a browser tab instead of the app window.
+- Runs in the tray; optional start with Windows.
+
+## Package notes
+
+- The installer is per-user: the app is installed to `%LocalAppData%\CodescoveryCaptureManager` of the account that runs Chocolatey. In Programs and Features it is listed as "Codescovery Capture Manager".
+- The app updates itself from GitHub releases. This package may lag behind until its next version is published.
+- Uninstalling leaves settings, profiles and logs in `%AppData%\CodescoveryCaptureManager`.
+- Requires Windows 10 version 2004 or later, 64-bit.
+]]></description>
+  </metadata>
+  <files>
+    <file src="tools\**" target="tools" />
+  </files>
+</package>

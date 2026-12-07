@@ -1,0 +1,28 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.12.0.schema.json
+PackageIdentifier: andradev.CaptureManager
+PackageVersion: 2.0.0
+MinimumOSVersion: 10.0.19041.0
+InstallerType: exe
+Scope: user
+InstallModes:
+  - interactive
+  - silent
+  - silentWithProgress
+InstallerSwitches:
+  Silent: --silent
+  SilentWithProgress: --silent
+UpgradeBehavior: install
+ProductCode: CodescoveryCaptureManager
+ReleaseDate: 2026-11-18
+AppsAndFeaturesEntries:
+  - DisplayName: Codescovery Capture Manager
+    Publisher: Codescovery
+    ProductCode: CodescoveryCaptureManager
+InstallationMetadata:
+  DefaultInstallLocation: '%LocalAppData%\CodescoveryCaptureManager'
+Installers:
+  - Architecture: x64
+    InstallerUrl: https://github.com/andradev-io/capture-manager/releases/download/v2.0.0/CodescoveryCaptureManager-win-Setup.exe
+    InstallerSha256: F143CB602EB1B0B2E7656C36A20B20463F49845BFEE0647D569DF27815A8CCA3
+ManifestType: installer
+ManifestVersion: 1.12.0

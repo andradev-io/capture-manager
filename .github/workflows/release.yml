@@ -15,9 +15,6 @@ env:
 jobs:
   release:
     runs-on: windows-latest
-    env:
-      WINGET_TOKEN: ${{ secrets.WINGET_TOKEN }}
-      CHOCO_API_KEY: ${{ secrets.CHOCO_API_KEY }}
     steps:
       - uses: actions/checkout@v4
 
@@ -97,30 +94,17 @@ jobs:
           --releaseName "v${{ steps.version.outputs.value }}"
           --tag ${{ github.ref_name }}
 
-      - name: Setup checksum
-        id: setup
-        if: ${{ vars.LOCAL_SIGNING != 'true' }}
-        shell: pwsh
-        run: |
-          $hash = (Get-FileHash "Releases/${{ env.PACK_ID }}-win-Setup.exe" -Algorithm SHA256).Hash
-          "sha256=$hash" >> $env:GITHUB_OUTPUT
-
-      - name: Chocolatey pack and push
-        if: ${{ vars.LOCAL_SIGNING != 'true' && env.CHOCO_API_KEY != '' }}
-        shell: pwsh
-        run: |
-          $dir = 'packaging/chocolatey'
-          $nuspec = "$dir/codescovery-capture-manager.nuspec"
-          $install = "$dir/tools/chocolateyinstall.ps1"
-          (Get-Content $nuspec -Raw).Replace('__VERSION__', '${{ steps.version.outputs.value }}') | Set-Content $nuspec
-          (Get-Content $install -Raw).Replace('__VERSION__', '${{ steps.version.outputs.value }}').Replace('__SHA256__', '${{ steps.setup.outputs.sha256 }}') | Set-Content $install
-          choco pack $nuspec --outputdirectory artifacts
-          choco push "artifacts/codescovery-capture-manager.${{ steps.version.outputs.value }}.nupkg" --source https://push.chocolatey.org/ --api-key $env:CHOCO_API_KEY
-
-      - name: Winget update
-        if: ${{ vars.LOCAL_SIGNING != 'true' && env.WINGET_TOKEN != '' }}
-        uses: vedantmgoyal9/winget-releaser@v2
-        with:
-          identifier: Codescovery.CaptureManager
-          installers-regex: 'Setup\.exe$'
-          token: ${{ env.WINGET_TOKEN }}
+  # Publishes to Chocolatey and winget (each only when its secret is set).
+  # Only here when CI published the release: that release was published with
+  # GITHUB_TOKEN, which fires no "release" event. With LOCAL_SIGNING=true the
+  # owner's token publishes it and its "release: published" event starts
+  # packages.yml instead. Either way it runs once per release.
+  packages:
+    needs: release
+    if: ${{ vars.LOCAL_SIGNING != 'true' }}
+    permissions:
+      contents: read
+    uses: ./.github/workflows/packages.yml
+    with:
+      tag: ${{ github.ref_name }}
+    secrets: inherit
