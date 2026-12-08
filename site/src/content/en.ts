@@ -175,9 +175,9 @@ export const en: Content = {
     title: 'Invite: share by link',
     lede: 'Press Invite to get a link. Each person who opens it types a name, and you allow or deny them in the app. Approved viewers see in their browser what the app shows, blank while it is paused.',
     previewLabel: 'Preview',
-    previewTitle: 'Not in the current release',
+    previewTitle: 'Not in a stable release yet',
     previewBody:
-      'Invite is not in any published release, and v1.0.0, the first one, is not out yet. Invite is still being built and tested, so there is nothing to download or try today.',
+      'Invite is in the release candidate v1.0.0-rc1, a pre-release that is not signed. v1.0.0, the first stable release, is not out yet. Invite is still being built and tested.',
     bullets: [
       'The picture goes directly from your computer to the viewer\u2019s, encrypted (WebRTC).',
       'Nothing listens or connects until you press Invite.',

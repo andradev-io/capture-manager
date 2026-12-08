@@ -6,7 +6,7 @@ import { LINKS } from '../../content'
 import { useLanguage } from '../../i18n'
 import { Section } from '../common/Section'
 
-/** Invite is a preview that is not in the current release: the facts, a clear "not available" note, the licence notice. */
+/** Invite is a preview that is not in a stable release yet (only in a release candidate): the facts, a clear note, the licence notice. */
 export function Invite() {
   const { content } = useLanguage()
   const text = content.invite

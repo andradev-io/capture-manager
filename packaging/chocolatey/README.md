@@ -11,7 +11,7 @@ The installer is per-user: the app lands in `%LocalAppData%\andradev-io.capture-
 1. Create an account on [community.chocolatey.org](https://community.chocolatey.org/) (the account that pushes becomes the package maintainer).
 2. Copy the API key from the account page.
 3. Add it as the repository secret `CHOCO_API_KEY`.
-4. First push: run the Packages workflow by hand for an existing release (Actions > Packages > Run workflow, its tag, targets `chocolatey`), or wait for the next release. No release exists at the moment (v2.0.0 was deleted with the rename on 2026-12-07). The first version goes through the automated validator and verifier and then human moderation, which can take days; follow the package page and answer the moderator there.
+4. First push: run the Packages workflow by hand for an existing release (Actions > Packages > Run workflow, its tag, targets `chocolatey`), or wait for the next release. No stable release exists at the moment (v2.0.0 was deleted with the rename on 2026-12-07; the pre-release v1.0.0-rc1 of 2026-12-08 is never sent to Chocolatey). The first version goes through the automated validator and verifier and then human moderation, which can take days; follow the package page and answer the moderator there.
 
 Later versions are pushed by `packages.yml` for every published, non-prerelease `vX.Y.Z` release; they are moderated too until the package is trusted.
 

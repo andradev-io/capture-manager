@@ -176,9 +176,9 @@ export const pt: Content = {
     title: 'Invite: compartilhar por link',
     lede: 'Clique em Invite para gerar um link. Cada pessoa que abre o link digita um nome, e você permite ou nega a entrada no aplicativo. Quem for aprovado vê no navegador o que o aplicativo mostra, em branco durante a pausa.',
     previewLabel: 'Prévia',
-    previewTitle: 'Não está na versão atual',
+    previewTitle: 'Ainda não está em uma versão estável',
     previewBody:
-      'O Invite não está em nenhuma versão publicada, e a v1.0.0, a primeira, ainda não saiu. Ele ainda está em construção e em testes, então não há nada para baixar ou experimentar hoje.',
+      'O Invite está na versão candidata v1.0.0-rc1, uma pré-versão sem assinatura. A v1.0.0, a primeira versão estável, ainda não saiu. Ele ainda está em construção e em testes.',
     bullets: [
       'A imagem vai diretamente do seu computador para o do espectador, criptografada (WebRTC).',
       'Nada escuta nem se conecta antes de você clicar em Invite.',
