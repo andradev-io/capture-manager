@@ -67,7 +67,7 @@ Abra `http://127.0.0.1:47800/` no Chrome ou no Edge (use `127.0.0.1`, não `loca
 Em construção; está na versão candidata v1.0.0-rc1, mas ainda não em uma versão estável. Clique em **Invite** para gerar um link; quem abre o link digita um nome e pede para entrar, e você escolhe **Allow** ou **Deny** para cada pessoa no aplicativo. Quem for aprovado vê no navegador o que o aplicativo mostra (em branco durante a pausa), enviado diretamente do seu computador para o dela, criptografado (WebRTC). Nada escuta nem se conecta antes de você clicar em Invite, e **Stop sharing** encerra todos os espectadores e o link.
 
 - Na conexão direta, você e cada espectador aprovado veem o endereço IP público um do outro.
-- O recurso precisa de um pequeno serviço de handshake que repassa a preparação da conexão entre o aplicativo e o navegador (nunca a imagem). Esse serviço roda em `cm.wk.andradev.io` (código em `src/Remote/invite-worker`); ainda não foi testado com compartilhamentos reais.
+- O recurso precisa de um pequeno serviço de handshake que repassa a preparação da conexão entre o aplicativo e o navegador (nunca a imagem). Esse serviço roda em `cm.wk.andradev.io` (código em `src/Remote/invite-worker`); até agora foi testado com um único compartilhamento real.
 - Administradores podem remover o recurso: registro `HKLM\SOFTWARE\Policies\andradev-io\capture-manager`, DWORD `DisableInvite` = `1`.
 - **Aviso de licença.** O Invite usa a biblioteca SIPSorcery. A licença dela é BSD-3-Clause com uma restrição de uso adicional que o restante do Capture Manager não tem. A restrição vale para quem usa ou redistribui uma versão que contém o Invite. A seção 2 da licença diz (texto original, em inglês):
 

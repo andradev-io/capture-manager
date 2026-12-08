@@ -79,5 +79,5 @@ A viewer who joins when `maxViewers` are already allowed gets `error share-full`
 - No TURN: viewers behind networks that block direct UDP show "could not connect".
 - A viewer socket that connects and never joins is closed after 10 s (`JOIN_DEADLINE_MS`), and at most 20 such sockets per share are accepted (`MAX_UNJOINED_PER_SHARE`).
 - The page's STUN server is `DEFAULT_STUN` from protocol.ts, fixed in code (no Worker variable).
-- Never deployed to Cloudflare; only run with `wrangler dev` (live run with the real app and headless Edge 158 on one machine, 2026-12-05: results in invite.md), vitest (133 tests) and the attack script (29 checks).
+- Deployed to Cloudflare at `https://cm.wk.andradev.io` (2026-12-05). One real share ran through the deployed Worker (rc1, 2026-12-08, owner's report: one viewer on another network; invite.md). Otherwise run with `wrangler dev` (live run with the real app and headless Edge 158 on one machine, 2026-12-05: results in invite.md), vitest (133 tests) and the attack script (29 checks).
 - The start-up sweep of `invite-worker-dev-*` folders also deletes the folder of a second dev server that is still running (from reading the code, not run; known-issues 38). Open items for the whole feature: known-issues.md, Invite section.
