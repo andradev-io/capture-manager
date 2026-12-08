@@ -30,7 +30,7 @@ By [andradev.io](https://andradev.io/). Windows only.
 
 ## Install
 
-No release is published right now (the earlier one was withdrawn when the project was renamed); until the next one, build from source (below). Once it is out: download `andradev-io.capture-manager-win-Setup.exe` from the [latest release](https://github.com/andradev-io/capture-manager/releases/latest) and run it. It installs for the current user, without administrator rights.
+A release candidate, [v1.0.0-rc1](https://github.com/andradev-io/capture-manager/releases/tag/v1.0.0-rc1), is on the Releases page: a pre-release, not signed (Windows SmartScreen warns about it). The stable v1.0.0 is not published yet; you can also build from source (below). Download `andradev-io.capture-manager-win-Setup.exe` from the [v1.0.0-rc1 release](https://github.com/andradev-io/capture-manager/releases/tag/v1.0.0-rc1) and run it. It installs for the current user, without administrator rights. A release candidate does not update itself to a later release candidate; it does update to v1.0.0. The [latest release](https://github.com/andradev-io/capture-manager/releases/latest) link works only once the stable release exists.
 
 `andradev-io.capture-manager-win-Portable.zip` in the same release runs without installing.
 
@@ -62,9 +62,9 @@ Open `http://127.0.0.1:47800/` in Chrome or Edge (use `127.0.0.1`, not `localhos
 
 ![The web viewer page follows the focused picked window](docs/images/web.en.gif)
 
-### Invite (preview, not in a release yet)
+### Invite (preview, in release candidate v1.0.0-rc1)
 
-Being built; not part of any release. Press **Invite** to get a link; people who open it type a name and ask to join, and you **Allow** or **Deny** each one in the app. Approved viewers see in their browser what the app shows (blank while paused), sent directly from your computer to theirs, encrypted (WebRTC). Nothing listens or connects until you press Invite, and **Stop sharing** ends every viewer and the link.
+Being built; in the release candidate v1.0.0-rc1, not in a stable release yet. Press **Invite** to get a link; people who open it type a name and ask to join, and you **Allow** or **Deny** each one in the app. Approved viewers see in their browser what the app shows (blank while paused), sent directly from your computer to theirs, encrypted (WebRTC). Nothing listens or connects until you press Invite, and **Stop sharing** ends every viewer and the link.
 
 - A direct connection means you and each approved viewer see each other's public IP address.
 - It needs a small hand-shake service that passes the connection set-up between the app and the browser (never the picture). That service runs at `cm.wk.andradev.io` (source in `src/Remote/invite-worker`); it has not been tried with real shares yet.
