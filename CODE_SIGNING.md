@@ -2,7 +2,7 @@
 
 ## Status
 
-No release is signed yet. Signing is being set up with a Certum Open Source Code Signing certificate, issued to the maintainer as an individual; the certificate is not issued yet, so no release is signed. This page describes the policy that will apply once releases are signed.
+No release is signed yet. Signing is being set up with a Certum Open Source Code Signing certificate, issued to the maintainer as an individual; the certificate is not issued yet, so no release is signed: the release candidate v1.0.0-rc1 is published unsigned. This page describes the policy that will apply once releases are signed.
 
 Signed files will show the publisher "Open Source Developer" followed by the maintainer's name.
 
@@ -27,4 +27,4 @@ See [PRIVACY.md](PRIVACY.md). In short: no accounts, telemetry or analytics; the
 
 ## Third-party components
 
-Licences of the components that ship with the program are in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). The Invite feature (not in any release yet) uses SIPSorcery, whose licence is BSD-3-Clause with an additional use restriction; that licence is not OSI-approved. The README's "Licence notice" describes it.
+Licences of the components that ship with the program are in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). The Invite feature (in the release candidate v1.0.0-rc1, unsigned) uses SIPSorcery, whose licence is BSD-3-Clause with an additional use restriction; that licence is not OSI-approved. The README's "Licence notice" describes it.

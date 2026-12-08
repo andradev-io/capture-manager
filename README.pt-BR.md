@@ -30,7 +30,7 @@ Por [andradev.io](https://andradev.io/). Somente Windows. A interface do aplicat
 
 ## Instalação
 
-Nenhuma versão está publicada no momento (a anterior foi retirada quando o projeto mudou de nome); até a próxima, compile a partir do código-fonte (abaixo). Quando ela sair: baixe `andradev-io.capture-manager-win-Setup.exe` da [versão mais recente](https://github.com/andradev-io/capture-manager/releases/latest) e execute. A instalação é feita para o usuário atual, sem direitos de administrador.
+Uma versão candidata, a [v1.0.0-rc1](https://github.com/andradev-io/capture-manager/releases/tag/v1.0.0-rc1), está na página de Releases: é uma pré-versão, sem assinatura (o SmartScreen do Windows exibe um aviso). A versão estável v1.0.0 ainda não foi publicada; você também pode compilar a partir do código-fonte (abaixo). Baixe `andradev-io.capture-manager-win-Setup.exe` da [versão v1.0.0-rc1](https://github.com/andradev-io/capture-manager/releases/tag/v1.0.0-rc1) e execute. A instalação é feita para o usuário atual, sem direitos de administrador. Uma versão candidata não se atualiza sozinha para uma versão candidata posterior, mas se atualiza para a v1.0.0. O link da [versão mais recente](https://github.com/andradev-io/capture-manager/releases/latest) só funciona depois que a versão estável existir.
 
 `andradev-io.capture-manager-win-Portable.zip`, na mesma versão, roda sem instalar.
 
@@ -62,9 +62,9 @@ Abra `http://127.0.0.1:47800/` no Chrome ou no Edge (use `127.0.0.1`, não `loca
 
 ![A página do viewer web acompanha a janela escolhida em foco](docs/images/web.pt.gif)
 
-### Invite (prévia, ainda não está em nenhuma versão)
+### Invite (prévia, na versão candidata v1.0.0-rc1)
 
-Em construção; não faz parte de nenhuma versão publicada. Clique em **Invite** para gerar um link; quem abre o link digita um nome e pede para entrar, e você escolhe **Allow** ou **Deny** para cada pessoa no aplicativo. Quem for aprovado vê no navegador o que o aplicativo mostra (em branco durante a pausa), enviado diretamente do seu computador para o dela, criptografado (WebRTC). Nada escuta nem se conecta antes de você clicar em Invite, e **Stop sharing** encerra todos os espectadores e o link.
+Em construção; está na versão candidata v1.0.0-rc1, mas ainda não em uma versão estável. Clique em **Invite** para gerar um link; quem abre o link digita um nome e pede para entrar, e você escolhe **Allow** ou **Deny** para cada pessoa no aplicativo. Quem for aprovado vê no navegador o que o aplicativo mostra (em branco durante a pausa), enviado diretamente do seu computador para o dela, criptografado (WebRTC). Nada escuta nem se conecta antes de você clicar em Invite, e **Stop sharing** encerra todos os espectadores e o link.
 
 - Na conexão direta, você e cada espectador aprovado veem o endereço IP público um do outro.
 - O recurso precisa de um pequeno serviço de handshake que repassa a preparação da conexão entre o aplicativo e o navegador (nunca a imagem). Esse serviço roda em `cm.wk.andradev.io` (código em `src/Remote/invite-worker`); ainda não foi testado com compartilhamentos reais.

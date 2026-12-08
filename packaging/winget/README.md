@@ -2,7 +2,7 @@
 
 Package id `andradev-io.capture-manager`, publisher "andradev.io", name "Capture Manager".
 
-`manifests/a/andradev-io/capture-manager/0.0.0/` is a **template**, not a release: version `0.0.0`, the URL pattern of the Setup asset and a zero SHA256. No release exists at the moment (v2.0.0 was deleted with the rename on 2026-12-07), so there are no real values to put in. The folder has the same path as in microsoft/winget-pkgs. It passes:
+`manifests/a/andradev-io/capture-manager/0.0.0/` is a **template**, not a release: version `0.0.0`, the URL pattern of the Setup asset and a zero SHA256. No stable release exists at the moment (v2.0.0 was deleted with the rename on 2026-12-07; the pre-release v1.0.0-rc1 of 2026-12-08 is never sent to winget), so there are no real values to put in. The folder has the same path as in microsoft/winget-pkgs. It passes:
 
 ```powershell
 winget validate --manifest packaging/winget/manifests/a/andradev-io/capture-manager/0.0.0

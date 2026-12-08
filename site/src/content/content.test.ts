@@ -58,7 +58,7 @@ describe('content', () => {
     }
   })
 
-  it('Invite is marked as a preview that is not in the current release, in both languages', () => {
+  it('Invite is marked as a preview that is not in a stable release yet, in both languages', () => {
     for (const content of Object.values(CONTENT)) {
       const { previewLabel, previewTitle, previewBody } = content.invite
       expect(previewLabel.length).toBeGreaterThan(0)
