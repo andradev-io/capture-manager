@@ -48,7 +48,7 @@ Tested live on one machine through two fix rounds (last run 2026-12-05: local `n
 37. **Drop notice names** (A2, cosmetic): three dropped viewers read "Gus, Hal and 1 more"; with three it should name all three.
 38. **Dev folder sweep** (A4, from reading the code, not run): `npm run dev` deletes every `invite-worker-dev-*` folder in the temp directory at start, including the one a second running dev server is using.
 
-## Release signing (signing runner, 2026-12-14; job never run on GitHub)
+## Release signing (signing runner, 2026-12-14; `v1.0.0-rc3` signed and published through it)
 
 39. **Unofficial signing client**: `ssign` is reverse-engineered from Certum's desktop client and reuses its application id; Certum can break or refuse it without notice. Only `auth.rs` was read line by line; the rest by search. Fallback: `LOCAL_SIGNING=true` + `packaging/sign-release.ps1` on Windows with SimplySign Desktop (never run for real either).
 40. **Self-hosted runner on a public repository**: any workflow run that GitHub lets start could ask for the label `signing`. Guards: the runner is online only while an approved `sign` job of a tag push exists (hands-off mode) or during a `sign-login` window, job `sign` needs a tag push and the `release` environment, `cm-sign-auto open` refuses without such a job, and the session is removed at the end. Not guarded: another workflow run that asks for the label during that window (for example a fork pull request approved to run) executes as `signer`, can use the open session, and could leave files or processes behind for the next one. Owner's setting to check: Actions > General > approval for outside contributors' workflows.
