@@ -30,11 +30,11 @@ By [andradev.io](https://andradev.io/). Windows only.
 
 ## Install
 
-A release candidate, [v1.0.0-rc1](https://github.com/andradev-io/capture-manager/releases/tag/v1.0.0-rc1), is on the Releases page: a pre-release, not signed (Windows SmartScreen warns about it). The stable v1.0.0 is not published yet; you can also build from source (below). Download `andradev-io.capture-manager-win-Setup.exe` from the [v1.0.0-rc1 release](https://github.com/andradev-io/capture-manager/releases/tag/v1.0.0-rc1) and run it. It installs for the current user, without administrator rights. A release candidate does not update itself to a later release candidate; it does update to v1.0.0. The [latest release](https://github.com/andradev-io/capture-manager/releases/latest) link works only once the stable release exists.
+Download `andradev-io.capture-manager-win-Setup.exe` from the [latest release](https://github.com/andradev-io/capture-manager/releases/latest) (v1.0.0 is the first stable release) and run it. It installs for the current user, without administrator rights, and updates itself to later stable releases. The installer is code-signed (publisher shown by Windows: the certificate holder's name, issued by Certum). The certificate is new, so the browser or Windows SmartScreen may still say the file "isn't commonly downloaded" for a while; that is about download reputation, not about the signature.
 
 `andradev-io.capture-manager-win-Portable.zip` in the same release runs without installing.
 
-Packages for winget (`andradev-io.capture-manager`) and Chocolatey (`capture-manager`) are prepared in `packaging/` but not published yet.
+winget (`andradev-io.capture-manager`) and Chocolatey (`capture-manager`) packages of v1.0.0 were submitted on 2026-12-14 and wait for each store's review; `winget install andradev-io.capture-manager` and `choco install capture-manager` work only after they are approved.
 
 ### Code signing policy
 
@@ -62,9 +62,9 @@ Open `http://127.0.0.1:47800/` in Chrome or Edge (use `127.0.0.1`, not `localhos
 
 ![The web viewer page follows the focused picked window](docs/images/web.en.gif)
 
-### Invite (preview, in release candidate v1.0.0-rc1)
+### Invite (preview)
 
-Being built; in the release candidate v1.0.0-rc1, not in a stable release yet. Press **Invite** to get a link; people who open it type a name and ask to join, and you **Allow** or **Deny** each one in the app. Approved viewers see in their browser what the app shows (blank while paused), sent directly from your computer to theirs, encrypted (WebRTC). Nothing listens or connects until you press Invite, and **Stop sharing** ends every viewer and the link.
+A preview, still being built and tested; included since v1.0.0. Press **Invite** to get a link; people who open it type a name and ask to join, and you **Allow** or **Deny** each one in the app. Approved viewers see in their browser what the app shows (blank while paused), sent directly from your computer to theirs, encrypted (WebRTC). Nothing listens or connects until you press Invite, and **Stop sharing** ends every viewer and the link.
 
 - A direct connection means you and each approved viewer see each other's public IP address.
 - It needs a small hand-shake service that passes the connection set-up between the app and the browser (never the picture). That service runs at `cm.wk.andradev.io` (source in `src/Remote/invite-worker`); so far it has been tried with one real share.

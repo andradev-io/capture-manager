@@ -30,11 +30,11 @@ Por [andradev.io](https://andradev.io/). Somente Windows. A interface do aplicat
 
 ## Instalação
 
-Uma versão candidata, a [v1.0.0-rc1](https://github.com/andradev-io/capture-manager/releases/tag/v1.0.0-rc1), está na página de Releases: é uma pré-versão, sem assinatura (o SmartScreen do Windows exibe um aviso). A versão estável v1.0.0 ainda não foi publicada; você também pode compilar a partir do código-fonte (abaixo). Baixe `andradev-io.capture-manager-win-Setup.exe` da [versão v1.0.0-rc1](https://github.com/andradev-io/capture-manager/releases/tag/v1.0.0-rc1) e execute. A instalação é feita para o usuário atual, sem direitos de administrador. Uma versão candidata não se atualiza sozinha para uma versão candidata posterior, mas se atualiza para a v1.0.0. O link da [versão mais recente](https://github.com/andradev-io/capture-manager/releases/latest) só funciona depois que a versão estável existir.
+Baixe `andradev-io.capture-manager-win-Setup.exe` da [versão mais recente](https://github.com/andradev-io/capture-manager/releases/latest) (a v1.0.0 é a primeira versão estável) e execute. A instalação é feita para o usuário atual, sem direitos de administrador, e o aplicativo se atualiza sozinho para as versões estáveis seguintes. O instalador é assinado digitalmente (o Windows mostra como editor o nome do titular do certificado, emitido pela Certum). O certificado é novo; por isso o navegador ou o SmartScreen do Windows ainda podem dizer por algum tempo que o arquivo "não é baixado com frequência": isso é reputação de download, não um problema na assinatura.
 
 `andradev-io.capture-manager-win-Portable.zip`, na mesma versão, roda sem instalar.
 
-Pacotes para winget (`andradev-io.capture-manager`) e Chocolatey (`capture-manager`) estão preparados em `packaging/`, mas ainda não foram publicados.
+Os pacotes da v1.0.0 para winget (`andradev-io.capture-manager`) e Chocolatey (`capture-manager`) foram enviados em 2026-12-14 e aguardam a revisão de cada loja; `winget install andradev-io.capture-manager` e `choco install capture-manager` só funcionam depois da aprovação.
 
 ### Code signing policy (política de assinatura de código)
 
@@ -62,9 +62,9 @@ Abra `http://127.0.0.1:47800/` no Chrome ou no Edge (use `127.0.0.1`, não `loca
 
 ![A página do viewer web acompanha a janela escolhida em foco](docs/images/web.pt.gif)
 
-### Invite (prévia, na versão candidata v1.0.0-rc1)
+### Invite (prévia)
 
-Em construção; está na versão candidata v1.0.0-rc1, mas ainda não em uma versão estável. Clique em **Invite** para gerar um link; quem abre o link digita um nome e pede para entrar, e você escolhe **Allow** ou **Deny** para cada pessoa no aplicativo. Quem for aprovado vê no navegador o que o aplicativo mostra (em branco durante a pausa), enviado diretamente do seu computador para o dela, criptografado (WebRTC). Nada escuta nem se conecta antes de você clicar em Invite, e **Stop sharing** encerra todos os espectadores e o link.
+Uma prévia, ainda em construção e em testes; incluída desde a v1.0.0. Clique em **Invite** para gerar um link; quem abre o link digita um nome e pede para entrar, e você escolhe **Allow** ou **Deny** para cada pessoa no aplicativo. Quem for aprovado vê no navegador o que o aplicativo mostra (em branco durante a pausa), enviado diretamente do seu computador para o dela, criptografado (WebRTC). Nada escuta nem se conecta antes de você clicar em Invite, e **Stop sharing** encerra todos os espectadores e o link.
 
 - Na conexão direta, você e cada espectador aprovado veem o endereço IP público um do outro.
 - O recurso precisa de um pequeno serviço de handshake que repassa a preparação da conexão entre o aplicativo e o navegador (nunca a imagem). Esse serviço roda em `cm.wk.andradev.io` (código em `src/Remote/invite-worker`); até agora foi testado com um único compartilhamento real.

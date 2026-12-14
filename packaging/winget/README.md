@@ -16,6 +16,8 @@ Velopack `Setup.exe` (`andradev-io.capture-manager-win-Setup.exe`), type `exe`, 
 
 ## First submission (owner, once, after the first release)
 
+**Done on 2026-12-14 for 1.0.0**: pull request `microsoft/winget-pkgs` 506488 (validation passed; check there whether it is merged). The steps stay for reference; `wingetcreate submit <filled folder>` without `--token` also works (it logs in through the browser). With `wingetcreate new`, type the identifier exactly `andradev-io.capture-manager`.
+
 1. Copy the template folder to `<version>/` (outside the repository or in a branch you do not merge), and fill in `PackageVersion` (three files), `InstallerUrl` (`.../releases/download/v<version>/andradev-io.capture-manager-win-Setup.exe`), `InstallerSha256` (printed by `packaging/sign-release.ps1` and in the Packages run summary), `ReleaseNotesUrl`, optionally `ReleaseDate`, and remove the `TEMPLATE` comments. Run `winget validate` on it.
 2. Fork [microsoft/winget-pkgs](https://github.com/microsoft/winget-pkgs).
 3. Submit, either:
