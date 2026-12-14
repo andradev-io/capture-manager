@@ -176,9 +176,9 @@ export const pt: Content = {
     title: 'Invite: compartilhar por link',
     lede: 'Clique em Invite para gerar um link. Cada pessoa que abre o link digita um nome, e você permite ou nega a entrada no aplicativo. Quem for aprovado vê no navegador o que o aplicativo mostra, em branco durante a pausa.',
     previewLabel: 'Prévia',
-    previewTitle: 'Ainda não está em uma versão estável',
+    previewTitle: 'Ainda é uma prévia',
     previewBody:
-      'O Invite está na versão candidata v1.0.0-rc1, uma pré-versão sem assinatura. A v1.0.0, a primeira versão estável, ainda não saiu. Ele ainda está em construção e em testes.',
+      'O Invite faz parte do aplicativo desde a v1.0.0, a primeira versão estável. Ele ainda está em construção e em testes; pode haver arestas.',
     bullets: [
       'A imagem vai diretamente do seu computador para o do espectador, criptografada (WebRTC).',
       'Nada escuta nem se conecta antes de você clicar em Invite.',
@@ -223,8 +223,8 @@ export const pt: Content = {
     lede: 'Instala para o usuário atual, sem direitos de administrador. Nada mais para instalar: o aplicativo já traz o runtime do .NET.',
     download: 'Baixar o instalador',
     portable: 'Zip portátil',
-    notPublished: 'Os pacotes para winget e Chocolatey estão preparados, mas ainda não publicados. O instalador não tem assinatura de código, então o Windows pode pedir confirmação.',
-    signing: 'Os downloads ainda não são assinados.',
+    notPublished: 'Os pacotes da v1.0.0 para winget e Chocolatey foram enviados e aguardam a revisão de cada loja. O instalador tem assinatura de código; o certificado é novo, então o Windows ou o navegador ainda podem pedir confirmação por algum tempo.',
+    signing: 'Os downloads são assinados desde a v1.0.0.',
     signingLink: 'Code signing policy',
     requirementsTitle: 'Requisitos',
     requirements: [
