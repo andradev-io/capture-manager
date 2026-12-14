@@ -64,6 +64,21 @@ cmd_seed() {
     read -r -s -p "One-time-code seed (base32 secret or otpauth:// link, hidden): " seed
     echo
     [[ -n $email && -n $seed ]] || fail "nothing stored."
+    [[ $email == *@*.* ]] || fail "that is not an e-mail address (it needs the full address); nothing stored."
+    # Says what is wrong with the seed without showing it.
+    if [[ $seed == otpauth://* ]]; then
+        [[ $seed == *secret=* ]] || fail "the otpauth:// link has no secret= part; nothing stored."
+    else
+        seed=${seed//[[:space:]=-]/}
+        seed=${seed^^}
+        if [[ $seed =~ ^[0-9]{6,8}$ ]]; then
+            fail "that is a one-time code, not the seed. The seed is the long secret inside the activation QR code; nothing stored."
+        elif [[ ! $seed =~ ^[A-Z2-7]+$ ]]; then
+            fail "the seed has characters outside base32 (A-Z and 2-7), ${#seed} characters long; paste the secret= value or the whole otpauth:// link. Nothing stored."
+        elif (( ${#seed} < 16 )); then
+            fail "the seed is only ${#seed} characters; a base32 secret has 16 or more. Nothing stored."
+        fi
+    fi
     install -d -m 755 -o root -g root "$CONF_DIR"
     ( umask 077
       printf '%s' "$email" > "$CONF_DIR/email"
