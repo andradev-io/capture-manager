@@ -1,0 +1,52 @@
+#!/bin/bash
+# cm-sign: signs Windows files with the session opened by sign-login.
+# Installed as /usr/local/bin/cm-sign on the signing runner; run as the
+# runner's user. Called by the "Pack and sign" step of release.yml through
+# vpk --signTemplate.
+#
+#   cm-sign --check [SECONDS]   exit 0 when a session is open and has at
+#                               least SECONDS left (default 300)
+#   cm-sign FILE...             Authenticode-sign the files in place
+#
+# The session (a short-lived token, never the one-time code) lives only in
+# RAM under /run/cm-sign. Nothing here prints the account e-mail.
+set -euo pipefail
+export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+
+RUN_DIR=/run/cm-sign
+SESSION_SECONDS=900   # measured 2026-12-14: a login is good for 16.5 min, gone by 18.5
+SSIGN=${CM_SIGN_SSIGN:-/usr/local/bin/ssign}
+TIMESTAMP_URL=${CM_SIGN_TIMESTAMP_URL:-http://time.certum.pl/}
+
+fail() { echo "cm-sign: $*" >&2; exit 1; }
+
+seconds_left() {
+    [[ -r $RUN_DIR/login-at && -r $RUN_DIR/email ]] || return 1
+    local started
+    started=$(<"$RUN_DIR/login-at")
+    [[ $started =~ ^[0-9]+$ ]] || return 1
+    echo $(( started + SESSION_SECONDS - $(date +%s) ))
+}
+
+left=$(seconds_left) || fail "no signing session. Run sign-login in the container, then start the job again."
+
+if [[ ${1:-} == --check ]]; then
+    need=${2:-300}
+    (( left >= need )) || fail "signing session has ${left}s left, ${need}s needed. Run sign-login again."
+    echo "cm-sign: signing session open, ${left}s left."
+    exit 0
+fi
+
+(( $# > 0 )) || fail "usage: cm-sign --check [SECONDS] | cm-sign FILE..."
+(( left > 20 )) || fail "signing session is over. Run sign-login again."
+
+email=$(<"$RUN_DIR/email")
+# ssign wants a code even when it reuses the cached session; this one is
+# never valid, so an expired session fails instead of logging in.
+set +e
+output=$(XDG_RUNTIME_DIR=$RUN_DIR CERTUM_EMAIL=$email CERTUM_TOKEN=000000 \
+    "$SSIGN" --timestamp-url "$TIMESTAMP_URL" "$@" 2>&1)
+code=$?
+set -e
+printf '%s\n' "${output//"$email"/<account>}"
+exit $code

@@ -1,0 +1,74 @@
+#!/bin/bash
+# sign-login: the owner opens a signing session on the signing runner.
+# Installed as /usr/local/bin/sign-login; run as root in the container.
+#
+# Asks for the SimplySign account e-mail and the current one-time code from
+# the phone app, logs in by signing a throwaway file, starts the GitHub
+# Actions runner and schedules sign-logout. The code is used once and never
+# stored; the e-mail and the session token stay in RAM under /run/cm-sign
+# until sign-logout.
+set -euo pipefail
+export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+
+RUN_DIR=/run/cm-sign
+RUN_USER=${CM_SIGN_USER:-signer}
+WINDOW_MINUTES=15
+SSIGN=${CM_SIGN_SSIGN:-/usr/local/bin/ssign}
+PROBE=/usr/local/share/cm-sign/probe.exe
+CA=/etc/ssl/certs/ca-certificates.crt
+
+fail() { echo "sign-login: $*" >&2; exit 1; }
+
+(( EUID == 0 )) || fail "run as root (it starts the runner service)."
+[[ -x $SSIGN ]] || fail "$SSIGN not found."
+[[ -r $PROBE ]] || fail "$PROBE not found."
+
+/usr/local/bin/sign-logout --quiet || true
+install -d -m 700 -o "$RUN_USER" -g "$RUN_USER" "$RUN_DIR"
+
+read -r -p "SimplySign e-mail: " CERTUM_EMAIL
+read -r -s -p "One-time code from the SimplySign app (6 digits, hidden): " CERTUM_TOKEN
+echo
+[[ $CERTUM_TOKEN =~ ^[0-9]{6}$ ]] || fail "the code must be 6 digits."
+export CERTUM_EMAIL CERTUM_TOKEN
+
+work=$(runuser -u "$RUN_USER" -- mktemp -d "$RUN_DIR/login.XXXXXX")
+runuser -u "$RUN_USER" -- cp "$PROBE" "$work/probe.exe"
+
+set +e
+output=$(runuser -u "$RUN_USER" -w CERTUM_EMAIL,CERTUM_TOKEN -- \
+    env XDG_RUNTIME_DIR="$RUN_DIR" "$SSIGN" "$work/probe.exe" 2>&1)
+code=$?
+set -e
+unset CERTUM_TOKEN
+if (( code != 0 )); then
+    printf '%s\n' "${output//"$CERTUM_EMAIL"/<account>}" >&2
+    rm -rf "$RUN_DIR"
+    fail "login failed. Wait for the next code and try again."
+fi
+
+if ! runuser -u "$RUN_USER" -- osslsigncode verify -in "$work/probe.exe" \
+        -CAfile "$CA" -TSA-CAfile "$CA" > "$work/verify.txt" 2>&1; then
+    grep -E "verification|Succeeded|Failed" "$work/verify.txt" >&2 || true
+    rm -rf "$RUN_DIR"
+    fail "the test signature did not verify."
+fi
+
+runuser -u "$RUN_USER" -- bash -c "umask 077; printf '%s' \"\$1\" > '$RUN_DIR/email'; date +%s > '$RUN_DIR/login-at'" _ "$CERTUM_EMAIL"
+unset CERTUM_EMAIL
+rm -rf "$work"
+
+systemctl stop cm-sign-close.timer cm-sign-close.service 2>/dev/null || true
+systemctl reset-failed cm-sign-close.service 2>/dev/null || true
+systemd-run --quiet --unit cm-sign-close --on-active="${WINDOW_MINUTES}m" /usr/local/bin/sign-logout --quiet
+
+runner=$(systemctl list-unit-files 'actions.runner.*.service' --no-legend 2>/dev/null | awk 'NR==1 {print $1}' || true)
+if [[ -n $runner ]]; then
+    systemctl start "$runner"
+    echo "Runner started: $runner"
+else
+    echo "No GitHub Actions runner service is installed yet; session opened only."
+fi
+
+echo "Signing session open until $(date -d "+${WINDOW_MINUTES} minutes" +%H:%M:%S) ($(date +%Z))."
+echo "Approve the release job on GitHub now. Close early with: sign-logout"

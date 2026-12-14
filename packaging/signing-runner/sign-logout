@@ -1,0 +1,23 @@
+#!/bin/bash
+# sign-logout: closes the signing session on the signing runner.
+# Installed as /usr/local/bin/sign-logout; run as root. sign-login schedules
+# it; run it by hand to close early. Stops the GitHub Actions runner and
+# removes the session (token, e-mail) from RAM.
+set -uo pipefail
+export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+
+RUN_DIR=/run/cm-sign
+quiet=${1:-}
+
+(( EUID == 0 )) || { echo "sign-logout: run as root." >&2; exit 1; }
+
+for unit in $(systemctl list-units 'actions.runner.*.service' --no-legend --plain 2>/dev/null | awk '{print $1}'); do
+    systemctl stop "$unit"
+done
+rm -rf "$RUN_DIR"
+# Not when the timer itself runs this script: that would stop it mid-way.
+if [[ $quiet != --quiet ]]; then
+    systemctl stop cm-sign-close.timer 2>/dev/null || true
+    echo "Signing session closed, runner stopped."
+fi
+exit 0

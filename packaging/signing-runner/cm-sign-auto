@@ -1,0 +1,175 @@
+#!/bin/bash
+# cm-sign-auto: hands-off signing sessions on the signing runner, for an
+# owner who chose to keep the SimplySign one-time-code seed in the container.
+# Installed as /usr/local/sbin/cm-sign-auto; runs as root.
+#
+#   cm-sign-auto seed     owner: store the account e-mail and the seed
+#   cm-sign-auto open     open a signing session (job "sign", through sudo)
+#   cm-sign-auto close    remove the session
+#   cm-sign-auto watch    timer: keep the runner online only while an approved
+#                         "sign" job of a tag push is queued or running
+#   cm-sign-auto forget   owner: delete the stored seed (back to sign-login)
+#
+# The seed is readable only by the user "cmseed"; the runner's user never
+# sees it, only the 15 minute session that "open" hands over. "open" called
+# through sudo refuses unless GitHub reports such a job (public API, no
+# token), so a job that got onto the runner some other way cannot ask for a
+# session. Without a stored seed "watch" does nothing and sign-login is the
+# way to sign.
+set -euo pipefail
+export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+
+CONF_DIR=/etc/cm-sign
+RUN_DIR=/run/cm-sign
+RUN_USER=${CM_SIGN_USER:-signer}
+SEED_USER=cmseed
+REPO=andradev-io/capture-manager
+WORKFLOW=release.yml
+JOB=sign
+WINDOW_MINUTES=15
+SSIGN=/usr/local/bin/ssign
+PROBE=/usr/local/share/cm-sign/probe.exe
+CA=/etc/ssl/certs/ca-certificates.crt
+
+fail() { echo "cm-sign-auto: $*" >&2; exit 1; }
+(( EUID == 0 )) || fail "run as root."
+[[ -r $CONF_DIR/repo ]] && REPO=$(<"$CONF_DIR/repo")
+
+runner_unit() {
+    systemctl list-unit-files 'actions.runner.*.service' --no-legend 2>/dev/null | awk 'NR==1 {print $1}' || true
+}
+
+# 0: an approved "sign" job of a tag push is queued or running.
+# 1: none. 2: GitHub could not be asked.
+active_sign_job() {
+    local api=https://api.github.com/repos/$REPO runs ids id jobs
+    runs=$(curl -fsS --max-time 20 -H 'Accept: application/vnd.github+json' \
+        "$api/actions/workflows/$WORKFLOW/runs?event=push&per_page=5") || return 2
+    ids=$(jq -r '.workflow_runs[] | select(.status != "completed") | select((.head_branch // "") | startswith("v")) | .id' <<< "$runs") || return 2
+    for id in $ids; do
+        jobs=$(curl -fsS --max-time 20 -H 'Accept: application/vnd.github+json' \
+            "$api/actions/runs/$id/jobs?per_page=30") || return 2
+        if jq -e --arg job "$JOB" '[.jobs[] | select(.name == $job) | select(.status == "queued" or .status == "in_progress")] | length > 0' <<< "$jobs" > /dev/null; then
+            return 0
+        fi
+    done
+    return 1
+}
+
+cmd_seed() {
+    [[ -t 0 ]] || fail "seed must be typed at a terminal."
+    id "$SEED_USER" > /dev/null 2>&1 || useradd --system --no-create-home --shell /usr/sbin/nologin "$SEED_USER"
+    local email seed
+    read -r -p "SimplySign e-mail: " email
+    read -r -s -p "One-time-code seed (base32 secret or otpauth:// link, hidden): " seed
+    echo
+    [[ -n $email && -n $seed ]] || fail "nothing stored."
+    [[ $email == *@*.* ]] || fail "that is not an e-mail address (it needs the full address); nothing stored."
+    # Says what is wrong with the seed without showing it.
+    if [[ $seed == otpauth://* ]]; then
+        [[ $seed == *secret=* ]] || fail "the otpauth:// link has no secret= part; nothing stored."
+    else
+        seed=${seed//[[:space:]=-]/}
+        seed=${seed^^}
+        if [[ $seed =~ ^[0-9]{6,8}$ ]]; then
+            fail "that is a one-time code, not the seed. The seed is the long secret inside the activation QR code; nothing stored."
+        elif [[ ! $seed =~ ^[A-Z2-7]+$ ]]; then
+            fail "the seed has characters outside base32 (A-Z and 2-7), ${#seed} characters long; paste the secret= value or the whole otpauth:// link. Nothing stored."
+        elif (( ${#seed} < 16 )); then
+            fail "the seed is only ${#seed} characters; a base32 secret has 16 or more. Nothing stored."
+        fi
+    fi
+    install -d -m 755 -o root -g root "$CONF_DIR"
+    ( umask 077
+      printf '%s' "$email" > "$CONF_DIR/email"
+      printf '%s' "$seed" > "$CONF_DIR/seed" )
+    chown "$SEED_USER": "$CONF_DIR/email" "$CONF_DIR/seed"
+    chmod 400 "$CONF_DIR/email" "$CONF_DIR/seed"
+    unset seed email
+    echo "Stored. Test it now with: cm-sign-auto open"
+}
+
+cmd_forget() {
+    rm -f "$CONF_DIR/seed" "$CONF_DIR/email"
+    cmd_close
+    echo "Seed removed. Sign with sign-login from now on."
+}
+
+cmd_open() {
+    [[ -e $CONF_DIR/seed && -e $CONF_DIR/email ]] || fail "no seed stored (cm-sign-auto seed)."
+    [[ -x $SSIGN && -r $PROBE ]] || fail "$SSIGN or $PROBE missing."
+    if [[ -n ${SUDO_USER:-} ]]; then
+        local rc=0
+        active_sign_job || rc=$?
+        (( rc != 2 )) || fail "could not ask GitHub whether a sign job is running; no session opened."
+        (( rc == 0 )) || fail "GitHub reports no approved '$JOB' job of a tag push; no session opened."
+    fi
+
+    local output code
+    work=$(mktemp -d /run/cm-seed.XXXXXX)
+    trap 'rm -rf "$work"' EXIT
+    cp "$PROBE" "$work/probe.exe"
+    chown -R "$SEED_USER": "$work"
+    chmod 700 "$work"
+
+    # The seed travels in the environment of root and cmseed processes only.
+    CERTUM_EMAIL=$(<"$CONF_DIR/email")
+    CERTUM_OTP=$(<"$CONF_DIR/seed")
+    XDG_RUNTIME_DIR=$work
+    export CERTUM_EMAIL CERTUM_OTP XDG_RUNTIME_DIR
+    set +e
+    output=$(runuser -u "$SEED_USER" -w CERTUM_EMAIL,CERTUM_OTP,XDG_RUNTIME_DIR -- "$SSIGN" "$work/probe.exe" 2>&1)
+    code=$?
+    set -e
+    unset CERTUM_OTP XDG_RUNTIME_DIR
+    if (( code != 0 )); then
+        printf '%s\n' "${output//"$CERTUM_EMAIL"/<account>}" >&2
+        fail "login with the stored seed failed."
+    fi
+    [[ -s $work/ssign/session.json ]] || fail "ssign left no session."
+    osslsigncode verify -in "$work/probe.exe" -CAfile "$CA" -TSA-CAfile "$CA" > /dev/null 2>&1 \
+        || fail "the test signature did not verify."
+
+    rm -rf "$RUN_DIR"
+    install -d -m 700 -o "$RUN_USER" -g "$RUN_USER" "$RUN_DIR" "$RUN_DIR/ssign"
+    install -m 600 -o "$RUN_USER" -g "$RUN_USER" "$work/ssign/session.json" "$RUN_DIR/ssign/session.json"
+    ( umask 077
+      printf '%s' "$CERTUM_EMAIL" > "$RUN_DIR/email"
+      date +%s > "$RUN_DIR/login-at" )
+    chown "$RUN_USER": "$RUN_DIR/email" "$RUN_DIR/login-at"
+    unset CERTUM_EMAIL
+
+    systemctl stop cm-sign-close.timer cm-sign-close.service 2>/dev/null || true
+    systemctl reset-failed cm-sign-close.service 2>/dev/null || true
+    systemd-run --quiet --unit cm-sign-close --on-active="${WINDOW_MINUTES}m" /usr/local/sbin/cm-sign-auto close
+    echo "cm-sign-auto: signing session open for ${WINDOW_MINUTES} minutes."
+}
+
+cmd_close() {
+    rm -rf "$RUN_DIR"
+}
+
+cmd_watch() {
+    [[ -e $CONF_DIR/seed ]] || exit 0
+    local unit rc=0
+    unit=$(runner_unit)
+    [[ -n $unit ]] || exit 0
+    active_sign_job || rc=$?
+    case $rc in
+        0) systemctl is-active --quiet "$unit" || { systemctl start "$unit"; echo "sign job found: runner started."; } ;;
+        1) # A session opened by hand (sign-login) keeps its own runner window.
+           if [[ ! -e $RUN_DIR/login-at ]] && systemctl is-active --quiet "$unit"; then
+               systemctl stop "$unit"; echo "no sign job: runner stopped."
+           fi ;;
+        *) echo "GitHub could not be asked; runner left as it is." ;;
+    esac
+}
+
+case ${1:-} in
+    seed)   cmd_seed ;;
+    forget) cmd_forget ;;
+    open)   cmd_open ;;
+    close)  cmd_close ;;
+    watch)  cmd_watch ;;
+    *)      fail "usage: cm-sign-auto seed|open|close|watch|forget" ;;
+esac
