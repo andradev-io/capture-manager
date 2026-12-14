@@ -175,8 +175,11 @@ jobs:
 
       - name: Download previous release (for delta packages)
         continue-on-error: true
-        run: vpk download github --repoUrl ${{ env.REPO_URL }} --token ${{ secrets.GITHUB_TOKEN }}
+        run: vpk download github --channel win --repoUrl ${{ env.REPO_URL }} --token ${{ secrets.GITHUB_TOKEN }}
 
+      # On Linux vpk download / upload default to channel "linux" (upload then
+      # finds no assets.linux.json), also with the "[win]" directive: they get
+      # --channel win. Pack with "[win]" already writes the "win" channel.
       # Same arguments as step "Pack" of job release, plus the "[win]"
       # directive (packing for Windows from Linux) and --signTemplate.
       - name: Pack and sign
@@ -221,6 +224,7 @@ jobs:
       - name: Upload to GitHub release
         run: >
           vpk upload github
+          --channel win
           --repoUrl ${{ env.REPO_URL }}
           --token ${{ secrets.GITHUB_TOKEN }}
           --publish
