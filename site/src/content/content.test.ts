@@ -2,7 +2,7 @@ import { existsSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import { CONTENT, LINKS, RELEASE, REPO, detectLanguage, isLanguage } from './index'
+import { CONTENT, LINKS, PACKAGE_MANAGERS, RELEASE, REPO, detectLanguage, isLanguage } from './index'
 import type { Content } from './types'
 
 const media = resolve(dirname(fileURLToPath(import.meta.url)), '../../../docs/images')
@@ -64,6 +64,15 @@ describe('content', () => {
       expect(previewLabel.length).toBeGreaterThan(0)
       expect(previewTitle.length).toBeGreaterThan(0)
       expect(previewBody).toContain(RELEASE)
+    }
+  })
+
+  it('every package manager has a command and a note in both languages', () => {
+    for (const { id, command } of PACKAGE_MANAGERS) {
+      expect(command).toContain('capture-manager')
+      for (const content of Object.values(CONTENT)) {
+        expect(content.install.packages[id].note.length).toBeGreaterThan(0)
+      }
     }
   })
 

@@ -223,7 +223,19 @@ export const pt: Content = {
     lede: 'Instala para o usuário atual, sem direitos de administrador. Nada mais para instalar: o aplicativo já traz o runtime do .NET.',
     download: 'Baixar o instalador',
     portable: 'Zip portátil',
-    notPublished: 'Com o Chocolatey: choco install capture-manager --version 1.0.0. Aviso: esse pacote ainda está em moderação no Chocolatey (testes automáticos aprovados, sem aprovação de moderador), por isso é preciso informar a versão e o Chocolatey pede que ele seja tratado como ainda não confiável. O pacote para winget foi enviado e aguarda revisão. O instalador tem assinatura de código; o certificado é novo, então o Windows ou o navegador ainda podem pedir confirmação por algum tempo.',
+    signingNote: 'O instalador tem assinatura de código. O certificado é novo, então o Windows ou o navegador ainda podem pedir confirmação por algum tempo.',
+    packagesTitle: 'Com um gerenciador de pacotes',
+    packagesLede: 'O mesmo instalador, obtido por um comando.',
+    packages: {
+      chocolatey: {
+        status: 'Em moderação',
+        note: 'Os testes automáticos do Chocolatey foram aprovados; nenhum moderador aprovou o pacote ainda, por isso é preciso informar a versão. O Chocolatey pede que um pacote em moderação seja tratado como ainda não confiável.',
+      },
+      winget: {
+        status: 'Ainda não disponível',
+        note: 'Enviado ao repositório do winget e aguardando revisão. O comando funciona depois que o pacote for aceito.',
+      },
+    },
     signing: 'Os downloads são assinados desde a v1.0.0.',
     signingLink: 'Code signing policy',
     requirementsTitle: 'Requisitos',
