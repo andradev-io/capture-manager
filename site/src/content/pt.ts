@@ -223,7 +223,7 @@ export const pt: Content = {
     lede: 'Instala para o usuário atual, sem direitos de administrador. Nada mais para instalar: o aplicativo já traz o runtime do .NET.',
     download: 'Baixar o instalador',
     portable: 'Zip portátil',
-    notPublished: 'Os pacotes da v1.0.0 para winget e Chocolatey foram enviados e aguardam a revisão de cada loja. O instalador tem assinatura de código; o certificado é novo, então o Windows ou o navegador ainda podem pedir confirmação por algum tempo.',
+    notPublished: 'Com o Chocolatey: choco install capture-manager --version 1.0.0 (o pacote aguarda um moderador; por enquanto é preciso informar a versão). O pacote para winget foi enviado e aguarda revisão. O instalador tem assinatura de código; o certificado é novo, então o Windows ou o navegador ainda podem pedir confirmação por algum tempo.',
     signing: 'Os downloads são assinados desde a v1.0.0.',
     signingLink: 'Code signing policy',
     requirementsTitle: 'Requisitos',
