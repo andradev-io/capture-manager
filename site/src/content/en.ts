@@ -175,9 +175,9 @@ export const en: Content = {
     title: 'Invite: share by link',
     lede: 'Press Invite to get a link. Each person who opens it types a name, and you allow or deny them in the app. Approved viewers see in their browser what the app shows, blank while it is paused.',
     previewLabel: 'Preview',
-    previewTitle: 'Not in a stable release yet',
+    previewTitle: 'Still a preview',
     previewBody:
-      'Invite is in the release candidate v1.0.0-rc1, a pre-release that is not signed. v1.0.0, the first stable release, is not out yet. Invite is still being built and tested.',
+      'Invite ships since v1.0.0, the first stable release. It is still being built and tested, so expect rough edges.',
     bullets: [
       'The picture goes directly from your computer to the viewer\u2019s, encrypted (WebRTC).',
       'Nothing listens or connects until you press Invite.',
@@ -222,8 +222,8 @@ export const en: Content = {
     lede: 'Installs for the current user, without administrator rights. Nothing else to install: the app ships with its own .NET runtime.',
     download: 'Download the installer',
     portable: 'Portable zip',
-    notPublished: 'winget and Chocolatey packages are prepared but not published yet. The installer is not code-signed, so Windows may ask you to confirm.',
-    signing: 'Downloads are not signed yet.',
+    notPublished: 'winget and Chocolatey packages of v1.0.0 are submitted and wait for each store\u2019s review. The installer is code-signed; the certificate is new, so Windows or your browser may still ask you to confirm for a while.',
+    signing: 'Downloads are signed since v1.0.0.',
     signingLink: 'Code signing policy',
     requirementsTitle: 'Requirements',
     requirements: [
