@@ -15,6 +15,10 @@ name: Packages
 # WINGET_TOKEN (winget, classic PAT; the package must already exist in
 # microsoft/winget-pkgs). Drafts and prereleases are skipped.
 #
+# winget also needs repository variable WINGET_ENABLED=true: winget-releaser
+# fails until the package's first version is merged in microsoft/winget-pkgs
+# (first submission by hand, packaging/winget/README.md). Set it after that.
+#
 # Prereleases (tag vX.Y.Z-<suffix>, e.g. v1.0.0-rc1, or a release marked
 # prerelease) never reach a store: a "release" event for one skips the
 # prepare job (and with it everything); workflow_dispatch / workflow_call
@@ -132,14 +136,16 @@ jobs:
         env:
           HAS_CHOCO: ${{ secrets.CHOCO_API_KEY != '' }}
           HAS_WINGET: ${{ secrets.WINGET_TOKEN != '' }}
+          WINGET_ENABLED: ${{ vars.WINGET_ENABLED == 'true' }}
           WANT_CHOCO: ${{ inputs.targets != 'winget' }}
           WANT_WINGET: ${{ inputs.targets != 'chocolatey' }}
         run: |
           $choco = $env:HAS_CHOCO -eq 'true' -and $env:WANT_CHOCO -eq 'true'
-          $winget = $env:HAS_WINGET -eq 'true' -and $env:WANT_WINGET -eq 'true'
+          $winget = $env:HAS_WINGET -eq 'true' -and $env:WANT_WINGET -eq 'true' -and $env:WINGET_ENABLED -eq 'true'
           if ($env:WANT_CHOCO -ne 'true') { "Chocolatey: not selected." >> $env:GITHUB_STEP_SUMMARY }
           elseif (-not $choco) { "Chocolatey: skipped, secret ``CHOCO_API_KEY`` is not set." >> $env:GITHUB_STEP_SUMMARY }
           if ($env:WANT_WINGET -ne 'true') { "winget: not selected." >> $env:GITHUB_STEP_SUMMARY }
+          elseif ($env:WINGET_ENABLED -ne 'true') { "winget: skipped, repository variable ``WINGET_ENABLED`` is not ``true`` (set it once the package exists in microsoft/winget-pkgs)." >> $env:GITHUB_STEP_SUMMARY }
           elseif (-not $winget) { "winget: skipped, secret ``WINGET_TOKEN`` is not set." >> $env:GITHUB_STEP_SUMMARY }
           "chocolatey=$($choco.ToString().ToLowerInvariant())" >> $env:GITHUB_OUTPUT
           "winget=$($winget.ToString().ToLowerInvariant())" >> $env:GITHUB_OUTPUT
