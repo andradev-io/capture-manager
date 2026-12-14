@@ -1,9 +1,9 @@
 // All page copy and data lives in this folder so components stay presentational.
 import { en } from './en'
 import { pt } from './pt'
-import type { Content, Language } from './types'
+import type { Content, Language, PackageManagerId } from './types'
 
-export type { Content, Language } from './types'
+export type { Content, Language, PackageManagerId } from './types'
 
 /** The release the page announces; update it with each release. */
 export const RELEASE = '1.0.0'
@@ -25,6 +25,12 @@ export const LINKS = {
   privacy: `${REPO}/blob/main/PRIVACY.md`,
   streamTesting: `${REPO}/blob/main/.claude/docs/stream-testing.md`,
 } as const
+
+/** Package managers, in display order. While a package waits for its store's approval the page shows a status next to it (content `install.packages`). */
+export const PACKAGE_MANAGERS: { id: PackageManagerId; name: string; command: string }[] = [
+  { id: 'chocolatey', name: 'Chocolatey', command: `choco install capture-manager --version ${RELEASE}` },
+  { id: 'winget', name: 'winget', command: 'winget install andradev-io.capture-manager' },
+]
 
 export const SOURCE_SNIPPET = `git clone ${REPO}.git
 cd capture-manager

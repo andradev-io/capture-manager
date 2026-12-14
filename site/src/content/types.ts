@@ -21,6 +21,8 @@ export interface Item {
 }
 
 /** Every string on the page. One object per language, same shape (content.test.ts checks it). */
+export type PackageManagerId = 'chocolatey' | 'winget'
+
 export interface Content {
   meta: { title: string; description: string }
   nav: {
@@ -90,7 +92,12 @@ export interface Content {
     lede: string
     download: string
     portable: string
-    notPublished: string
+    /** Shown under the download buttons: what Windows may ask about the signed installer. */
+    signingNote: string
+    packagesTitle: string
+    packagesLede: string
+    /** One block per package manager; the command itself is in `PACKAGE_MANAGERS`. `status` is set while a store has not approved the package. */
+    packages: Record<PackageManagerId, { status?: string; note: string }>
     signing: string
     signingLink: string
     requirementsTitle: string
