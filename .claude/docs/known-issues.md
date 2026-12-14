@@ -47,3 +47,11 @@ Tested live on one machine through two fix rounds (last run 2026-12-05: local `n
 36. **First viewer waits for the encoder** (A5): Allow to picture is 190 to 320 ms, but about 1.9 s (1941 ms measured) for the first viewer of a session, while the encoder starts.
 37. **Drop notice names** (A2, cosmetic): three dropped viewers read "Gus, Hal and 1 more"; with three it should name all three.
 38. **Dev folder sweep** (A4, from reading the code, not run): `npm run dev` deletes every `invite-worker-dev-*` folder in the temp directory at start, including the one a second running dev server is using.
+
+## Release signing (signing runner, 2026-12-14; job never run on GitHub)
+
+39. **Unofficial signing client**: `ssign` is reverse-engineered from Certum's desktop client and reuses its application id; Certum can break or refuse it without notice. Only `auth.rs` was read line by line; the rest by search. Fallback: `LOCAL_SIGNING=true` + `packaging/sign-release.ps1` on Windows with SimplySign Desktop (never run for real either).
+40. **Self-hosted runner on a public repository**: any workflow run that GitHub lets start could ask for the label `signing`. Guards: the runner only runs during the 15 minute window the owner opens, job `sign` needs a tag push and the `release` environment, and the session is gone at logout. Not guarded by the repository itself: a pull request workflow from a fork approved to run during an open window. Owner's setting to check: Actions > General > approval for outside contributors' workflows.
+41. **Short session**: one login covers about 15 minutes. A slow job or a late approval fails in "Signing session" or mid-pack; log in again and re-run job `sign`. A sign call after the session ended sends one invalid login to Certum.
+42. **Pack arguments twice** in `release.yml` ("Pack" and "Pack and sign"); nothing checks they match.
+43. **Runner tool versions by hand**: vpk on the runner must equal `VPK_VERSION` (job fails otherwise); `ssign`, .NET and the runner are updated by hand in the container.

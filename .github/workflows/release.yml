@@ -4,6 +4,13 @@ name: Release
 # Tag vX.Y.Z-<suffix> (e.g. v1.0.0-rc1): GitHub prerelease only. A tag is a
 # prerelease when its name contains '-'; every guard below decides from
 # github.ref_name, not from step outputs.
+#
+# Three modes, chosen by repository variables:
+# - none set: CI packs and publishes unsigned (job release).
+# - RUNNER_SIGNING=true: job release only builds; job sign packs, signs and
+#   publishes on the self-hosted signing runner (packaging/signing-runner).
+# - LOCAL_SIGNING=true (wins over RUNNER_SIGNING): job release only builds;
+#   the owner's PC signs and publishes with packaging/sign-release.ps1.
 on:
   push:
     tags: ['v*']
@@ -54,10 +61,11 @@ jobs:
           --output artifacts/publish
 
       # Repository variable LOCAL_SIGNING=true: CI only builds. The owner's PC
-      # signs, packs and uploads with packaging/sign-release.ps1 (the signing
-      # key is only reachable there). Any other value: CI packs and publishes.
-      - name: Upload publish folder (local signing)
-        if: ${{ vars.LOCAL_SIGNING == 'true' }}
+      # signs, packs and uploads with packaging/sign-release.ps1.
+      # RUNNER_SIGNING=true: CI only builds here too; job sign does the rest.
+      # Neither: CI packs and publishes unsigned.
+      - name: Upload publish folder (signed elsewhere)
+        if: ${{ vars.LOCAL_SIGNING == 'true' || vars.RUNNER_SIGNING == 'true' }}
         uses: actions/upload-artifact@v4
         with:
           name: publish-${{ steps.version.outputs.value }}
@@ -72,14 +80,15 @@ jobs:
           "Release ${{ github.ref_name }} is built but not published: it waits for local signing with ``packaging/sign-release.ps1 -Tag ${{ github.ref_name }}``." >> $env:GITHUB_STEP_SUMMARY
 
       - name: Download previous release (for delta packages)
-        if: ${{ vars.LOCAL_SIGNING != 'true' }}
+        if: ${{ vars.LOCAL_SIGNING != 'true' && vars.RUNNER_SIGNING != 'true' }}
         continue-on-error: true
         run: vpk download github --repoUrl ${{ env.REPO_URL }} --token ${{ secrets.GITHUB_TOKEN }}
 
       # packaging/sign-release.ps1 reads the arguments of this step (it finds
       # it by the name "Pack" and the folded "run: >" block); keep that shape.
+      # Job sign has the same arguments in "Pack and sign": change both.
       - name: Pack
-        if: ${{ vars.LOCAL_SIGNING != 'true' }}
+        if: ${{ vars.LOCAL_SIGNING != 'true' && vars.RUNNER_SIGNING != 'true' }}
         run: >
           vpk pack
           --packId ${{ env.PACK_ID }}
@@ -94,7 +103,7 @@ jobs:
       # --pre for a prerelease tag: the release is not marked Latest, and
       # installs (GithubSource with prerelease=false) do not see it.
       - name: Upload to GitHub release
-        if: ${{ vars.LOCAL_SIGNING != 'true' }}
+        if: ${{ vars.LOCAL_SIGNING != 'true' && vars.RUNNER_SIGNING != 'true' }}
         run: >
           vpk upload github
           --repoUrl ${{ env.REPO_URL }}
@@ -104,16 +113,136 @@ jobs:
           --releaseName "v${{ steps.version.outputs.value }}"
           --tag ${{ github.ref_name }}
 
+  # RUNNER_SIGNING=true: packs, signs and publishes on the self-hosted runner
+  # labelled "signing" (a container that reaches the owner's Certum cloud
+  # certificate; setup in packaging/signing-runner/README.md). Only for a tag
+  # push, never for a pull request, and only after the owner approves the
+  # "release" environment. The runner is offline until the owner opens a
+  # signing session there with sign-login (15 minutes), so the order is:
+  # open the session, then approve.
+  sign:
+    needs: release
+    if: >-
+      ${{ vars.RUNNER_SIGNING == 'true' && vars.LOCAL_SIGNING != 'true' &&
+      github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') }}
+    runs-on: [self-hosted, linux, signing]
+    environment: release
+    timeout-minutes: 14
+    permissions:
+      contents: write
+    defaults:
+      run:
+        shell: bash
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: 1
+      DOTNET_NOLOGO: 1
+      SETUP_EXE: Releases/andradev-io.capture-manager-win-Setup.exe
+      PORTABLE_ZIP: Releases/andradev-io.capture-manager-win-Portable.zip
+    steps:
+      - name: Signing session
+        run: /usr/local/bin/cm-sign --check 420
+
+      - name: Resolve version and tools
+        id: version
+        run: |
+          set -euo pipefail
+          echo "value=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+          echo "DOTNET_ROOT=$HOME/.dotnet" >> "$GITHUB_ENV"
+          echo "$HOME/.dotnet" >> "$GITHUB_PATH"
+          echo "$HOME/.dotnet/tools" >> "$GITHUB_PATH"
+          installed=$(DOTNET_ROOT="$HOME/.dotnet" "$HOME/.dotnet/dotnet" tool list --global | awk '$1 == "vpk" { print $2 }')
+          if [ "$installed" != "$VPK_VERSION" ]; then
+            echo "::error::vpk '$installed' is installed on the runner, release.yml pins $VPK_VERSION."
+            exit 1
+          fi
+
+      - name: Clean workspace
+        run: rm -rf artifacts Releases verify
+
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: src/Presentation/CaptureManager.App/Assets
+          persist-credentials: false
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: publish-${{ steps.version.outputs.value }}
+          path: artifacts/publish
+
+      - name: Download previous release (for delta packages)
+        continue-on-error: true
+        run: vpk download github --repoUrl ${{ env.REPO_URL }} --token ${{ secrets.GITHUB_TOKEN }}
+
+      # Same arguments as step "Pack" of job release, plus the "[win]"
+      # directive (packing for Windows from Linux) and --signTemplate.
+      - name: Pack and sign
+        run: >
+          vpk "[win]" pack
+          --packId ${{ env.PACK_ID }}
+          --packVersion ${{ steps.version.outputs.value }}
+          --packDir artifacts/publish
+          --runtime win-x64
+          --mainExe CaptureManager.exe
+          --packTitle "Capture Manager"
+          --packAuthors "andradev.io"
+          --icon src/Presentation/CaptureManager.App/Assets/icon.ico
+          --signTemplate "/usr/local/bin/cm-sign {{file}}"
+
+      # Setup.exe and every exe in the portable zip must carry a signature
+      # that chains to a Certum code signing CA and an RFC 3161 timestamp.
+      # Prints results only, not the certificate subject.
+      - name: Verify signatures
+        run: |
+          set -euo pipefail
+          ca=/etc/ssl/certs/ca-certificates.crt
+          mkdir -p verify/portable
+          unzip -q "$PORTABLE_ZIP" -d verify/portable
+          { echo "$SETUP_EXE"; find verify/portable -type f -iname '*.exe'; } > verify/files.txt
+          grep -q '/Update\.exe$' verify/files.txt
+          grep -q '/CaptureManager\.exe$' verify/files.txt
+          while IFS= read -r file; do
+            if ! out=$(osslsigncode verify -in "$file" -CAfile "$ca" -TSA-CAfile "$ca" 2>&1); then
+              grep -E 'verification|Failed' <<< "$out" || true
+              echo "::error::Signature of $file does not verify."
+              exit 1
+            fi
+            grep -q '^Signature verification: ok' <<< "$out"
+            grep -q '^Timestamp Server Signature verification: ok' <<< "$out"
+            grep -q 'Issuer : .*CN=Certum Code Signing' <<< "$out"
+            echo "ok: $file"
+          done < verify/files.txt
+          sha=$(sha256sum "$SETUP_EXE" | cut -d ' ' -f 1)
+          echo "Signed and verified $(wc -l < verify/files.txt) files. Setup.exe SHA256: \`$sha\`" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload to GitHub release
+        run: >
+          vpk upload github
+          --repoUrl ${{ env.REPO_URL }}
+          --token ${{ secrets.GITHUB_TOKEN }}
+          --publish
+          ${{ contains(github.ref_name, '-') && '--pre' || '' }}
+          --releaseName "v${{ steps.version.outputs.value }}"
+          --tag ${{ github.ref_name }}
+
+      - name: Clean up
+        if: ${{ always() }}
+        run: rm -rf artifacts Releases verify
+
   # Publishes to Chocolatey and winget (each only when its secret is set).
-  # Only here when CI published the release: that release was published with
-  # GITHUB_TOKEN, which fires no "release" event. With LOCAL_SIGNING=true the
-  # owner's token publishes it and its "release: published" event starts
-  # packages.yml instead. Either way it runs once per release.
+  # Only here when CI published the release (job release, or job sign with
+  # RUNNER_SIGNING=true): that release was published with GITHUB_TOKEN, which
+  # fires no "release" event. With LOCAL_SIGNING=true the owner's token
+  # publishes it and its "release: published" event starts packages.yml
+  # instead. Either way it runs once per release.
   # Never for a prerelease tag (name contains '-'); packages.yml refuses
   # those as well.
   packages:
-    needs: release
-    if: ${{ vars.LOCAL_SIGNING != 'true' && !contains(github.ref_name, '-') }}
+    needs: [release, sign]
+    if: >-
+      ${{ !cancelled() && needs.release.result == 'success' &&
+      (needs.sign.result == 'success' ||
+      (needs.sign.result == 'skipped' && vars.RUNNER_SIGNING != 'true')) &&
+      vars.LOCAL_SIGNING != 'true' && !contains(github.ref_name, '-') }}
     permissions:
       contents: read
     uses: ./.github/workflows/packages.yml
