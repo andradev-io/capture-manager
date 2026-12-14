@@ -1,0 +1,8 @@
+[Unit]
+Description=Capture Manager signing runner: start or stop the runner for an approved sign job
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/cm-sign-auto watch

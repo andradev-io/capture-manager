@@ -1,0 +1,3 @@
+# /etc/sudoers.d/cm-sign: the runner's user may ask for a signing session and
+# end it, nothing else. cm-sign-auto decides whether to grant it.
+signer ALL=(root) NOPASSWD: /usr/local/sbin/cm-sign-auto open, /usr/local/sbin/cm-sign-auto close

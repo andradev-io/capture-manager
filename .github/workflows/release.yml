@@ -117,9 +117,11 @@ jobs:
   # labelled "signing" (a container that reaches the owner's Certum cloud
   # certificate; setup in packaging/signing-runner/README.md). Only for a tag
   # push, never for a pull request, and only after the owner approves the
-  # "release" environment. The runner is offline until the owner opens a
-  # signing session there with sign-login (15 minutes), so the order is:
-  # open the session, then approve.
+  # "release" environment. The runner is offline outside a release. With the
+  # one-time-code seed stored on it (cm-sign-auto), it comes online by itself
+  # within two minutes of the approval and the job opens its own session.
+  # Without the seed the owner opens one with sign-login (15 minutes) before
+  # approving.
   sign:
     needs: release
     if: >-
@@ -140,7 +142,9 @@ jobs:
       PORTABLE_ZIP: Releases/andradev-io.capture-manager-win-Portable.zip
     steps:
       - name: Signing session
-        run: /usr/local/bin/cm-sign --check 420
+        run: |
+          if [ -e /etc/cm-sign/seed ]; then sudo -n /usr/local/sbin/cm-sign-auto open; fi
+          /usr/local/bin/cm-sign --check 420
 
       - name: Resolve version and tools
         id: version
@@ -226,7 +230,9 @@ jobs:
 
       - name: Clean up
         if: ${{ always() }}
-        run: rm -rf artifacts Releases verify
+        run: |
+          rm -rf artifacts Releases verify
+          if [ -e /etc/cm-sign/seed ]; then sudo -n /usr/local/sbin/cm-sign-auto close; fi
 
   # Publishes to Chocolatey and winget (each only when its secret is set).
   # Only here when CI published the release (job release, or job sign with

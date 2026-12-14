@@ -1,0 +1,10 @@
+[Unit]
+Description=Capture Manager signing runner: check GitHub for an approved sign job
+
+[Timer]
+OnBootSec=1min
+OnUnitActiveSec=2min
+AccuracySec=10s
+
+[Install]
+WantedBy=timers.target
