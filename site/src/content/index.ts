@@ -26,9 +26,9 @@ export const LINKS = {
   streamTesting: `${REPO}/blob/main/.claude/docs/stream-testing.md`,
 } as const
 
-/** Package managers, in display order. While a package waits for its store's approval the page shows a status next to it (content `install.packages`). */
+/** Package managers, in display order. While a package waits for its store's approval the page shows a status next to it (content `install.packages`); Chocolatey has none since its approval on 2026-12-15. */
 export const PACKAGE_MANAGERS: { id: PackageManagerId; name: string; command: string }[] = [
-  { id: 'chocolatey', name: 'Chocolatey', command: `choco install capture-manager --version ${RELEASE}` },
+  { id: 'chocolatey', name: 'Chocolatey', command: 'choco install capture-manager' },
   { id: 'winget', name: 'winget', command: 'winget install andradev-io.capture-manager' },
 ]
 

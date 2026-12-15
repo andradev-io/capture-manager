@@ -34,9 +34,7 @@ Download `andradev-io.capture-manager-win-Setup.exe` from the [latest release](h
 
 `andradev-io.capture-manager-win-Portable.zip` in the same release runs without installing.
 
-With Chocolatey: `choco install capture-manager --version 1.0.0`.
-
-> **Warning:** the Chocolatey package is still under moderation (state on 2026-12-14): it passed Chocolatey's automated tests but no moderator has approved it yet. Chocolatey asks you to treat a version under moderation as not yet trusted, and it may still change or be rejected. That is why the version has to be named; once it is approved, `choco install capture-manager` is enough. If you prefer to wait, use the installer above.
+With Chocolatey: `choco install capture-manager`. The package was approved in the Chocolatey community repository on 2026-12-15.
 
 The winget package (`andradev-io.capture-manager`) was submitted on 2026-12-14 and waits for review; `winget install andradev-io.capture-manager` works only after it is accepted.
 

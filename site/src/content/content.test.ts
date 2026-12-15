@@ -76,6 +76,16 @@ describe('content', () => {
     }
   })
 
+  it('Chocolatey is approved: plain command, no status, no moderation warning', () => {
+    const chocolatey = PACKAGE_MANAGERS.find(({ id }) => id === 'chocolatey')
+    expect(chocolatey?.command).toBe('choco install capture-manager')
+    for (const content of Object.values(CONTENT)) {
+      const { status, note } = content.install.packages.chocolatey
+      expect(status).toBeUndefined()
+      expect(note).not.toMatch(/moderat/i)
+    }
+  })
+
   it('Invite offers no download and no call to action', () => {
     for (const content of Object.values(CONTENT)) {
       const text = JSON.stringify(content.invite).toLowerCase()

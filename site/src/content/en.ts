@@ -227,8 +227,7 @@ export const en: Content = {
     packagesLede: 'The same installer, fetched by a command.',
     packages: {
       chocolatey: {
-        status: 'Under moderation',
-        note: 'Chocolatey\u2019s automated tests passed; no moderator has approved the package yet, so the version has to be named. Chocolatey asks you to treat a package under moderation as not yet trusted.',
+        note: 'Approved in the Chocolatey community repository on 2026-12-15.',
       },
       winget: {
         status: 'Not available yet',
