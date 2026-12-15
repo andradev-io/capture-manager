@@ -228,8 +228,7 @@ export const pt: Content = {
     packagesLede: 'O mesmo instalador, obtido por um comando.',
     packages: {
       chocolatey: {
-        status: 'Em moderação',
-        note: 'Os testes automáticos do Chocolatey foram aprovados; nenhum moderador aprovou o pacote ainda, por isso é preciso informar a versão. O Chocolatey pede que um pacote em moderação seja tratado como ainda não confiável.',
+        note: 'Aprovado no repositório da comunidade do Chocolatey em 2026-12-15.',
       },
       winget: {
         status: 'Ainda não disponível',
