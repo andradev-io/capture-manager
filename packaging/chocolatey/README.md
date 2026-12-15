@@ -1,6 +1,6 @@
 # Chocolatey
 
-Package id `capture-manager`, title "Capture Manager". The package holds no binaries: `tools/chocolateyinstall.ps1` downloads `andradev-io.capture-manager-win-Setup.exe` from the GitHub release, checks its SHA256 and runs it with `--silent`. `tools/chocolateyuninstall.ps1` runs `Update.exe --uninstall --silent` from the HKCU uninstall entry `andradev-io.capture-manager` and does nothing if the app is already gone.
+Package id `capture-manager`, title "Capture Manager". The package holds no binaries: `tools/chocolateyinstall.ps1` downloads `andradev-io.capture-manager-win-Setup.exe` from the GitHub release, checks its SHA256 and runs it with `--silent`. `tools/chocolateyuninstall.ps1` runs `Update.exe --uninstall --silent` from the HKCU uninstall entry `andradev-io.capture-manager`, then removes that install folder, and does nothing if the app is already gone. It starts `Update.exe` itself instead of using `Uninstall-ChocolateyPackage`: Velopack's self-delete (`cmd /C choice /T 3 & rmdir`) never ends while stdin is an idle pipe (Chocolatey over WinRM) and the helper waits for the redirected streams it holds, which hung the moderator's verifier for 45 minutes (1.0.0 rejected, 2026-12-15). Keep stdin closed and do not wait on stdout/stderr.
 
 `__VERSION__` and `__SHA256__` are placeholders filled by `.github/workflows/packages.yml` in a copy before `choco pack`; never commit filled values.
 
