@@ -26,6 +26,8 @@ export const pt: Content = {
     lede: 'Escolha as janelas que aceita mostrar. Sua audiência vê somente aquela em que você está trabalhando. Todo o resto fica fora da chamada.',
     download: 'Baixar para Windows',
     github: 'Ver no GitHub',
+    supportNote: 'Gostou e quer contribuir com o projeto?',
+    support: 'Buy me a coffee (me pague um café)',
     note: 'gratuito · licença MIT · Windows 10 e 11',
   },
   sim: {

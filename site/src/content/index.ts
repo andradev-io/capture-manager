@@ -10,8 +10,10 @@ export const RELEASE = '1.0.0'
 
 export const REPO = 'https://github.com/andradev-io/capture-manager'
 export const OWNER_URL = 'https://andradev.io/'
-/** Where visitors can support the project (footer, READMEs). */
+/** Where visitors can support the project (hero button, footer, READMEs). */
 export const SUPPORT_URL = 'https://buymeacoffee.com/andradev.io'
+/** Official Buy Me a Coffee button image (545 x 153 px), loaded from their CDN; the owner chose it on 2026-12-17. */
+export const SUPPORT_BUTTON_IMAGE = 'https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png'
 
 const LATEST = `${REPO}/releases/latest/download`
 export const LINKS = {

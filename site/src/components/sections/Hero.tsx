@@ -4,9 +4,12 @@ import Button from '@mui/material/Button'
 import Link from '@mui/material/Link'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
-import { LINKS, RELEASE, REPO } from '../../content'
+import { LINKS, RELEASE, REPO, SUPPORT_BUTTON_IMAGE, SUPPORT_URL } from '../../content'
 import { useLanguage } from '../../i18n'
 import { Simulator } from './Simulator'
+
+/** Height of the Buy Me a Coffee image: modest, close to the 36.5px of the buttons above. */
+const SUPPORT_HEIGHT = 36
 
 /** Headline and the two calls to action, then the working demonstration across the full width. */
 export function Hero() {
@@ -29,6 +32,19 @@ export function Hero() {
             <Link href={LINKS.release} target="_blank" rel="noopener noreferrer" color="inherit" underline="hover">v{RELEASE}</Link>
             {' · '}{text.note}
           </Typography>
+          <Stack sx={{ flexDirection: { xs: 'column', sm: 'row' }, alignItems: { xs: 'flex-start', sm: 'center' }, gap: { xs: 1, sm: 1.5 } }}>
+            <Typography variant="caption" color="text.secondary">{text.supportNote}</Typography>
+            <Box
+              component="a"
+              href={SUPPORT_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              sx={{ display: 'inline-flex', borderRadius: '8px', transition: 'opacity 160ms', '&:hover': { opacity: 0.85 } }}
+            >
+              {/* Official image from Buy Me a Coffee's button generator; width/height give its 545 x 153 ratio, so the space is reserved before it arrives. */}
+              <Box component="img" src={SUPPORT_BUTTON_IMAGE} alt={text.support} width={545} height={153} loading="eager" sx={{ display: 'block', height: SUPPORT_HEIGHT, width: 'auto' }} />
+            </Box>
+          </Stack>
         </Stack>
       </Box>
       <Box sx={{ mt: { xs: 3, md: 5 } }}>

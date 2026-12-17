@@ -217,7 +217,7 @@ Sections stack with 80px above each headline on desktop (56px on phones) and 32p
 
 Inside a section the grid is chosen by the content: three equal columns for the steps and the three states, two for definition lists, cards and install blocks, 1.2fr / 1fr for copy beside its bullet list, and 330px / 1fr for the demonstration (window list, then the audience frame). Recordings always take the full column width, because they hold a small desktop beside the app window. Everything collapses to one column below 900px, except the demonstration's window list, which becomes three equal tiles in a row with thumbnails hidden.
 
-The hero is two columns aligned on their bottom edge (headline 1.25fr, lede and actions 1fr), followed by the demonstration across the full width. Lists that are not cards are separated by a top hairline and vertical padding, not by boxes.
+The hero is two columns aligned on their bottom edge (headline 1.25fr, lede and actions 1fr), followed by the demonstration across the full width. Under the release line sits a small support block: one caption in Muted Ink ("Liked it and want to support this project?") and the official Buy Me a Coffee button image at 36px high (yellow, the one colour on the page that is not ours, kept because it is the recognised mark), side by side with a 12px gap from 600px, stacked with 8px on phones, left-aligned with the release line. Lists that are not cards are separated by a top hairline and vertical padding, not by boxes.
 
 Breakpoints are MUI's defaults: 600px and 900px.
 

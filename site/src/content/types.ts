@@ -38,7 +38,8 @@ export interface Content {
     toDark: string
     language: string
   }
-  hero: { titleA: string; titleB: string; lede: string; download: string; github: string; note: string }
+  /** `supportNote` is the line before the Buy Me a Coffee button under the release line; `support` is the button image's accessible name and starts with the English words the image shows. */
+  hero: { titleA: string; titleB: string; lede: string; download: string; github: string; supportNote: string; support: string; note: string }
   sim: {
     desktop: string
     audience: string

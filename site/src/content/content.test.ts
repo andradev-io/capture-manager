@@ -2,7 +2,7 @@ import { existsSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import { CONTENT, LINKS, PACKAGE_MANAGERS, RELEASE, REPO, SUPPORT_URL, detectLanguage, isLanguage } from './index'
+import { CONTENT, LINKS, PACKAGE_MANAGERS, RELEASE, REPO, SUPPORT_BUTTON_IMAGE, SUPPORT_URL, detectLanguage, isLanguage } from './index'
 import type { Content } from './types'
 
 const media = resolve(dirname(fileURLToPath(import.meta.url)), '../../../docs/images')
@@ -114,6 +114,16 @@ describe('content', () => {
     for (const content of Object.values(CONTENT)) {
       expect(content.footer.support.length).toBeGreaterThan(0)
       expect(content.footer.supportNote.length).toBeGreaterThan(0)
+    }
+  })
+
+  it('the hero support line and button: the official image from the Buy me a coffee CDN, named in both languages', () => {
+    const image = new URL(SUPPORT_BUTTON_IMAGE)
+    expect(image.protocol).toBe('https:')
+    expect(image.hostname).toBe('cdn.buymeacoffee.com')
+    for (const content of Object.values(CONTENT)) {
+      expect(content.hero.support).toMatch(/^Buy me a coffee/)
+      expect(content.hero.supportNote.length).toBeGreaterThan(0)
     }
   })
 
