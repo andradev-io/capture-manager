@@ -287,6 +287,8 @@ export const pt: Content = {
     docs: 'Documentação',
     signing: 'Code signing policy',
     privacy: 'Privacidade',
+    supportNote: 'O Capture Manager é gratuito e de código aberto. Um café ajuda a manter o projeto vivo.',
+    support: 'Me pague um café',
   },
   copy: { copy: 'Copiar', copied: 'Copiado', enlarge: 'Abrir em tamanho real', enlargeStill: 'Abrir em tamanho real' },
 }

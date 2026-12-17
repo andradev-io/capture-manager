@@ -10,6 +10,8 @@ export const RELEASE = '1.0.0'
 
 export const REPO = 'https://github.com/andradev-io/capture-manager'
 export const OWNER_URL = 'https://andradev.io/'
+/** Where visitors can support the project (footer, READMEs). */
+export const SUPPORT_URL = 'https://buymeacoffee.com/andradev.io'
 
 const LATEST = `${REPO}/releases/latest/download`
 export const LINKS = {

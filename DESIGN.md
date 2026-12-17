@@ -247,7 +247,7 @@ Controls are plain and exact: flat fills, thin outlines, quick colour changes, n
 - Sticky top bar: lowercase wordmark `capture.manager` in weight 800 with the suffix in the accent, section links, an EN/PT toggle group, GitHub, theme toggle.
 - Section links are small text buttons at 80% opacity; the section in view becomes an outlined accent pill and is marked `aria-current`.
 - Below 900px the section links are hidden; the page is short enough to scroll and the rest of the bar stays.
-- Footer: one wrapping row under a hairline, the signature "Capture Manager by andradev.io" in weight 700 at the left, quiet links at the right.
+- Footer: one wrapping row under a hairline, the signature "Capture Manager by andradev.io" in weight 700 at the left, quiet links at the right; below it one line of secondary text ending in the "Buy me a coffee" link in the primary text colour.
 
 ### Cards / Containers
 - **Corner Style:** 10px.

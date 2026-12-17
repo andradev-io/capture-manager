@@ -110,6 +110,6 @@ export interface Content {
     sourceNote: string
   }
   faq: { title: string; items: { question: string; answer: string }[] }
-  footer: { by: string; source: string; releases: string; issues: string; license: string; docs: string; signing: string; privacy: string }
+  footer: { by: string; source: string; releases: string; issues: string; license: string; docs: string; signing: string; privacy: string; supportNote: string; support: string }
   copy: { copy: string; copied: string; enlarge: string; enlargeStill: string }
 }

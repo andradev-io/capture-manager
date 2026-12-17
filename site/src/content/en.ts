@@ -286,6 +286,8 @@ export const en: Content = {
     docs: 'Documentation',
     signing: 'Code signing policy',
     privacy: 'Privacy',
+    supportNote: 'Capture Manager is free and open source. A coffee helps keep it going.',
+    support: 'Buy me a coffee',
   },
   copy: { copy: 'Copy', copied: 'Copied', enlarge: 'Open at full size', enlargeStill: 'Open at full size' },
 }
