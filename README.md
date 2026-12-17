@@ -40,7 +40,7 @@ The winget package (`andradev-io.capture-manager`) was submitted on 2026-12-14 a
 
 ### Code signing policy
 
-No release is signed yet. Code signing is being set up. The policy that will apply once releases are signed is in [CODE_SIGNING.md](CODE_SIGNING.md); what the program sends to other systems is in [PRIVACY.md](PRIVACY.md).
+Releases are code-signed since v1.0.0 (2026-12-14), with a Certum Open Source Code Signing certificate valid until 2027-12-09. The pre-release v1.0.0-rc3 is signed too; v1.0.0-rc1 is not. The policy is in [CODE_SIGNING.md](CODE_SIGNING.md); what the program sends to other systems is in [PRIVACY.md](PRIVACY.md).
 
 ## Use
 
