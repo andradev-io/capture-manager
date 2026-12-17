@@ -38,7 +38,8 @@ export interface Content {
     toDark: string
     language: string
   }
-  hero: { titleA: string; titleB: string; lede: string; download: string; github: string; note: string }
+  /** `supportNote` is the line before the Buy Me a Coffee button under the release line; `support` is the button image's accessible name and starts with the English words the image shows. */
+  hero: { titleA: string; titleB: string; lede: string; download: string; github: string; supportNote: string; support: string; note: string }
   sim: {
     desktop: string
     audience: string
@@ -110,6 +111,6 @@ export interface Content {
     sourceNote: string
   }
   faq: { title: string; items: { question: string; answer: string }[] }
-  footer: { by: string; source: string; releases: string; issues: string; license: string; docs: string; signing: string; privacy: string }
+  footer: { by: string; source: string; releases: string; issues: string; license: string; docs: string; signing: string; privacy: string; supportNote: string; support: string }
   copy: { copy: string; copied: string; enlarge: string; enlargeStill: string }
 }

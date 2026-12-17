@@ -108,6 +108,10 @@ Sugestões e pull requests são bem-vindos.
 
 As animações acima são gravadas com `.claude/scripts/demo-recorder`, usando janelas de demonstração com conteúdo fictício.
 
+## Apoie
+
+O Capture Manager é gratuito e de código aberto. Se ele for útil para você, [me pague um café](https://buymeacoffee.com/andradev.io).
+
 ## Licença
 
 [MIT](LICENSE)

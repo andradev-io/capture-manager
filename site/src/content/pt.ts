@@ -26,6 +26,8 @@ export const pt: Content = {
     lede: 'Escolha as janelas que aceita mostrar. Sua audiência vê somente aquela em que você está trabalhando. Todo o resto fica fora da chamada.',
     download: 'Baixar para Windows',
     github: 'Ver no GitHub',
+    supportNote: 'Gostou e quer contribuir com o projeto?',
+    support: 'Buy me a coffee (me pague um café)',
     note: 'gratuito · licença MIT · Windows 10 e 11',
   },
   sim: {
@@ -287,6 +289,8 @@ export const pt: Content = {
     docs: 'Documentação',
     signing: 'Code signing policy',
     privacy: 'Privacidade',
+    supportNote: 'O Capture Manager é gratuito e de código aberto. Um café ajuda a manter o projeto vivo.',
+    support: 'Me pague um café',
   },
   copy: { copy: 'Copiar', copied: 'Copiado', enlarge: 'Abrir em tamanho real', enlargeStill: 'Abrir em tamanho real' },
 }

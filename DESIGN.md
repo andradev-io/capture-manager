@@ -217,7 +217,7 @@ Sections stack with 80px above each headline on desktop (56px on phones) and 32p
 
 Inside a section the grid is chosen by the content: three equal columns for the steps and the three states, two for definition lists, cards and install blocks, 1.2fr / 1fr for copy beside its bullet list, and 330px / 1fr for the demonstration (window list, then the audience frame). Recordings always take the full column width, because they hold a small desktop beside the app window. Everything collapses to one column below 900px, except the demonstration's window list, which becomes three equal tiles in a row with thumbnails hidden.
 
-The hero is two columns aligned on their bottom edge (headline 1.25fr, lede and actions 1fr), followed by the demonstration across the full width. Lists that are not cards are separated by a top hairline and vertical padding, not by boxes.
+The hero is two columns aligned on their bottom edge (headline 1.25fr, lede and actions 1fr), followed by the demonstration across the full width. Under the release line sits a small support block: one caption in Muted Ink ("Liked it and want to support this project?") and the official Buy Me a Coffee button image at 36px high (yellow, the one colour on the page that is not ours, kept because it is the recognised mark), side by side with a 12px gap from 600px, stacked with 8px on phones, left-aligned with the release line. Lists that are not cards are separated by a top hairline and vertical padding, not by boxes.
 
 Breakpoints are MUI's defaults: 600px and 900px.
 
@@ -247,7 +247,7 @@ Controls are plain and exact: flat fills, thin outlines, quick colour changes, n
 - Sticky top bar: lowercase wordmark `capture.manager` in weight 800 with the suffix in the accent, section links, an EN/PT toggle group, GitHub, theme toggle.
 - Section links are small text buttons at 80% opacity; the section in view becomes an outlined accent pill and is marked `aria-current`.
 - Below 900px the section links are hidden; the page is short enough to scroll and the rest of the bar stays.
-- Footer: one wrapping row under a hairline, the signature "Capture Manager by andradev.io" in weight 700 at the left, quiet links at the right.
+- Footer: one wrapping row under a hairline, the signature "Capture Manager by andradev.io" in weight 700 at the left, quiet links at the right; below it one line of secondary text ending in the "Buy me a coffee" link in the primary text colour.
 
 ### Cards / Containers
 - **Corner Style:** 10px.

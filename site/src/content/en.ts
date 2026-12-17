@@ -25,6 +25,8 @@ export const en: Content = {
     lede: 'Pick the windows you are willing to show. Your audience sees only the one you are working in. Everything else stays off the call.',
     download: 'Download for Windows',
     github: 'View on GitHub',
+    supportNote: 'Liked it and want to support this project?',
+    support: 'Buy me a coffee',
     note: 'free · MIT license · Windows 10 and 11',
   },
   sim: {
@@ -286,6 +288,8 @@ export const en: Content = {
     docs: 'Documentation',
     signing: 'Code signing policy',
     privacy: 'Privacy',
+    supportNote: 'Capture Manager is free and open source. A coffee helps keep it going.',
+    support: 'Buy me a coffee',
   },
   copy: { copy: 'Copy', copied: 'Copied', enlarge: 'Open at full size', enlargeStill: 'Open at full size' },
 }
