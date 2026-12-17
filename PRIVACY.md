@@ -20,7 +20,7 @@ The web page the app serves (`http://127.0.0.1:47800/`, or the next free port) l
 
 ## Invite (share by link)
 
-Invite is in the release candidate v1.0.0-rc1 (a pre-release); it is not in a stable release yet. This section describes the code as it is in the repository.
+Invite is a preview, included since v1.0.0, the first stable release (2026-12-14). This section describes the code as it is in the repository.
 
 Nothing is contacted, and nothing listens, until you press Invite. Then:
 

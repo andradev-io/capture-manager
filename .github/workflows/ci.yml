@@ -1,9 +1,13 @@
 name: CI
 
+# A change to Markdown files only starts no run (docs, READMEs, .claude/).
+# Safe while main has no required status check: a skipped run reports none.
 on:
   push:
     branches: [main]
+    paths-ignore: ['**.md']
   pull_request:
+    paths-ignore: ['**.md']
 
 jobs:
   build:

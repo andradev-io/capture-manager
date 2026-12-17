@@ -73,7 +73,7 @@ export interface Content {
     columns: [string, string]
     rows: { label: string; value: string }[]
   }
-  /** Preview of a feature that is not in a stable release yet: what it is, where it stands, the licence notice. */
+  /** Preview of a feature that is still being built and tested: what it is, where it stands, the licence notice. */
   invite: {
     title: string
     lede: string

@@ -40,7 +40,7 @@ O pacote para winget (`andradev-io.capture-manager`) foi enviado em 2026-12-14 e
 
 ### Code signing policy (política de assinatura de código)
 
-Nenhuma versão é assinada ainda. A assinatura de código está sendo preparada. A política que valerá quando as versões forem assinadas está em [CODE_SIGNING.md](CODE_SIGNING.md) (em inglês); o que o programa envia a outros sistemas está em [PRIVACY.md](PRIVACY.md) (em inglês).
+As versões têm assinatura de código desde a v1.0.0 (2026-12-14), com um certificado Certum Open Source Code Signing válido até 2027-12-09. A pré-versão v1.0.0-rc3 também é assinada; a v1.0.0-rc1 não. A política está em [CODE_SIGNING.md](CODE_SIGNING.md) (em inglês); o que o programa envia a outros sistemas está em [PRIVACY.md](PRIVACY.md) (em inglês).
 
 ## Como usar
 
