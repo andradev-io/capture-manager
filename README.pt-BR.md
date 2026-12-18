@@ -1,8 +1,8 @@
 <div align="center">
 
-<a href="https://buymeacoffee.com/andradev.io"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me A Coffee" height="48"></a>
+Se você apoia meu trabalho e quer me incentivar a continuar desenvolvendo ferramentas open source úteis, considere deixar uma [estrela no GitHub](https://github.com/andradev-io/capture-manager). ⭐ E se achar que vale a pena, me apoie [me pagando um café](https://buymeacoffee.com/andradev.io). ☕
 
-Se você apoia meu trabalho e quer me incentivar a continuar desenvolvendo ferramentas open source úteis, considere [me pagar um café](https://buymeacoffee.com/andradev.io) ☕ e também deixe uma estrela no GitHub. ⭐
+<a href="https://buymeacoffee.com/andradev.io"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me A Coffee" height="48"></a>
 
 </div>
 
