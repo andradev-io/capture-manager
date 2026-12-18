@@ -1,8 +1,8 @@
 <div align="center">
 
-<a href="https://buymeacoffee.com/andradev.io"><img src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-ffdd00?style=for-the-badge&logo=buymeacoffee&logoColor=black" alt="Buy Me a Coffee"></a>
+<a href="https://buymeacoffee.com/andradev.io"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me A Coffee" height="48"></a>
 
-If you support my work and want to keep me motivated to continue developing useful open source tools, consider [buying me a coffee](https://buymeacoffee.com/andradev.io) and also leave a GitHub star. ⭐
+If you support my work and want to keep me motivated to continue developing useful open source tools, consider [buying me a coffee](https://buymeacoffee.com/andradev.io) ☕ and also leave a GitHub star. ⭐
 
 </div>
 
@@ -115,10 +115,6 @@ dotnet run --project src/Presentation/CaptureManager.App
 Suggestions and pull requests are welcome.
 
 The animations above are recorded with `.claude/scripts/demo-recorder` from demo windows with made-up content.
-
-## Support
-
-Capture Manager is free and open source. If it helps you, you can [buy me a coffee](https://buymeacoffee.com/andradev.io).
 
 ## License
 
