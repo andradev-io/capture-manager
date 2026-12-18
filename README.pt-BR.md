@@ -1,3 +1,11 @@
+<div align="center">
+
+<a href="https://buymeacoffee.com/andradev.io"><img src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-ffdd00?style=for-the-badge&logo=buymeacoffee&logoColor=black" alt="Buy Me a Coffee"></a>
+
+Se você apoia meu trabalho e quer me incentivar a continuar desenvolvendo ferramentas open source úteis, considere [me pagar um café](https://buymeacoffee.com/andradev.io) e também deixe uma estrela no GitHub. ⭐
+
+</div>
+
 # Capture Manager
 
 [English](README.md) | **Português**
