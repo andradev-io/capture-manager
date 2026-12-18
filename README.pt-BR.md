@@ -1,6 +1,6 @@
 <div align="center">
 
-Se você apoia meu trabalho e quer me incentivar a continuar desenvolvendo ferramentas open source úteis, considere deixar uma [estrela no GitHub](https://github.com/andradev-io/capture-manager/stargazers). ⭐ E se achar que vale a pena, me apoie [me pagando um café](https://buymeacoffee.com/andradev.io). ☕
+Se você apoia meu trabalho e quer me incentivar a continuar desenvolvendo ferramentas open source úteis, considere deixar uma estrela no GitHub. ⭐ E se achar que vale a pena, me apoie [me pagando um café](https://buymeacoffee.com/andradev.io). ☕
 
 <a href="https://buymeacoffee.com/andradev.io"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me A Coffee" height="48"></a>
 
